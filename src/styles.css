@@ -129,19 +129,6 @@ textarea:focus {
   border-color: var(--muted);
 }
 
-.lien {
-  border: 0;
-  background: none;
-  color: var(--muted);
-  cursor: pointer;
-  font-size: 13px;
-  padding: 0;
-}
-
-.lien:hover {
-  color: var(--alerte);
-}
-
 .onglets {
   display: flex;
   gap: 4px;
@@ -173,10 +160,6 @@ textarea:focus {
   align-items: center;
   gap: 12px;
   margin-bottom: 16px;
-}
-
-.barre input {
-  max-width: 340px;
 }
 
 .barre select {
@@ -433,18 +416,6 @@ select.statut.perdu {
 
 .grille .large {
   grid-column: 1 / -1;
-}
-
-label.case {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--texte);
-  font-size: 14px;
-}
-
-label.case input {
-  width: auto;
 }
 
 @media (max-width: 760px) {

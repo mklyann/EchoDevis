@@ -56,7 +56,7 @@ export default function App() {
           <FileRelances file={file} today={today} artisan={ARTISAN_DEMO} onRelance={store.relancer} onStatut={store.changerStatut} />
         )}
         {vue === "tableau" && <TableauDeBord devis={store.devis} />}
-        {vue === "devis" && <ListeDevis devis={store.devis} today={today} onStatut={store.changerStatut} onSupprimer={store.supprimer} />}
+        {vue === "devis" && <ListeDevis devis={store.devis} today={today} onStatut={store.changerStatut} />}
       </main>
 
       {formulaire && (

@@ -33,7 +33,7 @@ export async function POST(request: Request) {
 
   const contexte = [
     `Relance numéro ${numero} sur 3.`,
-    `Client : ${devis.client.prenom} ${devis.client.nom} (${devis.client.professionnel ? "professionnel" : "particulier"}), ${devis.client.ville}.`,
+    `Client : ${devis.client.prenom} ${devis.client.nom}, ${devis.client.ville}.`,
     `Devis ${devis.numero} envoyé le ${devis.dateEnvoi} : ${devis.travaux}, ${devis.montant} euros TTC.`,
     `Relances déjà envoyées : ${devis.relances.length}.`,
     `Signature : ${artisan.signataire}, ${artisan.entreprise}, ${artisan.telephone}.`,

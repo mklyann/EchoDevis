@@ -6,12 +6,10 @@ type Props = { numero: string; onValider: (d: Devis) => void; onAnnuler: () => v
 
 export default function FormulaireDevis({ numero, onValider, onAnnuler }: Props) {
   const [f, setF] = useState({
-    numero,
     prenom: "",
     nom: "",
     email: "",
     ville: "",
-    professionnel: false,
     travaux: "",
     montant: "",
     dateEnvoi: todayIso(),
@@ -23,8 +21,8 @@ export default function FormulaireDevis({ numero, onValider, onAnnuler }: Props)
     e.preventDefault();
     onValider({
       id: crypto.randomUUID(),
-      numero: f.numero,
-      client: { prenom: f.prenom.trim(), nom: f.nom.trim(), email: f.email.trim(), ville: f.ville.trim(), professionnel: f.professionnel },
+      numero,
+      client: { prenom: f.prenom.trim(), nom: f.nom.trim(), email: f.email.trim(), ville: f.ville.trim() },
       travaux: f.travaux.trim(),
       montant: Number(f.montant),
       dateEnvoi: f.dateEnvoi,
@@ -65,14 +63,6 @@ export default function FormulaireDevis({ numero, onValider, onAnnuler }: Props)
           <label>
             Envoyé le
             <input required type="date" max={todayIso()} value={f.dateEnvoi} onChange={champ("dateEnvoi")} />
-          </label>
-          <label>
-            Numéro
-            <input required value={f.numero} onChange={champ("numero")} />
-          </label>
-          <label className="case">
-            <input type="checkbox" checked={f.professionnel} onChange={(e) => setF({ ...f, professionnel: e.target.checked })} />
-            Client professionnel
           </label>
         </div>
         <div className="boutons">

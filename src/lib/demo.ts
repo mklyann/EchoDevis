@@ -1,4 +1,4 @@
-import { Artisan, Devis, Statut } from "./types";
+import { Artisan, Devis } from "./types";
 import { addDays, daysBetween } from "./dates";
 import { CALENDRIER, CLOTURE_APRES } from "./relances";
 import { relanceModele } from "./modeles";
@@ -12,7 +12,6 @@ export const ARTISAN_DEMO: Artisan = {
 const PRENOMS = ["Camille", "Nicolas", "Sophie", "Thomas", "Laura", "Mehdi", "Claire", "Antoine", "Inès", "Julie", "Karim", "Élodie", "Hugo", "Sarah", "Olivier", "Fatou", "Pierre", "Manon", "Romain", "Léa"];
 const NOMS = ["Martin", "Bernard", "Dubois", "Lefèvre", "Garnier", "Benali", "Roux", "Fontaine", "Mercier", "Chevalier", "Diallo", "Lambert", "Faure", "Girard", "Moreau", "Nguyen", "Perrin", "Rousseau", "Blanc", "Henry"];
 const VILLES = ["Lyon", "Villeurbanne", "Caluire-et-Cuire", "Bron", "Vénissieux", "Écully", "Oullins", "Tassin-la-Demi-Lune"];
-const SOCIETES = ["SCI Les Tilleuls", "Cabinet Faure", "Boulangerie Girard", "Syndic Rhône Habitat", "Restaurant Le Comptoir"];
 
 const TRAVAUX: [string, number, number][] = [
   ["Remplacement d'un chauffe-eau électrique 200 L", 1100, 1900],
@@ -50,15 +49,12 @@ export function genererDemo(today: string, nombre = 70, seed = 7): Devis[] {
     const [travaux, min, max] = pick(TRAVAUX);
     const prenom = pick(PRENOMS);
     const nom = pick(NOMS);
-    const professionnel = rand() < 0.2;
-    const email = professionnel
-      ? `contact@${pick(SOCIETES).toLowerCase().normalize("NFD").replace(/[^a-z]/g, "")}.fr`
-      : `${prenom}.${nom}`.toLowerCase().normalize("NFD").replace(/[^a-z.]/g, "") + "@exemple.fr";
+    const email = `${prenom}.${nom}`.toLowerCase().normalize("NFD").replace(/[^a-z.]/g, "") + "@exemple.fr";
 
     const devis: Devis = {
       id: `demo-${i}`,
       numero: "",
-      client: { prenom, nom, email, ville: pick(VILLES), professionnel },
+      client: { prenom, nom, email, ville: pick(VILLES) },
       travaux,
       montant: Math.round((min + rand() * (max - min)) / 10) * 10,
       dateEnvoi,
@@ -89,7 +85,7 @@ export function genererDemo(today: string, nombre = 70, seed = 7): Devis[] {
     }
 
     if (devis.statut === "en_attente" && daysBetween(dateEnvoi, today) > CLOTURE_APRES + 14) {
-      devis.statut = "perdu" as Statut;
+      devis.statut = "perdu";
     }
     list.push(devis);
   }

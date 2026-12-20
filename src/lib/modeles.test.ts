@@ -6,7 +6,7 @@ import { Devis } from "./types";
 const devis: Devis = {
   id: "1",
   numero: "D-2026-0142",
-  client: { nom: "Roux", prenom: "Hugo", email: "h@exemple.fr", ville: "Bron", professionnel: false },
+  client: { nom: "Roux", prenom: "Hugo", email: "h@exemple.fr", ville: "Bron" },
   travaux: "Création d'une douche à l'italienne",
   montant: 4200,
   dateEnvoi: "2026-11-02",

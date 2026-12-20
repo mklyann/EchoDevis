@@ -21,7 +21,6 @@ export function useDevis() {
         statut,
         dateReponse: statut === "accepte" || statut === "refuse" ? todayIso() : undefined,
       })),
-    supprimer: (id: string) => setDevis((list) => list.filter((d) => d.id !== id)),
     reinitialiser: () => setDevis(genererDemo(todayIso())),
   };
 }

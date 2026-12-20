@@ -2,10 +2,6 @@ import { Artisan, Brouillon, Devis } from "./types";
 import { formatDate } from "./dates";
 import { formatEuros } from "./format";
 
-function salutation(devis: Devis) {
-  return devis.client.professionnel ? `Bonjour ${devis.client.prenom} ${devis.client.nom},` : `Bonjour ${devis.client.prenom},`;
-}
-
 function signature(artisan: Artisan) {
   return ["Bien cordialement,", artisan.signataire, artisan.entreprise, artisan.telephone].join("\n");
 }
@@ -43,7 +39,7 @@ export function relanceModele(devis: Devis, numero: number, artisan: Artisan): B
   const { objet, lignes } = corps[Math.min(Math.max(numero, 1), 3)];
   return {
     objet,
-    texte: [salutation(devis), "", ...lignes.flatMap((l) => [l, ""]), signature(artisan)].join("\n"),
+    texte: [`Bonjour ${devis.client.prenom},`, "", ...lignes.flatMap((l) => [l, ""]), signature(artisan)].join("\n"),
     source: "modele",
   };
 }

@@ -5,7 +5,7 @@ import { Devis } from "./types";
 const devis = (over: Partial<Devis>): Devis => ({
   id: Math.random().toString(),
   numero: "D",
-  client: { nom: "", prenom: "", email: "", ville: "", professionnel: false },
+  client: { nom: "", prenom: "", email: "", ville: "" },
   travaux: "",
   montant: 1000,
   dateEnvoi: "2026-01-10",

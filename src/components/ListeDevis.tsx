@@ -8,24 +8,15 @@ type Props = {
   devis: Devis[];
   today: string;
   onStatut: (id: string, statut: Statut) => void;
-  onSupprimer: (id: string) => void;
 };
 
-export default function ListeDevis({ devis, today, onStatut, onSupprimer }: Props) {
+export default function ListeDevis({ devis, today, onStatut }: Props) {
   const [filtre, setFiltre] = useState<Statut | "tous">("tous");
-  const [recherche, setRecherche] = useState("");
-
-  const q = recherche.trim().toLowerCase();
-  const visibles = devis.filter(
-    (d) =>
-      (filtre === "tous" || d.statut === filtre) &&
-      (!q || `${d.numero} ${d.client.prenom} ${d.client.nom} ${d.travaux} ${d.client.ville}`.toLowerCase().includes(q)),
-  );
+  const visibles = devis.filter((d) => filtre === "tous" || d.statut === filtre);
 
   return (
     <section>
       <div className="barre">
-        <input placeholder="Rechercher un client, des travaux..." value={recherche} onChange={(e) => setRecherche(e.target.value)} />
         <select value={filtre} onChange={(e) => setFiltre(e.target.value as Statut | "tous")}>
           <option value="tous">Tous les statuts</option>
           {STATUTS.map((s) => (
@@ -47,7 +38,6 @@ export default function ListeDevis({ devis, today, onStatut, onSupprimer }: Prop
               <th>Envoyé le</th>
               <th>Relances</th>
               <th>Statut</th>
-              <th />
             </tr>
           </thead>
           <tbody>
@@ -73,11 +63,6 @@ export default function ListeDevis({ devis, today, onStatut, onSupprimer }: Prop
                       </option>
                     ))}
                   </select>
-                </td>
-                <td>
-                  <button className="lien" onClick={() => confirm(`Supprimer le devis ${d.numero} ?`) && onSupprimer(d.id)}>
-                    Supprimer
-                  </button>
                 </td>
               </tr>
             ))}

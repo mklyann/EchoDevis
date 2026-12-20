@@ -13,7 +13,6 @@ export type Client = {
   prenom: string;
   email: string;
   ville: string;
-  professionnel: boolean;
 };
 
 export type Relance = {

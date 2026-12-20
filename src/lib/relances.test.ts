@@ -5,7 +5,7 @@ import { Devis } from "./types";
 const base: Devis = {
   id: "1",
   numero: "D-001",
-  client: { nom: "Petit", prenom: "Anne", email: "a@exemple.fr", ville: "Lyon", professionnel: false },
+  client: { nom: "Petit", prenom: "Anne", email: "a@exemple.fr", ville: "Lyon" },
   travaux: "Remplacement d'un chauffe-eau",
   montant: 1800,
   dateEnvoi: "2026-03-01",

@@ -64,21 +64,16 @@ export function genererDemo(today: string, nombre = 70, seed = 7): Devis[] {
 
     // Un artisan sur trois ne relance pas : la comparaison du tableau de bord vient de là.
     const relance = rand() > 0.33;
-    const bornes = [0, ...CALENDRIER, CLOTURE_APRES + 10];
+    const age = daysBetween(dateEnvoi, today);
+    const bornes = [0, ...CALENDRIER, age];
 
-    for (let k = 0; k < CHANCES.length; k++) {
-      const debut = addDays(dateEnvoi, bornes[k]);
-      if (debut > today) break;
-      if (k > 0) {
-        if (!relance) break;
-        // Les relances des trois derniers jours ne sont pas encore faites : elles apparaissent dans la file.
-        if (daysBetween(debut, today) < 3) break;
-        devis.relances.push({ date: debut, ...relanceModele(devis, k, ARTISAN_DEMO) });
-      }
-      if (rand() < CHANCES[k] * (relance || k === 0 ? 1 : 0)) {
-        const fin = Math.min(bornes[k + 1], daysBetween(dateEnvoi, today));
-        const jour = bornes[k] + 1 + Math.floor(rand() * Math.max(fin - bornes[k] - 1, 1));
-        devis.dateReponse = addDays(dateEnvoi, Math.min(jour, daysBetween(dateEnvoi, today)));
+    for (let k = 0; k < CHANCES.length && bornes[k] < age; k++) {
+      // Les relances des trois derniers jours ne sont pas encore faites : elles apparaissent dans la file.
+      if (k > 0 && (!relance || age - bornes[k] < 3)) break;
+      if (k > 0) devis.relances.push({ date: addDays(dateEnvoi, bornes[k]), ...relanceModele(devis, k, ARTISAN_DEMO) });
+      if (rand() < CHANCES[k]) {
+        const fin = Math.min(bornes[k + 1] ?? age, age);
+        devis.dateReponse = addDays(dateEnvoi, Math.min(bornes[k] + 1 + Math.floor(rand() * (fin - bornes[k])), age));
         devis.statut = rand() < 0.62 ? "accepte" : "refuse";
         break;
       }

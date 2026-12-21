@@ -88,6 +88,6 @@ La démo n'a besoin d'aucune variable. Pour l'espace connecté :
 - Les réponses des clients ne sont pas lues automatiquement : l'artisan indique qu'un client a répondu, ce qui arrête la séquence. La lecture de la boîte mail est la prochaine étape.
 - L'envoi automatique demande un domaine vérifié chez Resend. Pas de relance par SMS.
 - Un compte correspond à une entreprise : pas encore d'équipe ni d'espace agence regroupant plusieurs clients.
-- La tâche planifiée et l'espace connecté ne sont pas couverts par des tests automatisés : ils ont été vérifiés à la main.
+- L'espace connecté a été vérifié à la main sur un vrai projet Supabase (connexion, ajout de devis et de relances, refus d'écrire chez une autre entreprise). La tâche planifiée et la désinscription n'ont pas encore été essayées en conditions réelles.
 - Les chiffres affichés viennent de données fictives : ils montrent le calcul, pas un résultat mesuré chez un client.
 - Les mentions légales (consentement, désinscription) sont à faire valider par un juriste avant un usage réel.

@@ -48,7 +48,7 @@ L'outil s'adresse aux artisans du bâtiment : chaque relance part sous le nom, l
 - Le ton change d'une relance à l'autre : un simple rappel, puis une proposition pour lever un frein (budget, délai, matériaux), puis un dernier message qui annonce le classement du dossier.
 - Avec une clé API Anthropic, Claude rédige le message côté serveur. Sans clé, ou si l'API ne répond pas, l'outil utilise ses propres modèles et la relance est quand même proposée.
 - L'objet et le texte restent modifiables avant l'envoi.
-- Chaque message se termine par une ligne de désinscription.
+- Chaque message se termine par un lien de désinscription personnel.
 
 ### File « À relancer »
 
@@ -81,7 +81,7 @@ L'outil s'adresse aux artisans du bâtiment : chaque relance part sous le nom, l
 - À la première connexion, l'entreprise renseigne son nom, le signataire, son téléphone, l'adresse qui reçoit les réponses, son logo et sa couleur. L'interface prend cette couleur et affiche ce logo.
 - Chaque entreprise ne voit que ses propres devis, et la base l'impose elle-même.
 - Envoi automatique, si l'entreprise l'active : chaque matin à 7 h (UTC), une tâche envoie les relances dues, seulement aux clients qui ont donné leur accord. Le message part au nom de l'entreprise et les réponses arrivent dans sa boîte.
-- Un lien de désinscription signé arrête la séquence en un clic, sans compte.
+- Chaque relance, préparée à la main ou envoyée automatiquement, contient un lien de désinscription qui arrête la séquence en un clic, sans compte.
 
 ## Captures d'écran
 
@@ -98,7 +98,7 @@ Une relance préparée dans la file du jour :
 ```
 supabase/schema.sql      tables, contraintes, règles d'accès par entreprise
 api/cron.ts              tâche du matin : relances dues, rédaction, envoi par Resend
-api/desinscription.ts    lien de désinscription signé (HMAC)
+api/desinscription.ts    lien de désinscription (l'identifiant aléatoire du devis sert de jeton)
 api/relance.ts           rédaction d'une relance par Claude, à la demande
 api/_redaction.ts        appel à l'API Claude, partagé par les deux fonctions
 src/lib/relances.ts      calendrier des relances et devis à traiter aujourd'hui
@@ -164,7 +164,7 @@ La page d'accueil et la démo n'ont besoin d'aucune variable. En local, les rela
 |---|---|
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | connexion du navigateur à Supabase (clés publiques) |
 | `SUPABASE_SERVICE_ROLE_KEY` | accès serveur pour la tâche du matin et la désinscription (secrète) |
-| `CRON_SECRET` | protège la tâche planifiée et signe les liens de désinscription |
+| `CRON_SECRET` | protège la tâche planifiée |
 | `APP_URL` | adresse du site, pour construire les liens de désinscription |
 | `RESEND_API_KEY`, `RESEND_FROM` | envoi des e-mails depuis un domaine vérifié chez Resend |
 | `ANTHROPIC_API_KEY` | rédaction par Claude (facultative) |

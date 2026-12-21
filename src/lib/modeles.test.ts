@@ -21,7 +21,7 @@ it("personnalise la relance avec le client, le devis et la signature", () => {
   expect(b.texte).toContain("création d'une douche");
   expect(b.texte).toContain("2 novembre");
   expect(b.texte).toContain(ARTISAN_DEMO.signataire);
-  expect(b.texte).toMatch(/« stop »\.$/);
+  expect(b.texte).toMatch(new RegExp(`/api/desinscription\\?d=${devis.id}$`));
 });
 
 it("change de message selon le numéro de relance", () => {

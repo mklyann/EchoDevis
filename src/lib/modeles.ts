@@ -6,7 +6,10 @@ function signature(artisan: Artisan) {
   return ["Bien cordialement,", artisan.signataire, artisan.entreprise, artisan.telephone].join("\n");
 }
 
-export const DESINSCRIPTION = "Vous ne souhaitez plus recevoir de message au sujet de ce devis ? Répondez simplement « stop ».";
+// L'identifiant du devis est un UUID aléatoire : impossible à deviner, il sert de jeton au lien.
+const origine = () => (typeof location !== "undefined" ? location.origin : process.env.APP_URL);
+export const lienDesinscription = (devisId: string) => `${origine()}/api/desinscription?d=${devisId}`;
+export const desinscription = (devisId: string) => `Ne plus recevoir de relance pour ce devis, en un clic : ${lienDesinscription(devisId)}`;
 
 export function relanceModele(devis: Devis, numero: number, artisan: Artisan): Brouillon {
   const travaux = devis.travaux.charAt(0).toLowerCase() + devis.travaux.slice(1);
@@ -41,7 +44,7 @@ export function relanceModele(devis: Devis, numero: number, artisan: Artisan): B
   const { objet, lignes } = corps[Math.min(Math.max(numero, 1), 3) - 1];
   return {
     objet,
-    texte: [`Bonjour ${devis.client.prenom},`, "", ...lignes.flatMap((l) => [l, ""]), signature(artisan), "", DESINSCRIPTION].join("\n"),
+    texte: [`Bonjour ${devis.client.prenom},`, "", ...lignes.flatMap((l) => [l, ""]), signature(artisan), "", desinscription(devis.id)].join("\n"),
     source: "modele",
   };
 }

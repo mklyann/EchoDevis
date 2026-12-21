@@ -1,9 +1,8 @@
 import { admin } from "./_supabase.js";
 import { redigerAvecClaude } from "./_redaction.js";
-import { lienDesinscription } from "./_lien.js";
 import { Entreprise, LigneDevis, versDevis } from "../src/lib/db.js";
 import { prochaineAction } from "../src/lib/relances.js";
-import { DESINSCRIPTION, relanceModele } from "../src/lib/modeles.js";
+import { desinscription, relanceModele } from "../src/lib/modeles.js";
 import { todayIso } from "../src/lib/dates.js";
 import { Artisan } from "../src/lib/types.js";
 
@@ -49,8 +48,9 @@ export async function GET(request: Request) {
       if (action?.type !== "relance") continue;
 
       // La ligne sert de verrou : la contrainte unique (devis, date) empêche un double envoi le même jour.
-      const brouillon = (await redigerAvecClaude(devis, action.numero, artisan).catch(() => null)) ?? relanceModele(devis, action.numero, artisan);
-      const texte = `${brouillon.texte.replace(DESINSCRIPTION, "").trimEnd()}\n\nNe plus recevoir de relance pour ce devis : ${lienDesinscription(devis.id)}`;
+      const claude = await redigerAvecClaude(devis, action.numero, artisan).catch(() => null);
+      const brouillon = claude ? { ...claude, texte: `${claude.texte}\n\n${desinscription(devis.id)}` } : relanceModele(devis, action.numero, artisan);
+      const texte = brouillon.texte;
       const { data: relance, error: verrou } = await db
         .from("relances")
         .insert({ devis_id: devis.id, date: today, objet: brouillon.objet, texte, envoi_auto: true })

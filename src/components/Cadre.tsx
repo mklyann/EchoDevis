@@ -14,7 +14,7 @@ export default function Cadre() {
           <li>Les relances ne concernent que des clients qui ont eux-mêmes demandé un devis, jamais une liste de contacts achetée.</li>
           <li>Trois relances au maximum (J+1, J+3, J+7), puis le devis est classé.</li>
           <li>La séquence s'arrête dès que l'artisan signale la réponse du client, quelle qu'elle soit, ou dès que le client se désinscrit.</li>
-          <li>Chaque message rappelle comment ne plus être relancé : une réponse « stop » suffit.</li>
+          <li>Chaque message se termine par un lien personnel : un clic, et le client ne reçoit plus rien au sujet de ce devis.</li>
           <li>Un devis enregistré sans l'accord du client n'est jamais relancé.</li>
           <li>Pour les particuliers, l'accord pour être recontacté par e-mail doit être recueilli au moment de la demande de devis. Les mentions sont à faire valider par un juriste avant un usage réel.</li>
         </ul>

@@ -25,7 +25,7 @@ function Cadre({ children }: { children: React.ReactNode }) {
   return (
     <div className="app etroit">
       <a className="muted petit" href="/">
-        Relance de devis
+        ÉchoDevis
       </a>
       <div style={{ marginTop: 24 }}>{children}</div>
     </div>

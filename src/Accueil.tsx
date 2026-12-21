@@ -22,7 +22,7 @@ export default function Accueil() {
   return (
     <div className="app accueil">
       <header className="entete">
-        <strong className="logo">Relance de devis</strong>
+        <img className="logo" src="/logo.png" alt="ÉchoDevis" />
         <a className="btn" href="/demo">
           Essayer la démo
         </a>
@@ -31,7 +31,7 @@ export default function Accueil() {
       <section className="hero">
         <h1>Beaucoup de devis restent sans réponse parce que personne ne relance le client.</h1>
         <p className="accroche">
-          Relance de devis repère les devis en attente, rédige des relances au ton humain et s'arrête dès que le client répond. Pour les
+          ÉchoDevis repère les devis en attente, rédige des relances au ton humain et s'arrête dès que le client répond. Pour les
           artisans du bâtiment, et en marque blanche pour les agences qui les accompagnent.
         </p>
         <div className="actions">

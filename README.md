@@ -1,6 +1,6 @@
-# Relance de devis
+# ÉchoDevis
 
-Beaucoup de devis restent sans réponse parce que personne ne relance le client. Relance de devis repère les devis en attente, prépare des relances écrites comme un artisan les écrirait, et arrête la séquence dès que le client répond.
+Beaucoup de devis restent sans réponse parce que personne ne relance le client. ÉchoDevis repère les devis en attente, prépare des relances écrites comme un artisan les écrirait, et arrête la séquence dès que le client répond.
 
 L'outil s'adresse aux artisans du bâtiment, et aux agences qui veulent le proposer en marque blanche à leurs clients.
 

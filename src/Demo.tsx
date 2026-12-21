@@ -15,7 +15,7 @@ export default function Demo() {
       entete={
         <>
           <a className="muted petit" href="/">
-            Relance de devis, retour à l'accueil
+            ÉchoDevis, retour à l'accueil
           </a>
           <h1>Démo : {ARTISAN_DEMO.entreprise}</h1>
           <p className="muted">Données fictives, sans compte. Lancez une séquence pour voir une réponse l'arrêter.</p>

@@ -8,8 +8,9 @@ import FileRelances from "./components/FileRelances";
 import ListeDevis from "./components/ListeDevis";
 import FormulaireDevis from "./components/FormulaireDevis";
 import Simulation from "./components/Simulation";
+import Cadre from "./components/Cadre";
 
-type Vue = "relances" | "tableau" | "devis";
+type Vue = "relances" | "tableau" | "devis" | "cadre";
 
 export default function App() {
   const store = useDevis();
@@ -23,6 +24,7 @@ export default function App() {
     ["tableau", "Tableau de bord"],
     ["relances", `À relancer (${file.length})`],
     ["devis", "Tous les devis"],
+    ["cadre", "Cadre et limites"],
   ];
 
   return (
@@ -70,6 +72,7 @@ export default function App() {
           <FileRelances file={file} today={today} artisan={ARTISAN_DEMO} onRelance={store.relancer} onStatut={store.changerStatut} />
         )}
         {vue === "tableau" && <TableauDeBord devis={store.devis} />}
+        {vue === "cadre" && <Cadre />}
         {vue === "devis" && <ListeDevis devis={store.devis} today={today} onStatut={store.changerStatut} />}
       </main>
 

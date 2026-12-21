@@ -8,9 +8,8 @@ import FileRelances from "./components/FileRelances";
 import ListeDevis from "./components/ListeDevis";
 import FormulaireDevis from "./components/FormulaireDevis";
 import Simulation from "./components/Simulation";
-import Cadre from "./components/Cadre";
 
-type Vue = "relances" | "tableau" | "devis" | "cadre";
+type Vue = "relances" | "tableau" | "devis";
 
 export default function App() {
   const store = useDevis();
@@ -24,26 +23,21 @@ export default function App() {
     ["tableau", "Tableau de bord"],
     ["relances", `À relancer (${file.length})`],
     ["devis", "Tous les devis"],
-    ["cadre", "Cadre et limites"],
   ];
 
   return (
     <div className="app">
       <header className="entete">
         <div>
-          <h1>Relance de devis</h1>
-          <p className="accroche">
-            Beaucoup de devis restent sans réponse parce que personne ne relance le client. Cet outil repère les devis en attente,
-            rédige des relances au ton humain et s'arrête dès que le client répond.
-          </p>
-          <p className="muted petit">
-            Pour les artisans du bâtiment, en marque blanche pour les agences qui les accompagnent. Démo publique sur les données fictives
-            de {ARTISAN_DEMO.entreprise}, sans compte.
-          </p>
+          <a className="muted petit" href="/">
+            Relance de devis, retour à l'accueil
+          </a>
+          <h1>Démo : {ARTISAN_DEMO.entreprise}</h1>
+          <p className="muted">Données fictives, sans compte. Lancez une séquence pour voir une réponse l'arrêter.</p>
         </div>
         <div className="actions">
           <button className="btn" onClick={() => setSimulation(true)}>
-            Lancer la démo
+            Lancer une séquence
           </button>
           <button className="btn discret" onClick={() => setFormulaire(true)}>
             Nouveau devis
@@ -72,7 +66,6 @@ export default function App() {
           <FileRelances file={file} today={today} artisan={ARTISAN_DEMO} onRelance={store.relancer} onStatut={store.changerStatut} />
         )}
         {vue === "tableau" && <TableauDeBord devis={store.devis} />}
-        {vue === "cadre" && <Cadre />}
         {vue === "devis" && <ListeDevis devis={store.devis} today={today} onStatut={store.changerStatut} />}
       </main>
 

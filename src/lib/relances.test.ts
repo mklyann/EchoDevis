@@ -16,6 +16,15 @@ const base: Devis = {
 const relance = (date: string) => ({ date, objet: "", texte: "" });
 
 describe("prochaineAction", () => {
+  it("ne relance jamais un devis sans l'accord du client", () => {
+    expect(prochaineAction({ ...base, consentement: false }, "2026-03-05")).toBeNull();
+    expect(prochaineAction({ ...base, consentement: true }, "2026-03-05")).toMatchObject({ numero: 1 });
+  });
+
+  it("s'arrête quand le client a répondu, même sans accepter ni refuser", () => {
+    expect(prochaineAction({ ...base, statut: "repondu" }, "2026-03-05")).toBeNull();
+  });
+
   it("n'envoie rien le jour du devis", () => {
     expect(prochaineAction(base, "2026-03-01")).toBeNull();
   });

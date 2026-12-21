@@ -55,6 +55,7 @@ export default function FormulaireDevis({ numero, onValider, onAnnuler }: Props)
           <input name="consentement" type="checkbox" />
           Le client accepte d'être recontacté par e-mail au sujet de ce devis
         </label>
+        <p className="muted petit">Sans cet accord, le devis est suivi mais ÉchoDevis ne le relancera jamais.</p>
         <div className="boutons">
           <button type="button" className="btn discret" onClick={onAnnuler}>
             Annuler

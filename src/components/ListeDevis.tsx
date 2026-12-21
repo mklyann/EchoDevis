@@ -49,6 +49,7 @@ export default function ListeDevis({ devis, today, onStatut }: Props) {
                 <td>
                   {d.client.prenom} {d.client.nom}
                   <div className="muted petit">{d.client.ville}</div>
+                  {d.consentement === false && <div className="sans-accord petit">Pas d'accord du client : jamais relancé</div>}
                 </td>
                 <td>{d.travaux}</td>
                 <td className="nombre">{formatEuros(d.montant)}</td>

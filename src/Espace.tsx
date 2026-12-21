@@ -25,8 +25,8 @@ export default function Espace() {
 function Cadre({ children }: { children: React.ReactNode }) {
   return (
     <div className="app etroit">
-      <a className="muted petit" href="/">
-        ÉchoDevis
+      <a href="/">
+        <img className="logo" src="/logo.png" alt="ÉchoDevis, retour à l'accueil" />
       </a>
       <div style={{ marginTop: 24 }}>{children}</div>
       <PiedDePage />
@@ -48,6 +48,7 @@ function Connexion({ db }: { db: SupabaseClient }) {
   return (
     <Cadre>
       <h1>Se connecter</h1>
+      <p className="muted">Vous recevez un lien par e-mail, sans mot de passe à retenir. Vos devis ne sont visibles que depuis votre compte.</p>
       {etat === "envoye" ? (
         <p>Un lien de connexion vient de partir. Ouvrez-le depuis ce navigateur.</p>
       ) : (
@@ -60,6 +61,9 @@ function Connexion({ db }: { db: SupabaseClient }) {
             Recevoir un lien de connexion
           </button>
           {etat && etat !== "envoi" && <p className="erreur">{etat}</p>}
+          <p className="muted petit">
+            Pas encore d'accès ? <a href="mailto:yannmoukoulou@yahoo.com?subject=Tester%20%C3%89choDevis">Demandez à tester ÉchoDevis</a>.
+          </p>
         </form>
       )}
     </Cadre>

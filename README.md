@@ -2,7 +2,7 @@
 
 Beaucoup de devis restent sans réponse parce que personne ne relance le client. ÉchoDevis repère les devis en attente, prépare des relances écrites comme un artisan les écrirait, et arrête la séquence dès que le client répond.
 
-L'outil s'adresse aux artisans du bâtiment : chaque relance part sous le nom, le logo et la couleur de l'artisan. Une version pour les agences qui accompagnent plusieurs artisans est prévue.
+L'outil s'adresse aux artisans du bâtiment : chaque relance part à son nom, et son espace reprend son logo et sa couleur. Une version pour les agences qui accompagnent plusieurs artisans est prévue.
 
 <p align="center">
   <a href="public/demo.mp4"><img src="docs/sequence.gif" alt="Démo : un clic sur Préparer la relance ouvre une relance déjà rédigée" width="720"></a>
@@ -28,7 +28,8 @@ L'outil s'adresse aux artisans du bâtiment : chaque relance part sous le nom, l
 
 | Adresse | Pour qui | Contenu |
 |---|---|---|
-| `/` | le visiteur, le dirigeant d'agence | le problème, la vidéo, le rapport chiffré, le cadre légal, les intégrations |
+| `/` | le visiteur, le dirigeant d'agence | le problème, une séquence de relance, un exemple de message, la vidéo, le rapport chiffré |
+| `/fonctionnement` | le recruteur, le client prudent | le cadre légal, les intégrations, les données, les limites |
 | `/demo` | le recruteur, le prospect | l'outil complet sur 70 devis fictifs d'une entreprise de plomberie, sans compte |
 | `/app` | l'entreprise cliente | ses vrais devis, à son nom, avec son logo et sa couleur |
 
@@ -58,7 +59,7 @@ L'outil s'adresse aux artisans du bâtiment : chaque relance part sous le nom, l
 - La liste du jour, triée du devis le plus ancien au plus récent.
 - Un bouton prépare une relance, un autre les prépare toutes d'un coup.
 - Le message se copie, s'ouvre dans la messagerie de l'artisan, puis se marque comme envoyé.
-- Accepté et Refusé se règlent en un clic depuis la carte du devis.
+- « Le client a répondu » arrête la séquence en un clic. Accepté, Refusé et Ne pas relancer sont dans le menu « Autres actions ».
 
 ### Tableau de bord et rapport
 

@@ -6,6 +6,7 @@ export default function PiedDePage() {
         <a href="mailto:yannmoukoulou@yahoo.com">yannmoukoulou@yahoo.com</a>
       </p>
       <nav>
+        <a href="/fonctionnement">Fonctionnement et données</a>
         <a href="/mentions-legales">Mentions légales</a>
         <a href="/confidentialite">Confidentialité</a>
         <a href="https://github.com/mklyann/relance-devis">Code source</a>

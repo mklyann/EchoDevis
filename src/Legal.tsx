@@ -1,3 +1,4 @@
+import Cadre from "./components/Cadre";
 import PiedDePage from "./components/PiedDePage";
 
 const MENTIONS = (
@@ -51,7 +52,18 @@ const CONFIDENTIALITE = (
   </>
 );
 
-export default function Legal({ page }: { page: "mentions" | "confidentialite" }) {
+const PAGES = {
+  mentions: MENTIONS,
+  confidentialite: CONFIDENTIALITE,
+  fonctionnement: (
+    <>
+      <h1>Fonctionnement et données</h1>
+      <Cadre />
+    </>
+  ),
+};
+
+export default function Legal({ page }: { page: keyof typeof PAGES }) {
   return (
     <div className="app accueil legal">
       <header className="entete">
@@ -59,7 +71,7 @@ export default function Legal({ page }: { page: "mentions" | "confidentialite" }
           <img className="logo" src="/logo.png" alt="ÉchoDevis, retour à l'accueil" />
         </a>
       </header>
-      <article>{page === "mentions" ? MENTIONS : CONFIDENTIALITE}</article>
+      <article>{PAGES[page]}</article>
       <PiedDePage />
     </div>
   );

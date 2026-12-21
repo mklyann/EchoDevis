@@ -18,6 +18,8 @@ const page = chemin.startsWith("/demo/desinscription") ? (
   <Legal page="mentions" />
 ) : chemin.startsWith("/confidentialite") ? (
   <Legal page="confidentialite" />
+) : chemin.startsWith("/fonctionnement") ? (
+  <Legal page="fonctionnement" />
 ) : (
   <Accueil />
 );

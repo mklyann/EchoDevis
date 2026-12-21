@@ -14,8 +14,8 @@ export default function Demo() {
       artisan={ARTISAN_DEMO}
       entete={
         <>
-          <a className="muted petit" href="/">
-            ÉchoDevis, retour à l'accueil
+          <a href="/">
+            <img className="logo" src="/logo.png" alt="ÉchoDevis, retour à l'accueil" />
           </a>
           <h1>Démo : {ARTISAN_DEMO.entreprise}</h1>
           <p className="muted">Données fictives, sans compte. Lancez une séquence pour voir une réponse l'arrêter.</p>

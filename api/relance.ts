@@ -18,28 +18,12 @@ Réponds uniquement avec la première ligne "Objet : ..." puis une ligne vide pu
 type Corps = { devis: Devis; numero: number; artisan: Artisan };
 
 export async function POST(request: Request) {
-  if (!process.env.ANTHROPIC_API_KEY) return Response.json({ erreur: "Clé API absente" }, { status: 503 });
-
-  let corps: Corps;
-  try {
-    corps = await request.json();
-  } catch {
-    return Response.json({ erreur: "Requête illisible" }, { status: 400 });
-  }
-  const { devis, numero, artisan } = corps;
-  if (!devis?.client || !artisan || ![1, 2, 3].includes(numero)) {
-    return Response.json({ erreur: "Données incomplètes" }, { status: 400 });
-  }
-
-  const contexte = [
-    `Relance numéro ${numero} sur 3.`,
-    `Client : ${devis.client.prenom} ${devis.client.nom}, ${devis.client.ville}.`,
-    `Devis ${devis.numero} envoyé le ${devis.dateEnvoi} : ${devis.travaux}, ${devis.montant} euros TTC.`,
-    `Relances déjà envoyées : ${devis.relances.length}.`,
-    `Signature : ${artisan.signataire}, ${artisan.entreprise}, ${artisan.telephone}.`,
-  ].join("\n");
+  if (!process.env.ANTHROPIC_API_KEY) return new Response("Clé API absente", { status: 503 });
 
   try {
+    const { devis, numero, artisan }: Corps = await request.json();
+    if (![1, 2, 3].includes(numero)) return new Response("Relance inconnue", { status: 400 });
+
     const message = await client.beta.messages.create({
       model: "claude-opus-5-5",
       max_tokens: 2000,
@@ -47,17 +31,25 @@ export async function POST(request: Request) {
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       system: SYSTEME,
-      messages: [{ role: "user", content: contexte }],
+      messages: [
+        {
+          role: "user",
+          content: [
+            `Relance numéro ${numero} sur 3.`,
+            `Client : ${devis.client.prenom} ${devis.client.nom}, ${devis.client.ville}.`,
+            `Devis ${devis.numero} envoyé le ${devis.dateEnvoi} : ${devis.travaux}, ${devis.montant} euros TTC.`,
+            `Signature : ${artisan.signataire}, ${artisan.entreprise}, ${artisan.telephone}.`,
+          ].join("\n"),
+        },
+      ],
     });
-
-    if (message.stop_reason === "refusal") return Response.json({ erreur: "Refus du modèle" }, { status: 502 });
+    if (message.stop_reason === "refusal") return new Response("Refus du modèle", { status: 502 });
 
     const texte = message.content.map((b) => (b.type === "text" ? b.text : "")).join("").trim();
     const [premiere, ...reste] = texte.split("\n");
-    const objet = premiere.replace(/^Objet\s*:\s*/i, "").trim();
-    return Response.json({ objet, texte: reste.join("\n").trim() });
-  } catch (err) {
-    const status = err instanceof Anthropic.APIError ? err.status ?? 502 : 502;
-    return Response.json({ erreur: "Rédaction impossible" }, { status });
+    return Response.json({ objet: premiere.replace(/^Objet\s*:\s*/i, "").trim(), texte: reste.join("\n").trim() });
+  } catch {
+    // corps illisible, champ manquant ou erreur de l'API : le navigateur bascule sur les modèles locaux
+    return new Response("Rédaction impossible", { status: 502 });
   }
 }

@@ -2,8 +2,8 @@ import { Devis } from "./types";
 import { addDays, daysBetween } from "./dates";
 
 // Jours après l'envoi du devis où partent la 1re, la 2e et la dernière relance.
-export const CALENDRIER = [5, 12, 21];
-export const CLOTURE_APRES = 30;
+export const CALENDRIER = [1, 3, 7];
+export const CLOTURE_APRES = 14;
 
 export type Action =
   | { type: "relance"; numero: number; prevue: string; retard: number }

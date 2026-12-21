@@ -16,33 +16,35 @@ const base: Devis = {
 const relance = (date: string) => ({ date, objet: "", texte: "" });
 
 describe("prochaineAction", () => {
-  it("attend avant la première relance", () => {
-    expect(prochaineAction(base, "2026-03-05")).toBeNull();
+  it("n'envoie rien le jour du devis", () => {
+    expect(prochaineAction(base, "2026-03-01")).toBeNull();
   });
 
-  it("demande la première relance à J+5 et compte le retard", () => {
-    expect(prochaineAction(base, "2026-03-06")).toEqual({ type: "relance", numero: 1, prevue: "2026-03-06", retard: 0 });
-    expect(prochaineAction(base, "2026-03-09")).toMatchObject({ numero: 1, retard: 3 });
+  it("demande la première relance à J+1 et compte le retard", () => {
+    expect(prochaineAction(base, "2026-03-02")).toEqual({ type: "relance", numero: 1, prevue: "2026-03-02", retard: 0 });
+    expect(prochaineAction(base, "2026-03-04")).toMatchObject({ numero: 1, retard: 2 });
   });
 
   it("passe à la relance suivante une fois la précédente envoyée", () => {
-    const d = { ...base, relances: [relance("2026-03-06")] };
+    const d = { ...base, relances: [relance("2026-03-02")] };
+    expect(prochaineAction(d, "2026-03-03")).toBeNull();
+    expect(prochaineAction(d, "2026-03-04")).toMatchObject({ numero: 2 });
+  });
+
+  it("propose de classer le devis après trois relances et 14 jours", () => {
+    const d = { ...base, relances: ["2026-03-02", "2026-03-04", "2026-03-08"].map(relance) };
     expect(prochaineAction(d, "2026-03-10")).toBeNull();
-    expect(prochaineAction(d, "2026-03-13")).toMatchObject({ numero: 2 });
+    expect(prochaineAction(d, "2026-03-15")).toEqual({ type: "cloture", jours: 14 });
   });
 
-  it("propose de classer le devis après trois relances et 30 jours", () => {
-    const d = { ...base, relances: ["2026-03-06", "2026-03-13", "2026-03-22"].map(relance) };
-    expect(prochaineAction(d, "2026-03-25")).toBeNull();
-    expect(prochaineAction(d, "2026-03-31")).toEqual({ type: "cloture", jours: 30 });
-  });
-
-  it("ignore les devis qui ont reçu une réponse", () => {
-    expect(prochaineAction({ ...base, statut: "accepte" }, "2026-04-30")).toBeNull();
+  it("arrête la séquence dès que le client répond", () => {
+    for (const statut of ["accepte", "refuse", "perdu"] as const) {
+      expect(prochaineAction({ ...base, statut }, "2026-03-04")).toBeNull();
+    }
   });
 });
 
 it("aTraiter trie du plus ancien au plus récent", () => {
-  const list = [base, { ...base, id: "2", dateEnvoi: "2026-02-20" }, { ...base, id: "3", dateEnvoi: "2026-03-08" }];
-  expect(aTraiter(list, "2026-03-10").map((x) => x.devis.id)).toEqual(["2", "1"]);
+  const list = [base, { ...base, id: "2", dateEnvoi: "2026-02-27" }, { ...base, id: "3", dateEnvoi: "2026-03-08" }];
+  expect(aTraiter(list, "2026-03-05").map((x) => x.devis.id)).toEqual(["2", "1"]);
 });

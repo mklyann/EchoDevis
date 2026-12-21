@@ -37,7 +37,7 @@ function mulberry32(seed: number) {
 }
 
 // Probabilité de répondre dans chaque fenêtre : avant toute relance, puis après la 1re, la 2e et la 3e.
-const CHANCES = [0.28, 0.24, 0.2, 0.12];
+const CHANCES = [0.2, 0.22, 0.2, 0.14];
 
 export function genererDemo(today: string, nombre = 70, seed = 7): Devis[] {
   const rand = mulberry32(seed);

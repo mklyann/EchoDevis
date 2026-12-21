@@ -1,7 +1,7 @@
 import { Devis } from "../lib/types";
 import { statistiques } from "../lib/stats";
 import { formatMonth } from "../lib/dates";
-import { formatEuros, formatPercent } from "../lib/format";
+import { formatEuros, formatPercent, pluriel } from "../lib/format";
 
 export function Rapport({ s }: { s: ReturnType<typeof statistiques> }) {
   return (
@@ -70,7 +70,7 @@ export default function TableauDeBord({ devis }: { devis: Devis[] }) {
           <div className="lignes">
             {s.parRelance.map((x) => (
               <div key={x.relances} className="ligne">
-                <span className="petit">{x.relances === 0 ? "Sans relance" : `Après ${x.relances} relance${x.relances > 1 ? "s" : ""}`}</span>
+                <span className="petit">{x.relances === 0 ? "Sans relance" : `Après ${pluriel(x.relances, "relance")}`}</span>
                 <div className="piste-h">
                   <div className="barre-h" style={{ width: `${(x.reponses / maxRelance) * 100}%` }} />
                 </div>

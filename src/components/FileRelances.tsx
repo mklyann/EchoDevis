@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Artisan, Brouillon, Devis, Relance, Statut } from "../lib/types";
 import { Action } from "../lib/relances";
 import { formatDate } from "../lib/dates";
-import { formatEuros } from "../lib/format";
+import { formatEuros, pluriel } from "../lib/format";
 import { mailto } from "../lib/modeles";
 import { redigerRelance } from "../lib/redaction";
 
@@ -45,7 +45,7 @@ export default function FileRelances({ file, today, artisan, onRelance, onStatut
     <section>
       <div className="barre">
         <p>
-          {relances.length} relance{relances.length > 1 ? "s" : ""} à envoyer, {file.length - relances.length} devis à classer.
+          {pluriel(relances.length, "relance")} à envoyer, {file.length - relances.length} devis à classer.
         </p>
         <button className="btn" onClick={() => preparer(file)} disabled={relances.every((x) => x.devis.id in brouillons)}>
           Préparer toutes les relances
@@ -68,7 +68,7 @@ export default function FileRelances({ file, today, artisan, onRelance, onStatut
                   </p>
                   <p className="muted petit">
                     {devis.numero} envoyé le {formatDate(devis.dateEnvoi)}
-                    {devis.relances.length > 0 && `, ${devis.relances.length} relance${devis.relances.length > 1 ? "s" : ""} déjà faite${devis.relances.length > 1 ? "s" : ""}`}
+                    {devis.relances.length > 0 && `, ${pluriel(devis.relances.length, "relance")} déjà faite${devis.relances.length > 1 ? "s" : ""}`}
                   </p>
                 </div>
                 <div className="etiquette">

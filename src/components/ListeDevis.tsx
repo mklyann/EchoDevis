@@ -4,6 +4,12 @@ import { formatDate } from "../lib/dates";
 import { formatEuros } from "../lib/format";
 import { prochaineAction } from "../lib/relances";
 
+const options = STATUTS.map((s) => (
+  <option key={s} value={s}>
+    {STATUT_LABELS[s]}
+  </option>
+));
+
 type Props = {
   devis: Devis[];
   today: string;
@@ -19,11 +25,7 @@ export default function ListeDevis({ devis, today, onStatut }: Props) {
       <div className="barre">
         <select value={filtre} onChange={(e) => setFiltre(e.target.value as Statut | "tous")}>
           <option value="tous">Tous les statuts</option>
-          {STATUTS.map((s) => (
-            <option key={s} value={s}>
-              {STATUT_LABELS[s]}
-            </option>
-          ))}
+          {options}
         </select>
       </div>
 
@@ -57,11 +59,7 @@ export default function ListeDevis({ devis, today, onStatut }: Props) {
                 </td>
                 <td>
                   <select className={`statut ${d.statut}`} value={d.statut} onChange={(e) => onStatut(d.id, e.target.value as Statut)}>
-                    {STATUTS.map((s) => (
-                      <option key={s} value={s}>
-                        {STATUT_LABELS[s]}
-                      </option>
-                    ))}
+                    {options}
                   </select>
                 </td>
               </tr>

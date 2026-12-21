@@ -59,3 +59,6 @@ create policy "ses devis" on devis for all
 create policy "ses relances" on relances for all
   using (devis_id in (select d.id from devis d join entreprises e on e.id = d.entreprise_id where e.proprietaire = auth.uid()))
   with check (devis_id in (select d.id from devis d join entreprises e on e.id = d.entreprise_id where e.proprietaire = auth.uid()));
+
+-- Les projets Supabase récents n'ouvrent plus les nouvelles tables à l'API : on les ouvre aux comptes connectés, les règles ci-dessus filtrent.
+grant select, insert, update, delete on entreprises, devis, relances to authenticated, service_role;

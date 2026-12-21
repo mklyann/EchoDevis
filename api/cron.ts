@@ -3,7 +3,7 @@ import { redigerAvecClaude } from "./_redaction";
 import { lienDesinscription } from "./_lien";
 import { Entreprise, LigneDevis, versDevis } from "../src/lib/db";
 import { prochaineAction } from "../src/lib/relances";
-import { relanceModele } from "../src/lib/modeles";
+import { DESINSCRIPTION, relanceModele } from "../src/lib/modeles";
 import { todayIso } from "../src/lib/dates";
 import { Artisan } from "../src/lib/types";
 
@@ -50,7 +50,7 @@ export async function GET(request: Request) {
 
       // La ligne sert de verrou : la contrainte unique (devis, date) empêche un double envoi le même jour.
       const brouillon = (await redigerAvecClaude(devis, action.numero, artisan).catch(() => null)) ?? relanceModele(devis, action.numero, artisan);
-      const texte = `${brouillon.texte.replace(/\n*Vous ne souhaitez plus.*$/s, "")}\n\nNe plus recevoir de relance pour ce devis : ${lienDesinscription(devis.id)}`;
+      const texte = `${brouillon.texte.replace(DESINSCRIPTION, "").trimEnd()}\n\nNe plus recevoir de relance pour ce devis : ${lienDesinscription(devis.id)}`;
       const { data: relance, error: verrou } = await db
         .from("relances")
         .insert({ devis_id: devis.id, date: today, objet: brouillon.objet, texte, envoi_auto: true })

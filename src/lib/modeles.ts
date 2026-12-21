@@ -1,6 +1,6 @@
-import { Artisan, Brouillon, Devis } from "./types";
-import { formatDate } from "./dates";
-import { formatEuros } from "./format";
+import { Artisan, Brouillon, Devis } from "./types.js";
+import { formatDate } from "./dates.js";
+import { formatEuros } from "./format.js";
 
 function signature(artisan: Artisan) {
   return ["Bien cordialement,", artisan.signataire, artisan.entreprise, artisan.telephone].join("\n");

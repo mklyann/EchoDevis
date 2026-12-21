@@ -1,4 +1,4 @@
-import { Devis, Relance, Statut } from "./types";
+import { Devis, Relance, Statut } from "./types.js";
 
 // Lignes telles que Supabase les renvoie (voir supabase/schema.sql).
 export type LigneDevis = {

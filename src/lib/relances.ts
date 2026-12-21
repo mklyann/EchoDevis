@@ -1,5 +1,5 @@
-import { Devis } from "./types";
-import { addDays, daysBetween } from "./dates";
+import { Devis } from "./types.js";
+import { addDays, daysBetween } from "./dates.js";
 
 // Jours après l'envoi du devis où partent la 1re, la 2e et la dernière relance.
 export const CALENDRIER = [1, 3, 7];

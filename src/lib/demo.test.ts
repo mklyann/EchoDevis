@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { genererDemo } from "./demo";
-import { aTraiter } from "./relances";
-import { statistiques } from "./stats";
+import { genererDemo } from "./demo.js";
+import { aTraiter } from "./relances.js";
+import { statistiques } from "./stats.js";
 
 const today = "2026-12-20";
 

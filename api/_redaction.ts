@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import type { Artisan, Devis } from "../src/lib/types";
+import type { Artisan, Devis } from "../src/lib/types.js";
 
 const client = new Anthropic();
 

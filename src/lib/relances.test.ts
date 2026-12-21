@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { aTraiter, prochaineAction } from "./relances";
-import { Devis } from "./types";
+import { aTraiter, prochaineAction } from "./relances.js";
+import { Devis } from "./types.js";
 
 const base: Devis = {
   id: "1",

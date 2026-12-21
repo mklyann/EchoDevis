@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
-import { admin } from "./_supabase";
-import { signature } from "./_lien";
+import { admin } from "./_supabase.js";
+import { signature } from "./_lien.js";
 
 const page = (texte: string, status = 200) =>
   new Response(`<!doctype html><meta charset="utf-8"><title>Désinscription</title><p style="font:18px system-ui;margin:3em auto;max-width:32em">${texte}</p>`, {

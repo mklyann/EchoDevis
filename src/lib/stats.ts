@@ -1,5 +1,5 @@
-import { Devis } from "./types";
-import { daysBetween } from "./dates";
+import { Devis } from "./types.js";
+import { daysBetween } from "./dates.js";
 
 const repondu = (d: Devis) => d.statut === "accepte" || d.statut === "refuse";
 

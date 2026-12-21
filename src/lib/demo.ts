@@ -1,7 +1,7 @@
-import { Artisan, Devis } from "./types";
-import { addDays, daysBetween } from "./dates";
-import { CALENDRIER, CLOTURE_APRES } from "./relances";
-import { relanceModele } from "./modeles";
+import { Artisan, Devis } from "./types.js";
+import { addDays, daysBetween } from "./dates.js";
+import { CALENDRIER, CLOTURE_APRES } from "./relances.js";
+import { relanceModele } from "./modeles.js";
 
 export const ARTISAN_DEMO: Artisan = {
   entreprise: "Morel Plomberie Chauffage",

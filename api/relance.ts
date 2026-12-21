@@ -1,5 +1,5 @@
-import type { Artisan, Devis } from "../src/lib/types";
-import { redigerAvecClaude } from "./_redaction";
+import type { Artisan, Devis } from "../src/lib/types.js";
+import { redigerAvecClaude } from "./_redaction.js";
 
 type Corps = { devis: Devis; numero: number; artisan: Artisan };
 

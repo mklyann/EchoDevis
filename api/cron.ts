@@ -1,11 +1,11 @@
-import { admin } from "./_supabase";
-import { redigerAvecClaude } from "./_redaction";
-import { lienDesinscription } from "./_lien";
-import { Entreprise, LigneDevis, versDevis } from "../src/lib/db";
-import { prochaineAction } from "../src/lib/relances";
-import { DESINSCRIPTION, relanceModele } from "../src/lib/modeles";
-import { todayIso } from "../src/lib/dates";
-import { Artisan } from "../src/lib/types";
+import { admin } from "./_supabase.js";
+import { redigerAvecClaude } from "./_redaction.js";
+import { lienDesinscription } from "./_lien.js";
+import { Entreprise, LigneDevis, versDevis } from "../src/lib/db.js";
+import { prochaineAction } from "../src/lib/relances.js";
+import { DESINSCRIPTION, relanceModele } from "../src/lib/modeles.js";
+import { todayIso } from "../src/lib/dates.js";
+import { Artisan } from "../src/lib/types.js";
 
 async function envoyer(entreprise: Entreprise, a: string, objet: string, texte: string) {
   const res = await fetch("https://api.resend.com/emails", {

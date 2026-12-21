@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { LigneDevis, versDevis, versLigne } from "./db";
+import { LigneDevis, versDevis, versLigne } from "./db.js";
 
 const ligne: LigneDevis = {
   id: "1",

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { statistiques } from "./stats";
-import { Devis } from "./types";
+import { statistiques } from "./stats.js";
+import { Devis } from "./types.js";
 
 const devis = (over: Partial<Devis>): Devis => ({
   id: Math.random().toString(),

@@ -1,5 +1,5 @@
-import { Artisan, Brouillon, Devis } from "./types";
-import { DESINSCRIPTION, relanceModele } from "./modeles";
+import { Artisan, Brouillon, Devis } from "./types.js";
+import { DESINSCRIPTION, relanceModele } from "./modeles.js";
 
 // Demande la relance à la fonction serveur (Claude). Sans clé API ou hors ligne, on garde le modèle local.
 export async function redigerRelance(devis: Devis, numero: number, artisan: Artisan): Promise<Brouillon> {

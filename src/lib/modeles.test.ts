@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { relanceModele } from "./modeles";
-import { ARTISAN_DEMO } from "./demo";
-import { Devis } from "./types";
+import { relanceModele } from "./modeles.js";
+import { ARTISAN_DEMO } from "./demo.js";
+import { Devis } from "./types.js";
 
 const devis: Devis = {
   id: "1",

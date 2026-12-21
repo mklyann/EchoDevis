@@ -20,7 +20,7 @@ const devis: Devis = {
 };
 
 const ETAPES: { jour: number; titre: string; texte?: string; fin?: boolean }[] = [
-  { jour: 0, titre: `Devis ${devis.numero} envoyé à ${devis.client.prenom} ${devis.client.nom} : ${devis.travaux.toLowerCase()}, ${formatEuros(devis.montant)}` },
+  { jour: 0, titre: `Devis ${devis.numero} envoyé à ${devis.client.prenom} ${devis.client.nom} : ${devis.travaux.charAt(0).toLowerCase() + devis.travaux.slice(1)}, ${formatEuros(devis.montant)}` },
   { jour: CALENDRIER[0], titre: "Pas de réponse : première relance envoyée", texte: relanceModele(devis, 1, ARTISAN_DEMO).texte },
   { jour: CALENDRIER[1], titre: "Toujours rien : deuxième relance envoyée", texte: relanceModele(devis, 2, ARTISAN_DEMO).texte },
   {

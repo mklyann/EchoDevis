@@ -448,17 +448,29 @@ tr:last-child td {
 
 select.statut {
   width: auto;
+  border-color: transparent;
+  font-weight: 500;
   padding: 4px 8px;
   font-size: 13px;
 }
 
-select.statut.accepte {
-  background: var(--accent-clair);
-  border-color: transparent;
+select.statut.en_attente {
+  background: #fdf3e1;
+  color: #8a5a00;
 }
 
-select.statut.refuse,
+select.statut.accepte {
+  background: var(--accent-clair);
+  color: var(--accent);
+}
+
+select.statut.refuse {
+  background: #fbe9e4;
+  color: var(--alerte);
+}
+
 select.statut.perdu {
+  background: #efefec;
   color: var(--muted);
 }
 

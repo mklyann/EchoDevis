@@ -77,7 +77,7 @@ export default function Accueil() {
       <Cadre />
 
       <footer className="muted petit">
-        Projet open source : <a href="https://github.com/mklyann/relance-devis">github.com/mklyann/relance-devis</a>
+        Code source : <a href="https://github.com/mklyann/relance-devis">github.com/mklyann/relance-devis</a>
       </footer>
     </div>
   );

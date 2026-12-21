@@ -205,3 +205,7 @@ L'espace connecté a aussi été vérifié à la main sur un vrai projet Supabas
 - Importer les devis depuis les logiciels de devis (Obat, Tolteck, Axonaut) par export CSV ou API.
 - Mettre à jour le CRM (HubSpot, Pipedrive) quand un devis est signé.
 - Un espace agence qui regroupe plusieurs entreprises clientes.
+
+## Licence
+
+Code publié pour consultation. Tous droits réservés : sa réutilisation, sa copie ou sa revente demandent l'accord de l'auteur.

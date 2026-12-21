@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Devis, Relance, STATUTS, Statut } from "./lib/types";
+import { Devis, Relance, STATUTS, Statut, aRepondu } from "./lib/types";
 import { genererDemo } from "./lib/demo";
 import { todayIso } from "./lib/dates";
 
@@ -29,7 +29,7 @@ export function useDevis() {
       modifier(id, (d) => ({
         ...d,
         statut,
-        dateReponse: statut === "accepte" || statut === "refuse" ? todayIso() : undefined,
+        dateReponse: aRepondu(statut) ? todayIso() : undefined,
       })),
     reinitialiser: () => setDevis(genererDemo(todayIso())),
   };

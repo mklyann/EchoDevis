@@ -85,6 +85,9 @@ export default function FileRelances({ file, today, artisan, onRelance, onStatut
 
               {action.type === "cloture" ? (
                 <div className="boutons">
+                  <button className="btn discret" onClick={() => onStatut(devis.id, "repondu")}>
+                    Le client a répondu
+                  </button>
                   <button className="btn discret" onClick={() => onStatut(devis.id, "perdu")}>
                     Classer sans suite
                   </button>
@@ -103,6 +106,9 @@ export default function FileRelances({ file, today, artisan, onRelance, onStatut
                     <textarea rows={11} value={b.texte} onChange={(e) => modifier(devis.id, "texte", e.target.value)} />
                   </label>
                   <div className="boutons">
+                    <button className="btn discret" onClick={() => onStatut(devis.id, "repondu")}>
+                      Le client a répondu
+                    </button>
                     <span className="muted petit">{b.source === "claude" ? "Rédigé par Claude" : "Modèle de relance"}</span>
                     <button className="btn discret" onClick={() => navigator.clipboard.writeText(b.texte)}>
                       Copier
@@ -117,6 +123,9 @@ export default function FileRelances({ file, today, artisan, onRelance, onStatut
                 </div>
               ) : (
                 <div className="boutons">
+                  <button className="btn discret" onClick={() => onStatut(devis.id, "repondu")}>
+                    Le client a répondu
+                  </button>
                   <button className="btn discret" onClick={() => onStatut(devis.id, "accepte")}>
                     Accepté
                   </button>

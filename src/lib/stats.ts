@@ -1,7 +1,7 @@
-import { Devis } from "./types.js";
+import { Devis, aRepondu } from "./types.js";
 import { daysBetween } from "./dates.js";
 
-const repondu = (d: Devis) => d.statut === "accepte" || d.statut === "refuse";
+const repondu = (d: Devis) => aRepondu(d.statut);
 
 export function relancesAvantReponse(d: Devis) {
   return d.relances.filter((r) => !d.dateReponse || r.date <= d.dateReponse).length;

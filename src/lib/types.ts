@@ -1,12 +1,16 @@
-export const STATUTS = ["en_attente", "accepte", "refuse", "perdu"] as const;
+export const STATUTS = ["en_attente", "repondu", "accepte", "refuse", "perdu"] as const;
 export type Statut = (typeof STATUTS)[number];
 
 export const STATUT_LABELS: Record<Statut, string> = {
   en_attente: "En attente",
+  repondu: "A répondu",
   accepte: "Accepté",
   refuse: "Refusé",
   perdu: "Sans suite",
 };
+
+// Statuts où le client a donné une réponse, quelle qu'elle soit.
+export const aRepondu = (s: Statut) => s === "repondu" || s === "accepte" || s === "refuse";
 
 export type Relance = {
   date: string;

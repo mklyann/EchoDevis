@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { SupabaseClient } from "@supabase/supabase-js";
-import { Devis, Relance, Statut } from "./lib/types";
+import { Devis, Relance, Statut, aRepondu } from "./lib/types";
 import { LigneDevis, versDevis, versLigne } from "./lib/db";
 import { todayIso } from "./lib/dates";
 import { Store } from "./App";
@@ -39,7 +39,7 @@ export function useDevisSupabase(db: SupabaseClient, entrepriseId: string): Stor
       ecrire(
         db
           .from("devis")
-          .update({ statut, date_reponse: statut === "accepte" || statut === "refuse" ? todayIso() : null })
+          .update({ statut, date_reponse: aRepondu(statut) ? todayIso() : null })
           .eq("id", id),
       ),
   };

@@ -24,7 +24,7 @@ create table devis (
   travaux text not null,
   montant numeric(10, 2) not null check (montant > 0),
   date_envoi date not null,
-  statut text not null default 'en_attente' check (statut in ('en_attente', 'accepte', 'refuse', 'perdu')),
+  statut text not null default 'en_attente' check (statut in ('en_attente', 'repondu', 'accepte', 'refuse', 'perdu')),
   date_reponse date,
   consentement boolean not null default false,
   desinscrit boolean not null default false,

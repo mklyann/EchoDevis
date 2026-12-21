@@ -4,6 +4,7 @@ import { supabase } from "./lib/supabase";
 import { Entreprise } from "./lib/db";
 import { useDevisSupabase } from "./useDevisSupabase";
 import App from "./App";
+import PiedDePage from "./components/PiedDePage";
 
 export default function Espace() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
@@ -28,6 +29,7 @@ function Cadre({ children }: { children: React.ReactNode }) {
         ÉchoDevis
       </a>
       <div style={{ marginTop: 24 }}>{children}</div>
+      <PiedDePage />
     </div>
   );
 }

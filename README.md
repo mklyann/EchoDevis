@@ -40,6 +40,9 @@ L'outil s'adresse aux artisans du bâtiment : chaque relance part sous le nom, l
 - Une relance en retard est signalée avec le nombre de jours de retard.
 - Après 14 jours sans nouvelles et trois relances, l'outil propose de classer le devis sans suite ou de le marquer accepté.
 - La séquence s'arrête dès que le devis passe en « A répondu », « Accepté », « Refusé » ou « Sans suite », ou quand le client se désinscrit. « A répondu » sert aux réponses du type « je réfléchis ».
+- Un client reçoit une relance par jour au plus, même s'il a plusieurs devis : la suivante est décalée au lendemain.
+- La date de la prochaine relance est affichée pour chaque devis, avec la liste des relances à venir.
+- « Ne pas relancer » arrête les relances d'un devis sans le classer comme perdu, et peut être annulé.
 - Un devis enregistré sans l'accord du client pour être recontacté reste suivi mais n'est jamais relancé.
 
 ### Rédaction des relances
@@ -67,12 +70,14 @@ L'outil s'adresse aux artisans du bâtiment : chaque relance part sous le nom, l
 
 - La liste de tous les devis, filtrable par statut.
 - Le statut se change directement dans la liste, avec une couleur par statut, la même partout dans l'outil.
+- L'accord du client se modifie après coup, et un devis peut être supprimé avec ses relances.
 - Un formulaire pour ajouter un devis, avec une case pour l'accord du client à être recontacté par e-mail.
 
 ### Démo publique
 
 - Aucun compte : les données sont générées dans le navigateur et y restent.
 - Le bouton « Lancer une séquence » déroule une séquence complète en accéléré, jusqu'à la réponse de la cliente qui annule la troisième relance.
+- Le lien de désinscription fonctionne aussi dans la démo : il ouvre la page que verrait le client et sort le devis de la file.
 - « Réinitialiser » remet les données de départ. Le générateur utilise une graine fixe, donc la démo affiche toujours les mêmes devis.
 
 ### Espace connecté (marque blanche)
@@ -111,6 +116,7 @@ src/useDevis.ts          démo : état et sauvegarde dans le navigateur
 src/useDevisSupabase.ts  espace connecté : lecture et écriture dans Supabase
 src/Accueil.tsx          page d'accueil
 src/Demo.tsx             démo publique
+src/DemoDesinscription.tsx  page de désinscription de la démo
 src/Espace.tsx           connexion, création de l'entreprise, espace connecté
 src/components/          tableau de bord, file de relances, liste, formulaire, simulation, cadre
 ```
@@ -121,7 +127,7 @@ Pile technique : React 18, TypeScript, Vite, Vitest, Supabase (PostgreSQL et aut
 
 ### Une seule interface pour la démo et le produit
 
-Les écrans reçoivent leurs données d'un « store » qui expose la liste des devis et trois opérations (ajouter, relancer, changer le statut). En démo, il vit dans le navigateur (localStorage). Dans l'espace connecté, il lit et écrit dans Supabase. La démo s'ouvre donc tout de suite, sans compte ni serveur, et montre exactement les écrans du produit.
+Les écrans reçoivent leurs données d'un « store » qui expose la liste des devis et quelques opérations (ajouter, relancer, changer le statut, régler, supprimer). En démo, il vit dans le navigateur (localStorage). Dans l'espace connecté, il lit et écrit dans Supabase. La démo s'ouvre donc tout de suite, sans compte ni serveur, et montre exactement les écrans du produit.
 
 ### Supabase pour les comptes et la base
 
@@ -156,7 +162,7 @@ La page d'accueil et la démo n'ont besoin d'aucune variable. En local, les rela
 
 ## Déployer l'espace connecté
 
-1. Créer un projet Supabase (région Europe) et exécuter `supabase/schema.sql` dans son éditeur SQL. Sur une base créée avant le statut « A répondu », exécuter aussi `supabase/ajout-statut-repondu.sql`.
+1. Créer un projet Supabase (région Europe) et exécuter `supabase/schema.sql` dans son éditeur SQL. Sur une base créée avant le statut « A répondu », exécuter aussi `supabase/ajout-statut-repondu.sql`, et avant le bouton « Ne pas relancer », `supabase/ajout-ne-pas-relancer.sql`.
 2. Dans Supabase, Authentication, URL Configuration, ajouter `https://<votre-domaine>/app` aux adresses de redirection.
 3. Importer le dépôt dans Vercel et définir ces variables :
 
@@ -173,9 +179,10 @@ La tâche planifiée est déclarée dans `vercel.json`.
 
 ## Tests
 
-15 tests Vitest :
+23 tests Vitest :
 
 - le calendrier : première relance à J+1, passage à la relance suivante, calcul du retard, classement proposé après 14 jours ;
+- une relance par jour et par client, même avec plusieurs devis ;
 - l'arrêt de la séquence pour un devis accepté, refusé, classé ou désinscrit ;
 - la conversion entre les lignes de la base et les devis ;
 - les indicateurs du rapport : taux, devis signés après relance, délais, montants ;

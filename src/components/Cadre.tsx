@@ -12,7 +12,7 @@ export default function Cadre() {
         <h2>Cadre légal</h2>
         <ul>
           <li>Les relances ne concernent que des clients qui ont eux-mêmes demandé un devis, jamais une liste de contacts achetée.</li>
-          <li>Trois relances au maximum (J+1, J+3, J+7), puis le devis est classé.</li>
+          <li>Trois relances au maximum (J+1, J+3, J+7), puis le devis est classé. Un client reçoit une relance par jour au plus, même s'il a plusieurs devis.</li>
           <li>La séquence s'arrête dès que l'artisan signale la réponse du client, quelle qu'elle soit, ou dès que le client se désinscrit.</li>
           <li>Chaque message se termine par un lien personnel : un clic, et le client ne reçoit plus rien au sujet de ce devis.</li>
           <li>Un devis enregistré sans l'accord du client n'est jamais relancé.</li>
@@ -23,7 +23,7 @@ export default function Cadre() {
       <article>
         <h2>Intégrations</h2>
         <div className="table-conteneur">
-          <table>
+          <table className="empilable">
             <thead>
               <tr>
                 <th>Outil</th>
@@ -34,9 +34,9 @@ export default function Cadre() {
             <tbody>
               {INTEGRATIONS.map(([outil, demo, prevu]) => (
                 <tr key={outil}>
-                  <td>{outil}</td>
-                  <td>{demo}</td>
-                  <td className="muted">{prevu}</td>
+                  <td data-label="Outil">{outil}</td>
+                  <td data-label="Dans la démo">{demo}</td>
+                  <td className="muted" data-label="Prévu">{prevu}</td>
                 </tr>
               ))}
             </tbody>

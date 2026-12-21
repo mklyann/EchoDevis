@@ -40,6 +40,15 @@ describe("prochaineAction", () => {
     expect(prochaineAction(d, "2026-03-04")).toMatchObject({ numero: 2 });
   });
 
+  it("espace les relances d'un vieux devis au lieu de les envoyer d'un coup", () => {
+    const vieux = { ...base, dateEnvoi: "2026-02-10" };
+    expect(prochaineAction(vieux, "2026-03-01")).toMatchObject({ numero: 1 });
+    const apres1 = { ...vieux, relances: [relance("2026-03-01")] };
+    expect(prochaineAction(apres1, "2026-03-01")).toBeNull();
+    expect(prochaineAction(apres1, "2026-03-02")).toBeNull();
+    expect(prochaineAction(apres1, "2026-03-03")).toEqual({ type: "relance", numero: 2, prevue: "2026-03-03", retard: 0 });
+  });
+
   it("propose de classer le devis après trois relances et 14 jours", () => {
     const d = { ...base, relances: ["2026-03-02", "2026-03-04", "2026-03-08"].map(relance) };
     expect(prochaineAction(d, "2026-03-10")).toBeNull();

@@ -14,7 +14,11 @@ export function prochaineAction(devis: Devis, today: string): Action | null {
 
   const faites = devis.relances.length;
   if (faites < CALENDRIER.length) {
-    const prevue = addDays(devis.dateEnvoi, CALENDRIER[faites]);
+    // Un vieux devis saisi tard ne reçoit pas ses relances d'un coup : on garde l'écart prévu depuis la précédente.
+    const derniere = devis.relances.reduce((max, r) => (r.date > max ? r.date : max), "");
+    const auPlusTot = addDays(devis.dateEnvoi, CALENDRIER[faites]);
+    const apresDerniere = faites ? addDays(derniere, CALENDRIER[faites] - CALENDRIER[faites - 1]) : auPlusTot;
+    const prevue = apresDerniere > auPlusTot ? apresDerniere : auPlusTot;
     const retard = daysBetween(prevue, today);
     return retard >= 0 ? { type: "relance", numero: faites + 1, prevue, retard } : null;
   }

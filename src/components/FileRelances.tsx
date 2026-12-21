@@ -15,32 +15,22 @@ type Props = {
 };
 
 export default function FileRelances({ file, today, artisan, onRelance, onStatut }: Props) {
-  const [brouillons, setBrouillons] = useState<Record<string, Brouillon>>({});
-  const [enCours, setEnCours] = useState<Set<string>>(new Set());
+  // null : rédaction en cours
+  const [brouillons, setBrouillons] = useState<Record<string, Brouillon | null>>({});
 
-  async function preparer(items: typeof file) {
-    const todo = items.filter(({ devis, action }) => action.type === "relance" && !brouillons[devis.id]);
-    setEnCours((s) => new Set([...s, ...todo.map((x) => x.devis.id)]));
-    await Promise.all(
-      todo.map(async ({ devis, action }) => {
-        if (action.type !== "relance") return;
-        const b = await redigerRelance(devis, action.numero, artisan);
-        setBrouillons((all) => ({ ...all, [devis.id]: b }));
-        setEnCours((s) => {
-          const next = new Set(s);
-          next.delete(devis.id);
-          return next;
-        });
-      }),
-    );
+  function preparer(items: typeof file) {
+    for (const { devis, action } of items) {
+      if (action.type !== "relance" || devis.id in brouillons) continue;
+      setBrouillons((all) => ({ ...all, [devis.id]: null }));
+      redigerRelance(devis, action.numero, artisan).then((b) => setBrouillons((all) => ({ ...all, [devis.id]: b })));
+    }
   }
 
   function modifier(id: string, champ: "objet" | "texte", valeur: string) {
-    setBrouillons((all) => ({ ...all, [id]: { ...all[id], [champ]: valeur } }));
+    setBrouillons((all) => ({ ...all, [id]: { ...all[id]!, [champ]: valeur } }));
   }
 
-  function envoyee(devis: Devis) {
-    const b = brouillons[devis.id];
+  function envoyee(devis: Devis, b: Brouillon) {
     onRelance(devis.id, { date: today, objet: b.objet, texte: b.texte });
     setBrouillons(({ [devis.id]: _, ...reste }) => reste);
   }
@@ -57,7 +47,7 @@ export default function FileRelances({ file, today, artisan, onRelance, onStatut
         <p>
           {relances.length} relance{relances.length > 1 ? "s" : ""} à envoyer, {file.length - relances.length} devis à classer.
         </p>
-        <button className="btn" onClick={() => preparer(file)} disabled={relances.every((x) => brouillons[x.devis.id])}>
+        <button className="btn" onClick={() => preparer(file)} disabled={relances.every((x) => x.devis.id in brouillons)}>
           Préparer toutes les relances
         </button>
       </div>
@@ -120,7 +110,7 @@ export default function FileRelances({ file, today, artisan, onRelance, onStatut
                     <a className="btn discret" href={mailto(devis, b)}>
                       Ouvrir dans la messagerie
                     </a>
-                    <button className="btn" onClick={() => envoyee(devis)}>
+                    <button className="btn" onClick={() => envoyee(devis, b)}>
                       Marquer comme envoyée
                     </button>
                   </div>
@@ -133,8 +123,8 @@ export default function FileRelances({ file, today, artisan, onRelance, onStatut
                   <button className="btn discret" onClick={() => onStatut(devis.id, "refuse")}>
                     Refusé
                   </button>
-                  <button className="btn" onClick={() => preparer([{ devis, action }])} disabled={enCours.has(devis.id)}>
-                    {enCours.has(devis.id) ? "Rédaction..." : "Préparer la relance"}
+                  <button className="btn" onClick={() => preparer([{ devis, action }])} disabled={b === null}>
+                    {b === null ? "Rédaction..." : "Préparer la relance"}
                   </button>
                 </div>
               )}

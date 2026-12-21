@@ -1,7 +1,7 @@
 import { admin } from "./_supabase.js";
 import { redigerAvecClaude } from "./_redaction.js";
 import { Entreprise, LigneDevis, versDevis } from "../src/lib/db.js";
-import { prochaineAction } from "../src/lib/relances.js";
+import { aTraiter } from "../src/lib/relances.js";
 import { desinscription, relanceModele } from "../src/lib/modeles.js";
 import { todayIso } from "../src/lib/dates.js";
 import { Artisan } from "../src/lib/types.js";
@@ -33,19 +33,16 @@ export async function GET(request: Request) {
     .from("entreprises")
     .select("*, devis(*, relances(date, objet, texte))")
     .eq("envoi_auto", true)
-    .eq("devis.statut", "en_attente")
-    .eq("devis.consentement", true)
-    .eq("devis.desinscrit", false);
+    .order("date_envoi", { referencedTable: "devis", ascending: false });
   if (error) return new Response(error.message, { status: 500 });
 
   const bilan = { envoyees: 0, erreurs: 0 };
   for (const e of data as (Entreprise & { devis: LigneDevis[] })[]) {
     const artisan: Artisan = { entreprise: e.nom, signataire: e.signataire, telephone: e.telephone };
 
-    for (const ligne of e.devis) {
-      const devis = versDevis(ligne);
-      const action = prochaineAction(devis, today);
-      if (action?.type !== "relance") continue;
+    // aTraiter reçoit tous les devis, clos compris : il écarte ceux à ne pas relancer et limite à une relance par client.
+    for (const { devis, action } of aTraiter(e.devis.map(versDevis), today)) {
+      if (action.type !== "relance") continue;
 
       // La ligne sert de verrou : la contrainte unique (devis, date) empêche un double envoi le même jour.
       const claude = await redigerAvecClaude(devis, action.numero, artisan).catch(() => null);

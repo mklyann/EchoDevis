@@ -1,6 +1,6 @@
 import { ReactNode, useState } from "react";
-import { Artisan, Devis, Relance, Statut } from "./lib/types";
-import { aTraiter } from "./lib/relances";
+import { Artisan, Devis, Reglages, Relance, Statut } from "./lib/types";
+import { aTraiter, echeances } from "./lib/relances";
 import { todayIso } from "./lib/dates";
 import TableauDeBord from "./components/TableauDeBord";
 import FileRelances from "./components/FileRelances";
@@ -14,6 +14,8 @@ export type Store = {
   ajouter: (d: Devis) => void;
   relancer: (id: string, relance: Relance) => void;
   changerStatut: (id: string, statut: Statut) => void;
+  regler: (id: string, reglages: Reglages) => void;
+  supprimer: (id: string) => void;
 };
 
 type Props = { store: Store; artisan: Artisan; entete: ReactNode; actions?: ReactNode; children?: ReactNode };
@@ -23,6 +25,7 @@ export default function App({ store, artisan, entete, actions, children }: Props
   const [formulaire, setFormulaire] = useState(false);
   const today = todayIso();
   const file = aTraiter(store.devis, today);
+  const suite = echeances(store.devis, today);
 
   const onglets: [Vue, string][] = [
     ["tableau", "Tableau de bord"],
@@ -54,10 +57,27 @@ export default function App({ store, artisan, entete, actions, children }: Props
 
       <main>
         {vue === "relances" && (
-          <FileRelances file={file} today={today} artisan={artisan} onRelance={store.relancer} onStatut={store.changerStatut} />
+          <FileRelances
+            file={file}
+            aVenir={suite.filter((e) => e.prevue > today)}
+            today={today}
+            artisan={artisan}
+            onRelance={store.relancer}
+            onStatut={store.changerStatut}
+            onArret={(id) => store.regler(id, { nePasRelancer: true })}
+          />
         )}
         {vue === "tableau" && <TableauDeBord devis={store.devis} />}
-        {vue === "devis" && <ListeDevis devis={store.devis} today={today} onStatut={store.changerStatut} />}
+        {vue === "devis" && (
+          <ListeDevis
+            devis={store.devis}
+            echeances={suite}
+            today={today}
+            onStatut={store.changerStatut}
+            onRegler={store.regler}
+            onSupprimer={store.supprimer}
+          />
+        )}
       </main>
 
       {formulaire && (

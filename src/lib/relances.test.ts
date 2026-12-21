@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aTraiter, prochaineAction } from "./relances.js";
+import { aTraiter, echeances } from "./relances.js";
 import { Devis } from "./types.js";
 
 const base: Devis = {
@@ -15,7 +15,9 @@ const base: Devis = {
 
 const relance = (date: string) => ({ date, objet: "", texte: "" });
 
-describe("prochaineAction", () => {
+const prochaineAction = (d: Devis, today: string) => aTraiter([d], today)[0]?.action ?? null;
+
+describe("prochaine action", () => {
   it("ne relance jamais un devis sans l'accord du client", () => {
     expect(prochaineAction({ ...base, consentement: false }, "2026-03-05")).toBeNull();
     expect(prochaineAction({ ...base, consentement: true }, "2026-03-05")).toMatchObject({ numero: 1 });
@@ -30,7 +32,7 @@ describe("prochaineAction", () => {
   });
 
   it("demande la première relance à J+1 et compte le retard", () => {
-    expect(prochaineAction(base, "2026-03-02")).toEqual({ type: "relance", numero: 1, prevue: "2026-03-02", retard: 0 });
+    expect(prochaineAction(base, "2026-03-02")).toEqual({ type: "relance", numero: 1, retard: 0 });
     expect(prochaineAction(base, "2026-03-04")).toMatchObject({ numero: 1, retard: 2 });
   });
 
@@ -46,7 +48,7 @@ describe("prochaineAction", () => {
     const apres1 = { ...vieux, relances: [relance("2026-03-01")] };
     expect(prochaineAction(apres1, "2026-03-01")).toBeNull();
     expect(prochaineAction(apres1, "2026-03-02")).toBeNull();
-    expect(prochaineAction(apres1, "2026-03-03")).toEqual({ type: "relance", numero: 2, prevue: "2026-03-03", retard: 0 });
+    expect(prochaineAction(apres1, "2026-03-03")).toEqual({ type: "relance", numero: 2, retard: 0 });
   });
 
   it("propose de classer le devis après trois relances et 14 jours", () => {
@@ -67,6 +69,31 @@ describe("prochaineAction", () => {
 });
 
 it("aTraiter trie du plus ancien au plus récent", () => {
-  const list = [base, { ...base, id: "2", dateEnvoi: "2026-02-27" }, { ...base, id: "3", dateEnvoi: "2026-03-08" }];
+  const autre = { ...base.client, email: "b@exemple.fr" };
+  const list = [base, { ...base, id: "2", client: autre, dateEnvoi: "2026-02-27" }, { ...base, id: "3", dateEnvoi: "2026-03-08" }];
   expect(aTraiter(list, "2026-03-05").map((x) => x.devis.id)).toEqual(["2", "1"]);
+});
+
+describe("une relance par jour et par client", () => {
+  const autre = { ...base, id: "2", numero: "D-002", client: { ...base.client, email: " A@exemple.fr" } };
+
+  it("ne propose qu'un devis par client, l'autre passe au lendemain", () => {
+    expect(aTraiter([base, autre], "2026-03-05").map((x) => x.devis.id)).toEqual(["1"]);
+    expect(echeances([base, autre], "2026-03-05")[1]).toMatchObject({ prevue: "2026-03-06", decalee: true });
+  });
+
+  it("tient compte d'une relance déjà partie aujourd'hui, même sur un devis clos", () => {
+    const relance1 = { ...base, statut: "repondu" as const, relances: [relance("2026-03-05")] };
+    expect(aTraiter([relance1, autre], "2026-03-05")).toEqual([]);
+    expect(aTraiter([relance1, autre], "2026-03-06").map((x) => x.devis.id)).toEqual(["2"]);
+  });
+
+  it("laisse passer deux clients différents le même jour", () => {
+    const voisin = { ...autre, client: { ...base.client, email: "b@exemple.fr" } };
+    expect(aTraiter([base, voisin], "2026-03-05")).toHaveLength(2);
+  });
+});
+
+it("respecte l'arrêt décidé par l'artisan", () => {
+  expect(aTraiter([{ ...base, nePasRelancer: true }], "2026-03-05")).toEqual([]);
 });

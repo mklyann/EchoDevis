@@ -5,31 +5,46 @@ import { addDays, daysBetween } from "./dates.js";
 export const CALENDRIER = [1, 3, 7];
 export const CLOTURE_APRES = 14;
 
-export type Action =
-  | { type: "relance"; numero: number; prevue: string; retard: number }
-  | { type: "cloture"; jours: number };
+export type Action = { type: "relance"; numero: number; retard: number } | { type: "cloture"; jours: number };
+export type Echeance = { devis: Devis; numero: number; prevue: string; retard: number; decalee: boolean };
 
-export function prochaineAction(devis: Devis, today: string): Action | null {
-  if (devis.statut !== "en_attente" || devis.desinscrit || devis.consentement === false) return null;
+const actif = (d: Devis) => d.statut === "en_attente" && !d.desinscrit && !d.nePasRelancer && d.consentement !== false;
 
+function dateVoulue(devis: Devis): string {
   const faites = devis.relances.length;
-  if (faites < CALENDRIER.length) {
-    // Un vieux devis saisi tard ne reçoit pas ses relances d'un coup : on garde l'écart prévu depuis la précédente.
-    const derniere = devis.relances.reduce((max, r) => (r.date > max ? r.date : max), "");
-    const auPlusTot = addDays(devis.dateEnvoi, CALENDRIER[faites]);
-    const apresDerniere = faites ? addDays(derniere, CALENDRIER[faites] - CALENDRIER[faites - 1]) : auPlusTot;
-    const prevue = apresDerniere > auPlusTot ? apresDerniere : auPlusTot;
-    const retard = daysBetween(prevue, today);
-    return retard >= 0 ? { type: "relance", numero: faites + 1, prevue, retard } : null;
-  }
-
-  const jours = daysBetween(devis.dateEnvoi, today);
-  return jours >= CLOTURE_APRES ? { type: "cloture", jours } : null;
+  const auPlusTot = addDays(devis.dateEnvoi, CALENDRIER[faites]);
+  if (!faites) return auPlusTot;
+  // Un vieux devis saisi tard ne reçoit pas ses relances d'un coup : on garde l'écart prévu depuis la précédente.
+  const derniere = devis.relances.reduce((max, r) => (r.date > max ? r.date : max), "");
+  const apresDerniere = addDays(derniere, CALENDRIER[faites] - CALENDRIER[faites - 1]);
+  return apresDerniere > auPlusTot ? apresDerniere : auPlusTot;
 }
 
-export function aTraiter(list: Devis[], today: string) {
+// Prochaine relance de chaque devis. Un client (même e-mail) en reçoit une par jour au plus : les autres glissent au lendemain.
+// La liste doit contenir tous les devis de l'entreprise, même clos : leurs relances du jour comptent aussi.
+export function echeances(list: Devis[], today: string): Echeance[] {
+  const jour = (d: Devis, date: string) => `${d.client.email.trim().toLowerCase()} ${date}`;
+  const pris = new Set(list.flatMap((d) => d.relances.map((r) => jour(d, r.date))));
+
   return list
-    .map((devis) => ({ devis, action: prochaineAction(devis, today) }))
-    .filter((x): x is { devis: Devis; action: Action } => x.action !== null)
-    .sort((a, b) => a.devis.dateEnvoi.localeCompare(b.devis.dateEnvoi));
+    .filter((d) => actif(d) && d.relances.length < CALENDRIER.length)
+    .map((devis) => ({ devis, voulue: dateVoulue(devis) }))
+    .sort((a, b) => a.voulue.localeCompare(b.voulue))
+    .map(({ devis, voulue }) => {
+      const depart = voulue < today ? today : voulue;
+      let prevue = depart;
+      while (pris.has(jour(devis, prevue))) prevue = addDays(prevue, 1);
+      pris.add(jour(devis, prevue));
+      return { devis, numero: devis.relances.length + 1, prevue, retard: Math.max(0, daysBetween(voulue, today)), decalee: prevue !== depart };
+    });
+}
+
+export function aTraiter(list: Devis[], today: string): { devis: Devis; action: Action }[] {
+  const relances = echeances(list, today)
+    .filter((e) => e.prevue === today)
+    .map(({ devis, numero, retard }) => ({ devis, action: { type: "relance" as const, numero, retard } }));
+  const clotures = list
+    .filter((d) => actif(d) && d.relances.length >= CALENDRIER.length && daysBetween(d.dateEnvoi, today) >= CLOTURE_APRES)
+    .map((devis) => ({ devis, action: { type: "cloture" as const, jours: daysBetween(devis.dateEnvoi, today) } }));
+  return [...relances, ...clotures].sort((a, b) => a.devis.dateEnvoi.localeCompare(b.devis.dateEnvoi));
 }

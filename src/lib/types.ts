@@ -30,7 +30,10 @@ export type Devis = {
   relances: Relance[];
   consentement?: boolean;
   desinscrit?: boolean;
+  nePasRelancer?: boolean;
 };
+
+export type Reglages = Partial<Pick<Devis, "consentement" | "nePasRelancer">>;
 
 export type Artisan = {
   entreprise: string;

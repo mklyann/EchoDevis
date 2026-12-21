@@ -28,6 +28,7 @@ create table devis (
   date_reponse date,
   consentement boolean not null default false,
   desinscrit boolean not null default false,
+  ne_pas_relancer boolean not null default false,
   created_at timestamptz not null default now()
 );
 

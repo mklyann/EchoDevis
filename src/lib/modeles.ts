@@ -8,7 +8,11 @@ function signature(artisan: Artisan) {
 
 // L'identifiant du devis est un UUID aléatoire : impossible à deviner, il sert de jeton au lien.
 const origine = () => (typeof location !== "undefined" ? location.origin : process.env.APP_URL);
-export const lienDesinscription = (devisId: string) => `${origine()}/api/desinscription?d=${devisId}`;
+// Les devis de la démo n'existent que dans le navigateur : leur lien ouvre une page qui agit sur ces données-là.
+export const ID_SIMULATION = "demo-simulation";
+export const estDemo = (devisId: string) => devisId.startsWith("demo-");
+export const lienDesinscription = (devisId: string) =>
+  `${origine()}${estDemo(devisId) ? "/demo/desinscription" : "/api/desinscription"}?d=${devisId}`;
 export const desinscription = (devisId: string) => `Ne plus recevoir de relance pour ce devis, en un clic : ${lienDesinscription(devisId)}`;
 
 export function relanceModele(devis: Devis, numero: number, artisan: Artisan): Brouillon {

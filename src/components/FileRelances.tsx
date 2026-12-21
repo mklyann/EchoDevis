@@ -1,22 +1,26 @@
 import { useState } from "react";
 import { Artisan, Brouillon, Devis, Relance, Statut } from "../lib/types";
-import { Action } from "../lib/relances";
+import { Action, Echeance } from "../lib/relances";
 import { formatDate } from "../lib/dates";
 import { formatEuros, pluriel } from "../lib/format";
-import { mailto } from "../lib/modeles";
+import { estDemo, lienDesinscription, mailto } from "../lib/modeles";
 import { redigerRelance } from "../lib/redaction";
 
 type Props = {
   file: { devis: Devis; action: Action }[];
+  aVenir: Echeance[];
   today: string;
   artisan: Artisan;
   onRelance: (id: string, relance: Relance) => void;
   onStatut: (id: string, statut: Statut) => void;
+  onArret: (id: string) => void;
 };
 
-export default function FileRelances({ file, today, artisan, onRelance, onStatut }: Props) {
+export default function FileRelances({ file, aVenir, today, artisan, onRelance, onStatut, onArret }: Props) {
   // null : rédaction en cours
   const [brouillons, setBrouillons] = useState<Record<string, Brouillon | null>>({});
+
+  const [copie, setCopie] = useState<{ id: string; ok: boolean } | null>(null);
 
   function preparer(items: typeof file) {
     for (const { devis, action } of items) {
@@ -30,27 +34,32 @@ export default function FileRelances({ file, today, artisan, onRelance, onStatut
     setBrouillons((all) => ({ ...all, [id]: { ...all[id]!, [champ]: valeur } }));
   }
 
+  async function copier(id: string, texte: string) {
+    const ok = await navigator.clipboard.writeText(texte).then(() => true, () => false);
+    setCopie({ id, ok });
+    setTimeout(() => setCopie((c) => (c?.id === id ? null : c)), 2000);
+  }
+
   function envoyee(devis: Devis, b: Brouillon) {
     onRelance(devis.id, { date: today, objet: b.objet, texte: b.texte });
     setBrouillons(({ [devis.id]: _, ...reste }) => reste);
-  }
-
-  if (file.length === 0) {
-    return <p className="vide">Aucun devis à relancer aujourd'hui.</p>;
   }
 
   const relances = file.filter((x) => x.action.type === "relance");
 
   return (
     <section>
-      <div className="barre">
-        <p>
-          {pluriel(relances.length, "relance")} à envoyer, {file.length - relances.length} devis à classer.
-        </p>
-        <button className="btn" onClick={() => preparer(file)} disabled={relances.every((x) => x.devis.id in brouillons)}>
-          Préparer toutes les relances
-        </button>
-      </div>
+      {file.length === 0 && <p className="vide">Aucun devis à relancer aujourd'hui.</p>}
+      {file.length > 0 && (
+        <div className="barre">
+          <p>
+            {pluriel(relances.length, "relance")} à envoyer, {file.length - relances.length} devis à classer.
+          </p>
+          <button className="btn" onClick={() => preparer(file)} disabled={relances.every((x) => x.devis.id in brouillons)}>
+            Préparer toutes les relances
+          </button>
+        </div>
+      )}
 
       <ul className="file">
         {file.map(({ devis, action }) => {
@@ -103,15 +112,25 @@ export default function FileRelances({ file, today, artisan, onRelance, onStatut
                   </label>
                   <label>
                     Message
-                    <textarea rows={11} value={b.texte} onChange={(e) => modifier(devis.id, "texte", e.target.value)} />
+                    <textarea rows={15} value={b.texte} onChange={(e) => modifier(devis.id, "texte", e.target.value)} />
                   </label>
+                  {estDemo(devis.id) && (
+                    <p className="petit">
+                      <a href={lienDesinscription(devis.id)} target="_blank" rel="noreferrer">
+                        Essayer le lien de désinscription, comme le client
+                      </a>
+                    </p>
+                  )}
                   <div className="boutons">
+                    <button className="btn discret" onClick={() => onArret(devis.id)}>
+                      Ne pas relancer
+                    </button>
                     <button className="btn discret" onClick={() => onStatut(devis.id, "repondu")}>
                       Le client a répondu
                     </button>
                     <span className="muted petit">{b.source === "claude" ? "Rédigé par Claude" : "Modèle de relance"}</span>
-                    <button className="btn discret" onClick={() => navigator.clipboard.writeText(b.texte)}>
-                      Copier
+                    <button className="btn discret" onClick={() => copier(devis.id, b.texte)} aria-live="polite">
+                      {copie?.id !== devis.id ? "Copier" : copie.ok ? "Copié" : "Copie impossible"}
                     </button>
                     <a className="btn discret" href={mailto(devis, b)}>
                       Ouvrir dans la messagerie
@@ -123,6 +142,9 @@ export default function FileRelances({ file, today, artisan, onRelance, onStatut
                 </div>
               ) : (
                 <div className="boutons">
+                  <button className="btn discret" onClick={() => onArret(devis.id)}>
+                    Ne pas relancer
+                  </button>
                   <button className="btn discret" onClick={() => onStatut(devis.id, "repondu")}>
                     Le client a répondu
                   </button>
@@ -141,6 +163,20 @@ export default function FileRelances({ file, today, artisan, onRelance, onStatut
           );
         })}
       </ul>
+
+      {aVenir.length > 0 && (
+        <div className="a-venir">
+          <h2>Prochaines relances</h2>
+          <ul>
+            {aVenir.map((e) => (
+              <li key={e.devis.id}>
+                <strong>{formatDate(e.prevue)}</strong> : relance {e.numero}/3, {e.devis.client.prenom} {e.devis.client.nom}, devis {e.devis.numero}
+                {e.decalee && <span className="muted"> (décalée : une seule relance par jour et par client)</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

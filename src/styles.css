@@ -265,7 +265,8 @@ video {
   margin-bottom: 10px;
 }
 
-.accueil a:not(.btn) {
+.accueil a:not(.btn),
+.pied a {
   color: var(--accent);
 }
 
@@ -518,22 +519,58 @@ tr:last-child td {
   white-space: nowrap;
 }
 
-.point {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--alerte);
-  margin-left: 6px;
-  vertical-align: middle;
-}
-
 select.statut {
   width: auto;
   border-color: transparent;
   font-weight: 500;
   padding: 4px 8px;
   font-size: 13px;
+}
+
+.gestion {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+
+.gestion label.case {
+  font-size: 13px;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.lien {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.lien.danger {
+  color: var(--alerte);
+}
+
+.a-venir {
+  margin-top: 32px;
+}
+
+.a-venir ul {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+
+.etroit .pied {
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--bord);
+}
+
+blockquote {
+  overflow-wrap: anywhere;
 }
 
 .sans-accord {
@@ -607,6 +644,38 @@ select.statut.perdu {
 
   .etiquette {
     text-align: left;
+  }
+
+  .empilable thead {
+    display: none;
+  }
+
+  .empilable tr {
+    display: block;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--bord);
+  }
+
+  .empilable tr:last-child {
+    border-bottom: 0;
+  }
+
+  .empilable td {
+    display: block;
+    position: relative;
+    min-height: 28px;
+    padding: 4px 0 4px 100px;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .empilable td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    color: var(--muted);
+    font-size: 13px;
   }
 }
 

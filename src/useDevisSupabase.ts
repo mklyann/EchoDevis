@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { SupabaseClient } from "@supabase/supabase-js";
-import { Devis, Relance, Statut, aRepondu } from "./lib/types";
+import { Devis, Reglages, Relance, Statut, aRepondu } from "./lib/types";
 import { LigneDevis, versDevis, versLigne } from "./lib/db";
 import { todayIso } from "./lib/dates";
 import { Store } from "./App";
@@ -26,8 +26,8 @@ export function useDevisSupabase(db: SupabaseClient, entrepriseId: string): Stor
 
   const ecrire = async (requete: PromiseLike<{ error: { message: string } | null }>) => {
     const { error } = await requete;
-    if (error) setErreur(error.message);
     await recharger();
+    if (error) setErreur(error.message);
   };
 
   return {
@@ -42,5 +42,8 @@ export function useDevisSupabase(db: SupabaseClient, entrepriseId: string): Stor
           .update({ statut, date_reponse: aRepondu(statut) ? todayIso() : null })
           .eq("id", id),
       ),
+    regler: (id: string, { consentement, nePasRelancer }: Reglages) =>
+      ecrire(db.from("devis").update({ consentement, ne_pas_relancer: nePasRelancer }).eq("id", id)),
+    supprimer: (id: string) => ecrire(db.from("devis").delete().eq("id", id)),
   };
 }

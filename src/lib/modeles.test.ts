@@ -29,3 +29,7 @@ it("change de message selon le numéro de relance", () => {
   expect(new Set(textes).size).toBe(3);
   expect(textes[2]).toContain("classerai");
 });
+
+it("envoie les devis de la démo vers la page de désinscription de la démo", () => {
+  expect(relanceModele({ ...devis, id: "demo-3" }, 1, ARTISAN_DEMO).texte).toMatch(/\/demo\/desinscription\?d=demo-3$/);
+});

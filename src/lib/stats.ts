@@ -12,6 +12,7 @@ export function statistiques(list: Devis[]) {
   const acceptes = list.filter((d) => d.statut === "accepte");
   const enAttente = list.filter((d) => d.statut === "en_attente");
   const apresRelance = reponses.filter((d) => relancesAvantReponse(d) > 0);
+  const signesApresRelance = apresRelance.filter((d) => d.statut === "accepte");
   const delais = reponses.map((d) => daysBetween(d.dateEnvoi, d.dateReponse!));
 
   const parRelance = [0, 1, 2, 3].map((n) => ({
@@ -29,6 +30,10 @@ export function statistiques(list: Devis[]) {
 
   return {
     total: list.length,
+    relances: list.filter((d) => d.relances.length > 0).length,
+    reponsesApresRelance: apresRelance.length,
+    signesApresRelance: signesApresRelance.length,
+    montantApresRelance: signesApresRelance.reduce((s, d) => s + d.montant, 0),
     tauxReponse: list.length ? reponses.length / list.length : 0,
     tauxSignature: list.length ? acceptes.length / list.length : 0,
     partApresRelance: reponses.length ? apresRelance.length / reponses.length : 0,

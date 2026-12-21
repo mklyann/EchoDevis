@@ -17,6 +17,18 @@ export default function TableauDeBord({ devis }: { devis: Devis[] }) {
 
   return (
     <section className="tableau">
+      <div className="rapport">
+        <span>
+          <strong>{s.relances}</strong> devis relancés
+        </span>
+        <span>
+          <strong>{s.reponsesApresRelance}</strong> réponses obtenues grâce à une relance
+        </span>
+        <span>
+          <strong>{s.signesApresRelance}</strong> devis signés après relance, soit <strong>{formatEuros(s.montantApresRelance)}</strong>
+        </span>
+      </div>
+
       <div className="chiffres">
         {chiffres.map(([titre, valeur, detail]) => (
           <div key={titre} className="chiffre">

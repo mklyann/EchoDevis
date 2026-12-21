@@ -237,6 +237,20 @@ label textarea {
   margin-right: auto;
 }
 
+.rapport {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  background: var(--accent-clair);
+  border-radius: var(--radius);
+}
+
+.rapport strong {
+  font-size: 18px;
+}
+
 .chiffres {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));

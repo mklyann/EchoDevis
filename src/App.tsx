@@ -21,16 +21,16 @@ export type Store = {
 type Props = { store: Store; artisan: Artisan; entete: ReactNode; actions?: ReactNode; children?: ReactNode };
 
 export default function App({ store, artisan, entete, actions, children }: Props) {
-  const [vue, setVue] = useState<Vue>("tableau");
+  const [vue, setVue] = useState<Vue>("relances");
   const [formulaire, setFormulaire] = useState(false);
   const today = todayIso();
   const file = aTraiter(store.devis, today);
   const suite = echeances(store.devis, today);
 
   const onglets: [Vue, string][] = [
-    ["tableau", "Tableau de bord"],
     ["relances", `À relancer (${file.length})`],
     ["devis", "Tous les devis"],
+    ["tableau", "Tableau de bord"],
   ];
 
   return (

@@ -49,7 +49,7 @@ export default function FileRelances({ file, aVenir, today, artisan, onRelance, 
 
   return (
     <section>
-      {file.length === 0 && <p className="vide">Aucun devis à relancer aujourd'hui.</p>}
+      {file.length === 0 && <p className="vide">Aucun devis à relancer aujourd'hui. Quand vous ajoutez un devis, sa première relance arrive le lendemain de son envoi.</p>}
       {file.length > 0 && (
         <div className="barre">
           <p>
@@ -92,19 +92,7 @@ export default function FileRelances({ file, aVenir, today, artisan, onRelance, 
                 </div>
               </div>
 
-              {action.type === "cloture" ? (
-                <div className="boutons">
-                  <button className="btn discret" onClick={() => onStatut(devis.id, "repondu")}>
-                    Le client a répondu
-                  </button>
-                  <button className="btn discret" onClick={() => onStatut(devis.id, "perdu")}>
-                    Classer sans suite
-                  </button>
-                  <button className="btn discret" onClick={() => onStatut(devis.id, "accepte")}>
-                    Le client a accepté
-                  </button>
-                </div>
-              ) : b ? (
+              {b && (
                 <div className="brouillon">
                   <label>
                     Objet
@@ -114,21 +102,35 @@ export default function FileRelances({ file, aVenir, today, artisan, onRelance, 
                     Message
                     <textarea rows={15} value={b.texte} onChange={(e) => modifier(devis.id, "texte", e.target.value)} />
                   </label>
-                  {estDemo(devis.id) && (
-                    <p className="petit">
+                  <p className="muted petit">
+                    {b.source === "claude" ? "Rédigé par Claude. " : "Modèle de relance. "}
+                    {estDemo(devis.id) && (
                       <a href={lienDesinscription(devis.id)} target="_blank" rel="noreferrer">
                         Essayer le lien de désinscription, comme le client
                       </a>
-                    </p>
-                  )}
-                  <div className="boutons">
-                    <button className="btn discret" onClick={() => onArret(devis.id)}>
-                      Ne pas relancer
-                    </button>
-                    <button className="btn discret" onClick={() => onStatut(devis.id, "repondu")}>
-                      Le client a répondu
-                    </button>
-                    <span className="muted petit">{b.source === "claude" ? "Rédigé par Claude" : "Modèle de relance"}</span>
+                    )}
+                  </p>
+                </div>
+              )}
+
+              <div className="boutons">
+                <details className="menu" name="menu-devis">
+                  <summary className="btn discret">Autres actions</summary>
+                  <div>
+                    <button onClick={() => onStatut(devis.id, "accepte")}>Devis accepté</button>
+                    <button onClick={() => onStatut(devis.id, "refuse")}>Devis refusé</button>
+                    {action.type === "relance" && <button onClick={() => onArret(devis.id)}>Ne pas relancer</button>}
+                  </div>
+                </details>
+                <button className="btn discret" onClick={() => onStatut(devis.id, "repondu")}>
+                  Le client a répondu
+                </button>
+                {action.type === "cloture" ? (
+                  <button className="btn" onClick={() => onStatut(devis.id, "perdu")}>
+                    Classer sans suite
+                  </button>
+                ) : b ? (
+                  <>
                     <button className="btn discret" onClick={() => copier(devis.id, b.texte)} aria-live="polite">
                       {copie?.id !== devis.id ? "Copier" : copie.ok ? "Copié" : "Copie impossible"}
                     </button>
@@ -138,27 +140,13 @@ export default function FileRelances({ file, aVenir, today, artisan, onRelance, 
                     <button className="btn" onClick={() => envoyee(devis, b)}>
                       Marquer comme envoyée
                     </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="boutons">
-                  <button className="btn discret" onClick={() => onArret(devis.id)}>
-                    Ne pas relancer
-                  </button>
-                  <button className="btn discret" onClick={() => onStatut(devis.id, "repondu")}>
-                    Le client a répondu
-                  </button>
-                  <button className="btn discret" onClick={() => onStatut(devis.id, "accepte")}>
-                    Accepté
-                  </button>
-                  <button className="btn discret" onClick={() => onStatut(devis.id, "refuse")}>
-                    Refusé
-                  </button>
+                  </>
+                ) : (
                   <button className="btn" onClick={() => preparer([{ devis, action }])} disabled={b === null}>
                     {b === null ? "Rédaction..." : "Préparer la relance"}
                   </button>
-                </div>
-              )}
+                )}
+              </div>
             </li>
           );
         })}

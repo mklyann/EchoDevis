@@ -24,26 +24,25 @@ export default function TableauDeBord({ devis }: { devis: Devis[] }) {
   const maxRelance = Math.max(...s.parRelance.map((x) => x.reponses), 1);
 
   const chiffres: [string, string, string][] = [
-    ["Taux de réponse", formatPercent(s.tauxReponse), `sur ${s.total} devis envoyés`],
+    ["Taux de réponse", formatPercent(s.tauxReponse), `sur ${s.total} devis`],
     ["Taux de signature", formatPercent(s.tauxSignature), `${formatEuros(s.montantSigne)} signés`],
-    ["Réponses après relance", formatPercent(s.partApresRelance), "des réponses arrivent après au moins une relance"],
-    ["Délai moyen de réponse", `${Math.round(s.delaiMoyen)} j`, "entre l'envoi et la réponse"],
-    ["En attente", String(s.enAttente), `${formatEuros(s.montantEnAttente)} en jeu`],
+    ["Encore en attente", formatEuros(s.montantEnAttente), `sur ${s.enAttente} devis`],
   ];
 
   return (
     <section className="tableau">
       <Rapport s={s} />
 
-      <div className="chiffres">
+      <dl className="chiffres">
         {chiffres.map(([titre, valeur, detail]) => (
-          <div key={titre} className="chiffre">
-            <span className="muted petit">{titre}</span>
-            <strong>{valeur}</strong>
-            <span className="muted petit">{detail}</span>
+          <div key={titre}>
+            <dt>{titre}</dt>
+            <dd>
+              <strong>{valeur}</strong> <span className="muted">{detail}</span>
+            </dd>
           </div>
         ))}
-      </div>
+      </dl>
 
       <div className="graphiques">
         <figure className="graphique">

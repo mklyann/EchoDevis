@@ -29,7 +29,6 @@ it("calcule les taux et la part des réponses obtenues après relance", () => {
   expect(s.partApresRelance).toBeCloseTo(2 / 3);
   expect(s).toMatchObject({ relances: 2, reponsesApresRelance: 2, signesApresRelance: 1, montantApresRelance: 1000 });
   expect(s.parRelance.map((x) => x.reponses)).toEqual([1, 2, 0, 0]);
-  expect(s.delaiMoyen).toBeCloseTo((2 + 10 + 6) / 3);
   expect(s.montantSigne).toBe(3000);
   expect(s.montantEnAttente).toBe(500);
   expect(s.parMois).toEqual([
@@ -39,5 +38,5 @@ it("calcule les taux et la part des réponses obtenues après relance", () => {
 });
 
 it("renvoie des zéros sans devis", () => {
-  expect(statistiques([])).toMatchObject({ tauxReponse: 0, partApresRelance: 0, delaiMoyen: 0 });
+  expect(statistiques([])).toMatchObject({ tauxReponse: 0, partApresRelance: 0 });
 });

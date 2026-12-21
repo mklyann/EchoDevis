@@ -24,4 +24,15 @@ const page = chemin.startsWith("/demo/desinscription") ? (
   <Accueil />
 );
 
+const TITRES: Record<string, string> = {
+  "/demo/desinscription": "Désinscription",
+  "/demo": "Démo",
+  "/app": "Mon espace",
+  "/mentions-legales": "Mentions légales",
+  "/confidentialite": "Confidentialité",
+  "/fonctionnement": "Fonctionnement et données",
+};
+const titre = Object.keys(TITRES).find((c) => chemin.startsWith(c));
+if (titre) document.title = `${TITRES[titre]}, ÉchoDevis`;
+
 createRoot(document.getElementById("root")!).render(<StrictMode>{page}</StrictMode>);

@@ -1,4 +1,4 @@
-import { FormEvent } from "react";
+import { FormEvent, useEffect, useRef } from "react";
 import { Devis } from "../lib/types";
 import { todayIso } from "../lib/dates";
 
@@ -7,7 +7,7 @@ type Props = { numero: string; onValider: (d: Devis) => void; onAnnuler: () => v
 const CHAMPS: [string, string, string?][] = [
   ["prenom", "Prénom"],
   ["nom", "Nom"],
-  ["email", "Email", "email"],
+  ["email", "E-mail", "email"],
   ["ville", "Ville"],
   ["travaux", "Travaux"],
   ["montant", "Montant TTC", "number"],
@@ -15,6 +15,11 @@ const CHAMPS: [string, string, string?][] = [
 ];
 
 export default function FormulaireDevis({ numero, onValider, onAnnuler }: Props) {
+  const dialogue = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (!dialogue.current!.open) dialogue.current!.showModal();
+  }, []);
+
   function valider(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = Object.fromEntries([...new FormData(e.currentTarget)].map(([k, v]) => [k, String(v).trim()]));
@@ -32,9 +37,9 @@ export default function FormulaireDevis({ numero, onValider, onAnnuler }: Props)
   }
 
   return (
-    <div className="fond" onClick={onAnnuler}>
-      <form className="modale" onSubmit={valider} onClick={(e) => e.stopPropagation()}>
-        <h2>Nouveau devis</h2>
+    <dialog ref={dialogue} className="modale" onClose={onAnnuler} aria-labelledby="titre-devis">
+      <form onSubmit={valider}>
+        <h2 id="titre-devis">Nouveau devis</h2>
         <div className="grille">
           {CHAMPS.map(([nom, label, type = "text"]) => (
             <label key={nom} className={nom === "travaux" ? "large" : undefined}>
@@ -63,6 +68,6 @@ export default function FormulaireDevis({ numero, onValider, onAnnuler }: Props)
           <button className="btn">Enregistrer</button>
         </div>
       </form>
-    </div>
+    </dialog>
   );
 }

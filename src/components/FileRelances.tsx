@@ -5,6 +5,7 @@ import { formatDate } from "../lib/dates";
 import { formatEuros, pluriel } from "../lib/format";
 import { estDemo, lienDesinscription, mailto } from "../lib/modeles";
 import { redigerRelance } from "../lib/redaction";
+import Menu from "./Menu";
 
 type Props = {
   file: { devis: Devis; action: Action }[];
@@ -114,14 +115,11 @@ export default function FileRelances({ file, aVenir, today, artisan, onRelance, 
               )}
 
               <div className="boutons">
-                <details className="menu" name="menu-devis">
-                  <summary className="btn discret">Autres actions</summary>
-                  <div>
-                    <button onClick={() => onStatut(devis.id, "accepte")}>Devis accepté</button>
-                    <button onClick={() => onStatut(devis.id, "refuse")}>Devis refusé</button>
-                    {action.type === "relance" && <button onClick={() => onArret(devis.id)}>Ne pas relancer</button>}
-                  </div>
-                </details>
+                <Menu titre="Autres actions">
+                  <button onClick={() => onStatut(devis.id, "accepte")}>Devis accepté</button>
+                  <button onClick={() => onStatut(devis.id, "refuse")}>Devis refusé</button>
+                  {action.type === "relance" && <button onClick={() => onArret(devis.id)}>Ne pas relancer</button>}
+                </Menu>
                 <button className="btn discret" onClick={() => onStatut(devis.id, "repondu")}>
                   Le client a répondu
                 </button>

@@ -36,12 +36,9 @@ export function useDevis() {
     devis,
     ajouter: (d: Devis) => setDevis((list) => [marquerDemo(d), ...list]),
     relancer: (id: string, relance: Relance) => modifier(id, (d) => ({ ...d, relances: [...d.relances, relance] })),
-    changerStatut: (id: string, statut: Statut) =>
-      modifier(id, (d) => ({
-        ...d,
-        statut,
-        dateReponse: aRepondu(statut) ? todayIso() : undefined,
-      })),
+    annulerRelance: (id: string, date: string) => modifier(id, (d) => ({ ...d, relances: d.relances.filter((r) => r.date !== date) })),
+    changerStatut: (id: string, statut: Statut, dateReponse = aRepondu(statut) ? todayIso() : undefined) =>
+      modifier(id, (d) => ({ ...d, statut, dateReponse })),
     regler: (id: string, reglages: Reglages) => modifier(id, (d) => ({ ...d, ...reglages })),
     supprimer: (id: string) => setDevis((list) => list.filter((d) => d.id !== id)),
     desinscrire: (id: string) => modifier(id, (d) => ({ ...d, desinscrit: true })),

@@ -1,5 +1,4 @@
 import { Devis, aRepondu } from "./types.js";
-import { daysBetween } from "./dates.js";
 
 const repondu = (d: Devis) => aRepondu(d.statut);
 
@@ -13,7 +12,6 @@ export function statistiques(list: Devis[]) {
   const enAttente = list.filter((d) => d.statut === "en_attente");
   const apresRelance = reponses.filter((d) => relancesAvantReponse(d) > 0);
   const signesApresRelance = apresRelance.filter((d) => d.statut === "accepte");
-  const delais = reponses.map((d) => daysBetween(d.dateEnvoi, d.dateReponse!));
 
   const parRelance = [0, 1, 2, 3].map((n) => ({
     relances: n,
@@ -37,7 +35,6 @@ export function statistiques(list: Devis[]) {
     tauxReponse: list.length ? reponses.length / list.length : 0,
     tauxSignature: list.length ? acceptes.length / list.length : 0,
     partApresRelance: reponses.length ? apresRelance.length / reponses.length : 0,
-    delaiMoyen: delais.length ? delais.reduce((a, b) => a + b, 0) / delais.length : 0,
     montantSigne: acceptes.reduce((s, d) => s + d.montant, 0),
     montantEnAttente: enAttente.reduce((s, d) => s + d.montant, 0),
     enAttente: enAttente.length,

@@ -28,6 +28,7 @@ export function useDevisSupabase(db: SupabaseClient, entrepriseId: string): Stor
     const { error } = await requete;
     await recharger();
     if (error) setErreur(error.message);
+    return !error;
   };
 
   return {
@@ -35,13 +36,9 @@ export function useDevisSupabase(db: SupabaseClient, entrepriseId: string): Stor
     erreur,
     ajouter: (d: Devis) => ecrire(db.from("devis").insert(versLigne(d, entrepriseId))),
     relancer: (id: string, r: Relance) => ecrire(db.from("relances").insert({ devis_id: id, ...r })),
-    changerStatut: (id: string, statut: Statut) =>
-      ecrire(
-        db
-          .from("devis")
-          .update({ statut, date_reponse: aRepondu(statut) ? todayIso() : null })
-          .eq("id", id),
-      ),
+    annulerRelance: (id: string, date: string) => ecrire(db.from("relances").delete().eq("devis_id", id).eq("date", date)),
+    changerStatut: (id: string, statut: Statut, dateReponse = aRepondu(statut) ? todayIso() : undefined) =>
+      ecrire(db.from("devis").update({ statut, date_reponse: dateReponse ?? null }).eq("id", id)),
     regler: (id: string, { consentement, nePasRelancer }: Reglages) =>
       ecrire(db.from("devis").update({ consentement, ne_pas_relancer: nePasRelancer }).eq("id", id)),
     supprimer: (id: string) => ecrire(db.from("devis").delete().eq("id", id)),

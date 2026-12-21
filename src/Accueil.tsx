@@ -13,10 +13,9 @@ const devis = demo.find((d) => d.statut === "en_attente") ?? demo[0];
 const exemple = relanceModele(devis, 1, ARTISAN_DEMO);
 
 const ETAPES = [
-  ["Vous ajoutez le devis", "Client, travaux, montant, et son accord pour être recontacté."],
-  ["La relance est prête", "À J+1, J+3 et J+7, un message personnalisé, au ton d'un artisan qui écrit lui-même."],
-  ["Le client répond", "Un clic sur « Le client a répondu » et il ne reçoit plus rien."],
-  ["Vous voyez le résultat", "Réponses obtenues et devis signés grâce aux relances."],
+  ["Ajouter le devis", "Client, travaux, montant, et son accord pour être recontacté."],
+  ["Relire et envoyer", "Le message du jour est déjà écrit. Vous le modifiez si besoin."],
+  ["Signaler la réponse", "Un clic, et le client ne reçoit plus rien."],
 ];
 
 const GARANTIES = [
@@ -59,7 +58,7 @@ export default function Accueil() {
       </section>
 
       <section>
-        <h2>Comment ça marche</h2>
+        <h2>Ce qu'il vous reste à faire</h2>
         <ol className="frise">
           {ETAPES.map(([titre, texte]) => (
             <li key={titre}>

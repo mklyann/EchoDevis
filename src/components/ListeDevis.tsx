@@ -3,6 +3,7 @@ import { Devis, Reglages, STATUT_LABELS, STATUTS, Statut } from "../lib/types";
 import { formatDate } from "../lib/dates";
 import { formatEuros } from "../lib/format";
 import { Echeance } from "../lib/relances";
+import Menu from "./Menu";
 
 const options = STATUTS.map((s) => (
   <option key={s} value={s}>
@@ -19,6 +20,8 @@ type Props = {
   onSupprimer: (id: string) => void;
 };
 
+const sansAccent = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
 function arret(d: Devis) {
   if (d.desinscrit) return "Le client s'est désinscrit : plus de relance";
   if (d.consentement === false) return "Pas d'accord du client : jamais relancé";
@@ -28,14 +31,26 @@ function arret(d: Devis) {
 
 export default function ListeDevis({ devis, echeances, today, onStatut, onRegler, onSupprimer }: Props) {
   const [filtre, setFiltre] = useState<Statut | "tous">("tous");
-  const visibles = devis.filter((d) => filtre === "tous" || d.statut === filtre);
+  const [recherche, setRecherche] = useState("");
+  const visibles = devis.filter(
+    (d) =>
+      (filtre === "tous" || d.statut === filtre) &&
+      sansAccent(`${d.client.prenom} ${d.client.nom} ${d.numero} ${d.travaux}`).includes(sansAccent(recherche.trim())),
+  );
 
   const prochaines = new Map(echeances.map((e) => [e.devis.id, e]));
 
   return (
     <section>
-      <div className="barre">
-        <select value={filtre} onChange={(e) => setFiltre(e.target.value as Statut | "tous")}>
+      <div className="barre filtres">
+        <input
+          type="search"
+          aria-label="Rechercher un devis"
+          placeholder="Client, numéro ou travaux"
+          value={recherche}
+          onChange={(e) => setRecherche(e.target.value)}
+        />
+        <select aria-label="Filtrer par statut" value={filtre} onChange={(e) => setFiltre(e.target.value as Statut | "tous")}>
           <option value="tous">Tous les statuts</option>
           {options}
         </select>
@@ -52,7 +67,9 @@ export default function ListeDevis({ devis, echeances, today, onStatut, onRegler
               <th>Envoyé le</th>
               <th>Relances</th>
               <th>Statut</th>
-              <th>Gestion</th>
+              <th>
+                <span className="cache">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -76,38 +93,33 @@ export default function ListeDevis({ devis, echeances, today, onStatut, onRegler
                   )}
                 </td>
                 <td data-label="Statut">
-                  <select className={`statut ${d.statut}`} value={d.statut} onChange={(e) => onStatut(d.id, e.target.value as Statut)}>
+                  <select aria-label={`Statut du devis ${d.numero}`} className={`statut ${d.statut}`} value={d.statut} onChange={(e) => onStatut(d.id, e.target.value as Statut)}>
                     {options}
                   </select>
                 </td>
-                <td data-label="Gestion">
-                  <div className="gestion">
-                    <label className="case">
-                      <input
-                        type="checkbox"
-                        checked={d.consentement !== false}
-                        onChange={(e) => onRegler(d.id, { consentement: e.target.checked })}
-                      />
-                      Accord du client
-                    </label>
+                <td data-label="">
+                  <Menu titre="Gérer">
                     {d.statut === "en_attente" && !d.desinscrit && (
-                      <button className="lien" onClick={() => onRegler(d.id, { nePasRelancer: !d.nePasRelancer })}>
+                      <button onClick={() => onRegler(d.id, { nePasRelancer: !d.nePasRelancer })}>
                         {d.nePasRelancer ? "Reprendre les relances" : "Ne pas relancer"}
                       </button>
                     )}
+                    <button onClick={() => onRegler(d.id, { consentement: d.consentement === false })}>
+                      {d.consentement === false ? "Le client a donné son accord" : "Retirer l'accord du client"}
+                    </button>
                     <button
-                      className="lien danger"
+                      className="danger"
                       onClick={() => confirm(`Supprimer définitivement le devis ${d.numero} et ses relances ?`) && onSupprimer(d.id)}
                     >
-                      Supprimer
+                      Supprimer le devis
                     </button>
-                  </div>
+                  </Menu>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
-        {visibles.length === 0 && <p className="vide">Aucun devis.</p>}
+        {visibles.length === 0 && <p className="vide">{devis.length ? "Aucun devis ne correspond à cette recherche." : "Aucun devis. Ajoutez le premier avec « Nouveau devis »."}</p>}
       </div>
     </section>
   );

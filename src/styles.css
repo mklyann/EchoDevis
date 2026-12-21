@@ -16,7 +16,7 @@
   --muted: #5b6377;
   --accent: #0b1b3a;
   --accent-clair: #f3e9d6;
-  --alerte: #c4512f;
+  --alerte: #a83f20;
   --radius: 10px;
   color-scheme: light;
 }
@@ -161,32 +161,6 @@ summary:focus-visible {
   font-size: 16px;
 }
 
-.simulation {
-  margin-top: 20px;
-  padding: 18px;
-  background: var(--surface);
-  border: 1px solid var(--bord);
-  border-radius: var(--radius);
-}
-
-.etapes {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 14px;
-}
-
-.etapes li {
-  padding-left: 14px;
-  border-left: 3px solid var(--bord);
-}
-
-.etapes li.fin {
-  border-left-color: var(--accent);
-  font-weight: 600;
-}
-
 blockquote {
   margin: 8px 0 0;
   padding: 10px 12px;
@@ -318,7 +292,6 @@ video {
 }
 
 .carte,
-.chiffre,
 .graphique,
 .table-conteneur {
   background: var(--surface);
@@ -372,37 +345,6 @@ label textarea {
 
 .boutons .muted {
   margin-right: auto;
-}
-
-.rapport {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 28px;
-  padding: 16px 18px;
-  margin-bottom: 12px;
-  background: var(--accent-clair);
-  border-radius: var(--radius);
-}
-
-.rapport strong {
-  font-size: 18px;
-}
-
-.chiffres {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-}
-
-.chiffre {
-  padding: 16px;
-  display: grid;
-  gap: 2px;
-}
-
-.chiffre strong {
-  font-size: 28px;
-  font-weight: 600;
 }
 
 .graphiques {
@@ -482,9 +424,6 @@ figcaption {
   background: #d1a557;
 }
 
-.table-conteneur {
-  overflow-x: auto;
-}
 
 table {
   width: 100%;
@@ -523,18 +462,6 @@ select.statut {
   font-size: 13px;
 }
 
-.gestion {
-  display: grid;
-  gap: 6px;
-  justify-items: start;
-}
-
-.gestion label.case {
-  font-size: 13px;
-  gap: 6px;
-  white-space: nowrap;
-}
-
 .lien {
   border: 0;
   background: none;
@@ -542,10 +469,6 @@ select.statut {
   font-size: 13px;
   text-decoration: underline;
   cursor: pointer;
-}
-
-.lien.danger {
-  color: var(--alerte);
 }
 
 .a-venir {
@@ -598,24 +521,6 @@ select.statut.perdu {
   color: var(--muted);
 }
 
-.fond {
-  position: fixed;
-  inset: 0;
-  background: rgba(20, 22, 20, 0.35);
-  display: grid;
-  place-items: center;
-  padding: 20px;
-}
-
-.modale {
-  background: var(--surface);
-  border-radius: var(--radius);
-  padding: 22px;
-  width: min(560px, 100%);
-  max-height: 100%;
-  overflow-y: auto;
-}
-
 .grille {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -640,38 +545,6 @@ select.statut.perdu {
 
   .etiquette {
     text-align: left;
-  }
-
-  .empilable thead {
-    display: none;
-  }
-
-  .empilable tr {
-    display: block;
-    padding: 12px 14px;
-    border-bottom: 1px solid var(--bord);
-  }
-
-  .empilable tr:last-child {
-    border-bottom: 0;
-  }
-
-  .empilable td {
-    display: block;
-    position: relative;
-    min-height: 28px;
-    padding: 4px 0 4px 100px;
-    border: 0;
-    text-align: left;
-    white-space: normal;
-  }
-
-  .empilable td::before {
-    content: attr(data-label);
-    position: absolute;
-    left: 0;
-    color: var(--muted);
-    font-size: 13px;
   }
 }
 
@@ -776,19 +649,19 @@ label.case input {
   animation: arrivee 0.5s ease-out backwards;
 }
 
-.sequence li:nth-child(2) {
+.hero .sequence li:nth-child(2) {
   animation-delay: 0.6s;
 }
 
-.sequence li:nth-child(3) {
+.hero .sequence li:nth-child(3) {
   animation-delay: 1.2s;
 }
 
-.sequence li:nth-child(4) {
+.hero .sequence li:nth-child(4) {
   animation-delay: 2s;
 }
 
-.sequence li:nth-child(5) {
+.hero .sequence li:nth-child(5) {
   animation-delay: 2.7s;
 }
 
@@ -888,7 +761,7 @@ label.case input {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
 }
 
 .frise li {
@@ -954,26 +827,6 @@ label.case input {
   overflow-wrap: anywhere;
 }
 
-.accueil .rapport {
-  background: none;
-  padding: 0;
-  gap: 16px 56px;
-}
-
-.accueil .rapport span {
-  max-width: 270px;
-}
-
-.accueil .rapport strong {
-  font-size: 40px;
-  font-stretch: 112%;
-  line-height: 1.1;
-}
-
-.accueil .rapport span > strong:first-child {
-  display: block;
-}
-
 .garanties {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1032,6 +885,10 @@ label.case input {
   background: none;
   text-align: left;
   cursor: pointer;
+}
+
+.menu > div .danger {
+  color: var(--alerte);
 }
 
 .menu > div button:hover {
@@ -1105,18 +962,276 @@ label.case input {
   .carte .boutons .btn:not(.discret) {
     flex: 1 0 100%;
   }
+}
+
+.accueil.legal section {
+  margin-top: 28px;
+}
+
+.cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.lien {
+  color: inherit;
+  font-size: inherit;
+}
+
+.legal h1 {
+  font-size: clamp(30px, 4vw, 40px);
+}
+
+.accueil.legal h2 {
+  font-size: 22px;
+}
+
+.rapport {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 56px;
+}
+
+.rapport span {
+  max-width: 270px;
+}
+
+.rapport strong {
+  font-size: 40px;
+  font-stretch: 112%;
+  line-height: 1.1;
+}
+
+.rapport span > strong:first-child {
+  display: block;
+}
+
+.tableau .rapport,
+.simulation {
+  background: var(--marine);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 24px 28px;
+}
+
+.tableau .rapport strong {
+  color: var(--or);
+}
+
+.simulation {
+  margin-top: 20px;
+}
+
+.simulation h2 {
+  margin: 0;
+}
+
+.simulation .sequence {
+  max-width: 640px;
+  margin-top: 24px;
+}
+
+.sequence summary {
+  width: fit-content;
+  padding: 4px 0;
+  color: var(--or);
+  cursor: pointer;
+}
+
+.sequence blockquote {
+  background: #fff;
+  color: var(--marine);
+}
+
+.sequence blockquote a {
+  color: inherit;
+}
+
+.chiffres {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin: 28px 0;
+}
+
+.chiffres dt {
+  font-weight: 600;
+}
+
+.chiffres dd {
+  margin: 0;
+}
+
+.chiffres strong {
+  font-size: 26px;
+  font-stretch: 112%;
+  margin-right: 6px;
+}
+
+.filtres {
+  justify-content: flex-start;
+}
+
+.filtres input {
+  max-width: 320px;
+}
+
+.empilable .menu > div {
+  left: auto;
+  right: 0;
+  min-width: 230px;
+}
+
+.modale {
+  border: 0;
+  border-radius: var(--radius);
+  padding: 22px;
+  width: min(560px, calc(100% - 32px));
+  color: inherit;
+}
+
+.modale::backdrop {
+  background: rgba(11, 27, 58, 0.5);
+}
+
+.avis {
+  position: fixed;
+  z-index: 2;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 8px 8px 18px;
+  background: var(--marine);
+  color: #fff;
+  border: 1px solid #64718c;
+  border-radius: 8px;
+}
+
+.avis button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--or);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .chiffres {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .tableau .rapport,
+  .simulation {
+    padding: 20px;
+  }
+
+  .sequence li {
+    grid-template-columns: 34px 1fr;
+  }
+
+  .sequence li::before {
+    left: 46px;
+  }
+
+  .sequence li::after {
+    left: 52px;
+  }
+
+  .sequence figcaption {
+    margin-left: 74px;
+  }
+
+  .app > .entete .logo {
+    height: 32px;
+    margin-bottom: 10px;
+  }
+
+  .app > .entete {
+    gap: 12px;
+  }
+
+  .app > .entete h1 {
+    font-size: 20px;
+    margin-bottom: 2px;
+  }
+
+  .onglets {
+    margin: 14px 0;
+  }
+
+  .app {
+    padding-top: 18px;
+  }
+
+  .filtres input {
+    max-width: none;
+  }
+
+  .avis {
+    bottom: 12px;
+  }
+}
+
+/* Les tableaux deviennent des fiches avant que les colonnes ne débordent. */
+@media (max-width: 900px) {
+  .empilable thead {
+    display: none;
+  }
+
+  .empilable tr {
+    display: block;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--bord);
+  }
+
+  .empilable tr:last-child {
+    border-bottom: 0;
+  }
+
+  .empilable td {
+    display: block;
+    position: relative;
+    min-height: 28px;
+    padding: 4px 0 4px 100px;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .empilable td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
 
   .empilable td:empty {
     display: none;
   }
 
-  .gestion .lien,
-  .gestion label.case {
-    min-height: 32px;
-    align-items: center;
+  .empilable .menu > div {
+    left: 0;
+    right: auto;
   }
 }
 
-.accueil.legal section {
-  margin-top: 28px;
+.etroit .pied .logo {
+  margin-bottom: 10px;
+}
+
+.empilable td[data-label="Envoyé le"] {
+  white-space: nowrap;
 }

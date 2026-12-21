@@ -18,18 +18,18 @@ export default function Demo() {
             <img className="logo" src="/logo.png" alt="ÉchoDevis, retour à l'accueil" />
           </a>
           <h1>Démo : {ARTISAN_DEMO.entreprise}</h1>
-          <p className="muted">Données fictives, sans compte. Lancez une séquence pour voir une réponse l'arrêter.</p>
+          <p className="muted">
+            Données fictives, sans compte.{" "}
+            <button className="lien" onClick={() => confirm("Remettre les données de démonstration ?") && store.reinitialiser()}>
+              Réinitialiser
+            </button>
+          </p>
         </>
       }
       actions={
-        <>
-          <button className="btn" onClick={() => setSimulation(true)}>
-            Lancer une séquence
-          </button>
-          <button className="btn discret" onClick={() => confirm("Remettre les données de démonstration ?") && store.reinitialiser()}>
-            Réinitialiser
-          </button>
-        </>
+        <button className="btn discret" onClick={() => setSimulation(true)}>
+          Lancer une séquence
+        </button>
       }
     >
       {simulation && <Simulation onFermer={() => setSimulation(false)} />}

@@ -64,12 +64,13 @@ L'outil s'adresse aux artisans du bâtiment : chaque relance part à son nom, et
 ### Tableau de bord et rapport
 
 - En tête, le rapport : devis relancés, réponses obtenues grâce à une relance, devis signés après relance et le montant qu'ils représentent.
-- Taux de réponse, taux de signature, part des réponses arrivées après une relance, délai moyen de réponse, montant encore en attente.
+- Taux de réponse, taux de signature et montant encore en attente.
 - Taux de réponse par mois d'envoi, et nombre de relances reçues avant la réponse.
 
 ### Suivi des devis
 
-- La liste de tous les devis, filtrable par statut.
+- La liste de tous les devis, filtrable par statut, avec une recherche par client, numéro ou travaux.
+- Chaque changement de statut, relance ou réglage peut être annulé juste après.
 - Le statut se change directement dans la liste, avec une couleur par statut, la même partout dans l'outil.
 - L'accord du client se modifie après coup, et un devis peut être supprimé avec ses relances.
 - Un formulaire pour ajouter un devis, avec une case pour l'accord du client à être recontacté par e-mail.
@@ -105,6 +106,7 @@ Une relance préparée dans la file du jour :
 supabase/schema.sql      tables, contraintes, règles d'accès par entreprise
 api/cron.ts              tâche du matin : relances dues, rédaction, envoi par Resend
 api/desinscription.ts    lien de désinscription (l'identifiant aléatoire du devis sert de jeton)
+api/_page.ts             page que voit le client après la désinscription
 api/relance.ts           rédaction d'une relance par Claude, à la demande
 api/_redaction.ts        appel à l'API Claude, partagé par les deux fonctions
 src/lib/relances.ts      calendrier des relances et devis à traiter aujourd'hui
@@ -180,13 +182,13 @@ La tâche planifiée est déclarée dans `vercel.json`.
 
 ## Tests
 
-23 tests Vitest :
+24 tests Vitest :
 
 - le calendrier : première relance à J+1, passage à la relance suivante, calcul du retard, classement proposé après 14 jours ;
 - une relance par jour et par client, même avec plusieurs devis ;
 - l'arrêt de la séquence pour un devis accepté, refusé, classé ou désinscrit ;
 - la conversion entre les lignes de la base et les devis ;
-- les indicateurs du rapport : taux, devis signés après relance, délais, montants ;
+- les indicateurs du rapport : taux, devis signés après relance, montants ;
 - les modèles de message : personnalisation, trois tons différents, ligne de désinscription ;
 - la cohérence des données de démo : dates plausibles, relances toujours avant la réponse.
 

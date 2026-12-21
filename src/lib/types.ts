@@ -31,6 +31,8 @@ export type Devis = {
   statut: Statut;
   dateReponse?: string;
   relances: Relance[];
+  consentement?: boolean;
+  desinscrit?: boolean;
 };
 
 export type Artisan = {

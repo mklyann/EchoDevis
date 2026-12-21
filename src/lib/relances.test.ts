@@ -37,6 +37,10 @@ describe("prochaineAction", () => {
     expect(prochaineAction(d, "2026-03-15")).toEqual({ type: "cloture", jours: 14 });
   });
 
+  it("arrête la séquence quand le client se désinscrit", () => {
+    expect(prochaineAction({ ...base, desinscrit: true }, "2026-03-04")).toBeNull();
+  });
+
   it("arrête la séquence dès que le client répond", () => {
     for (const statut of ["accepte", "refuse", "perdu"] as const) {
       expect(prochaineAction({ ...base, statut }, "2026-03-04")).toBeNull();

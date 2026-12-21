@@ -10,7 +10,7 @@ export type Action =
   | { type: "cloture"; jours: number };
 
 export function prochaineAction(devis: Devis, today: string): Action | null {
-  if (devis.statut !== "en_attente") return null;
+  if (devis.statut !== "en_attente" || devis.desinscrit) return null;
 
   const faites = devis.relances.length;
   if (faites < CALENDRIER.length) {

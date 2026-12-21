@@ -1,0 +1,61 @@
+import { Devis, Statut } from "./types";
+
+// Lignes telles que Supabase les renvoie (voir supabase/schema.sql).
+export type LigneRelance = { date: string; objet: string; texte: string };
+export type LigneDevis = {
+  id: string;
+  numero: string;
+  client_prenom: string;
+  client_nom: string;
+  client_email: string;
+  client_ville: string;
+  travaux: string;
+  montant: number;
+  date_envoi: string;
+  statut: Statut;
+  date_reponse: string | null;
+  consentement: boolean;
+  desinscrit: boolean;
+  relances?: LigneRelance[];
+};
+export type Entreprise = {
+  id: string;
+  nom: string;
+  signataire: string;
+  telephone: string;
+  email_reponse: string;
+  couleur: string;
+  logo_url: string | null;
+  envoi_auto: boolean;
+};
+
+export function versDevis(l: LigneDevis): Devis {
+  return {
+    id: l.id,
+    numero: l.numero,
+    client: { prenom: l.client_prenom, nom: l.client_nom, email: l.client_email, ville: l.client_ville },
+    travaux: l.travaux,
+    montant: Number(l.montant),
+    dateEnvoi: l.date_envoi,
+    statut: l.statut,
+    dateReponse: l.date_reponse ?? undefined,
+    consentement: l.consentement,
+    desinscrit: l.desinscrit,
+    relances: [...(l.relances ?? [])].sort((a, b) => a.date.localeCompare(b.date)),
+  };
+}
+
+export function versLigne(d: Devis, entrepriseId: string) {
+  return {
+    entreprise_id: entrepriseId,
+    numero: d.numero,
+    client_prenom: d.client.prenom,
+    client_nom: d.client.nom,
+    client_email: d.client.email,
+    client_ville: d.client.ville,
+    travaux: d.travaux,
+    montant: d.montant,
+    date_envoi: d.dateEnvoi,
+    consentement: d.consentement ?? false,
+  };
+}

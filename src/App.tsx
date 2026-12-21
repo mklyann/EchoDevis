@@ -1,20 +1,25 @@
-import { useState } from "react";
-import { useDevis } from "./useDevis";
+import { ReactNode, useState } from "react";
+import { Artisan, Devis, Relance, Statut } from "./lib/types";
 import { aTraiter } from "./lib/relances";
 import { todayIso } from "./lib/dates";
-import { ARTISAN_DEMO } from "./lib/demo";
 import TableauDeBord from "./components/TableauDeBord";
 import FileRelances from "./components/FileRelances";
 import ListeDevis from "./components/ListeDevis";
 import FormulaireDevis from "./components/FormulaireDevis";
-import Simulation from "./components/Simulation";
 
 type Vue = "relances" | "tableau" | "devis";
 
-export default function App() {
-  const store = useDevis();
+export type Store = {
+  devis: Devis[];
+  ajouter: (d: Devis) => void;
+  relancer: (id: string, relance: Relance) => void;
+  changerStatut: (id: string, statut: Statut) => void;
+};
+
+type Props = { store: Store; artisan: Artisan; entete: ReactNode; actions?: ReactNode; children?: ReactNode };
+
+export default function App({ store, artisan, entete, actions, children }: Props) {
   const [vue, setVue] = useState<Vue>("tableau");
-  const [simulation, setSimulation] = useState(false);
   const [formulaire, setFormulaire] = useState(false);
   const today = todayIso();
   const file = aTraiter(store.devis, today);
@@ -28,30 +33,16 @@ export default function App() {
   return (
     <div className="app">
       <header className="entete">
-        <div>
-          <a className="muted petit" href="/">
-            Relance de devis, retour à l'accueil
-          </a>
-          <h1>Démo : {ARTISAN_DEMO.entreprise}</h1>
-          <p className="muted">Données fictives, sans compte. Lancez une séquence pour voir une réponse l'arrêter.</p>
-        </div>
+        <div>{entete}</div>
         <div className="actions">
-          <button className="btn" onClick={() => setSimulation(true)}>
-            Lancer une séquence
-          </button>
+          {actions}
           <button className="btn discret" onClick={() => setFormulaire(true)}>
             Nouveau devis
-          </button>
-          <button
-            className="btn discret"
-            onClick={() => confirm("Remettre les données de démonstration ?") && store.reinitialiser()}
-          >
-            Réinitialiser
           </button>
         </div>
       </header>
 
-      {simulation && <Simulation onFermer={() => setSimulation(false)} />}
+      {children}
 
       <nav className="onglets">
         {onglets.map(([cle, label]) => (
@@ -63,7 +54,7 @@ export default function App() {
 
       <main>
         {vue === "relances" && (
-          <FileRelances file={file} today={today} artisan={ARTISAN_DEMO} onRelance={store.relancer} onStatut={store.changerStatut} />
+          <FileRelances file={file} today={today} artisan={artisan} onRelance={store.relancer} onStatut={store.changerStatut} />
         )}
         {vue === "tableau" && <TableauDeBord devis={store.devis} />}
         {vue === "devis" && <ListeDevis devis={store.devis} today={today} onStatut={store.changerStatut} />}

@@ -587,3 +587,36 @@ select.statut.perdu {
   border: 1px solid var(--bord);
   padding: 18px 20px;
 }
+
+.etroit {
+  max-width: 520px;
+}
+
+.pile-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.erreur {
+  color: var(--alerte);
+}
+
+label.case {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--texte);
+  font-size: 14px;
+}
+
+label.case input {
+  width: auto;
+  margin-top: 3px;
+}
+
+.logo-client {
+  max-height: 48px;
+  max-width: 200px;
+  margin-bottom: 8px;
+}

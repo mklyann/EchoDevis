@@ -1,0 +1,46 @@
+import { useCallback, useEffect, useState } from "react";
+import { SupabaseClient } from "@supabase/supabase-js";
+import { Devis, Relance, Statut } from "./lib/types";
+import { LigneDevis, versDevis, versLigne } from "./lib/db";
+import { todayIso } from "./lib/dates";
+import { Store } from "./App";
+
+// Chaque modification est écrite puis la liste est relue : plus simple qu'une mise à jour locale, et toujours juste.
+export function useDevisSupabase(db: SupabaseClient, entrepriseId: string): Store & { erreur: string } {
+  const [devis, setDevis] = useState<Devis[]>([]);
+  const [erreur, setErreur] = useState("");
+
+  const recharger = useCallback(async () => {
+    const { data, error } = await db
+      .from("devis")
+      .select("*, relances(date, objet, texte)")
+      .eq("entreprise_id", entrepriseId)
+      .order("date_envoi", { ascending: false });
+    setErreur(error?.message ?? "");
+    if (data) setDevis((data as LigneDevis[]).map(versDevis));
+  }, [db, entrepriseId]);
+
+  useEffect(() => {
+    recharger();
+  }, [recharger]);
+
+  const ecrire = async (requete: PromiseLike<{ error: { message: string } | null }>) => {
+    const { error } = await requete;
+    if (error) setErreur(error.message);
+    await recharger();
+  };
+
+  return {
+    devis,
+    erreur,
+    ajouter: (d: Devis) => ecrire(db.from("devis").insert(versLigne(d, entrepriseId))),
+    relancer: (id: string, r: Relance) => ecrire(db.from("relances").insert({ devis_id: id, ...r })),
+    changerStatut: (id: string, statut: Statut) =>
+      ecrire(
+        db
+          .from("devis")
+          .update({ statut, date_reponse: statut === "accepte" || statut === "refuse" ? todayIso() : null })
+          .eq("id", id),
+      ),
+  };
+}

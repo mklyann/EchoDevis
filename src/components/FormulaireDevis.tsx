@@ -27,6 +27,7 @@ export default function FormulaireDevis({ numero, onValider, onAnnuler }: Props)
       dateEnvoi: f.dateEnvoi,
       statut: "en_attente",
       relances: [],
+      consentement: f.consentement === "on",
     });
   }
 
@@ -50,6 +51,10 @@ export default function FormulaireDevis({ numero, onValider, onAnnuler }: Props)
             </label>
           ))}
         </div>
+        <label className="case" style={{ marginTop: 14 }}>
+          <input name="consentement" type="checkbox" />
+          Le client accepte d'être recontacté par e-mail au sujet de ce devis
+        </label>
         <div className="boutons">
           <button type="button" className="btn discret" onClick={onAnnuler}>
             Annuler

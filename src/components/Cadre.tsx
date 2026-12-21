@@ -1,5 +1,5 @@
 const INTEGRATIONS: [string, string, string][] = [
-  ["Boîte mail (Gmail, Outlook)", "Le brouillon s'ouvre dans la messagerie de l'artisan, qui l'envoie lui-même.", "Envoi automatique et lecture des réponses via les API Gmail et Microsoft Graph."],
+  ["Envoi des e-mails", "Le brouillon s'ouvre dans la messagerie de l'artisan. Dans l'application connectée, envoi automatique chaque matin, réponses renvoyées vers sa boîte.", "Lecture des réponses via les API Gmail et Microsoft Graph, pour arrêter la séquence sans clic."],
   ["Logiciels de devis (Obat, Tolteck, Axonaut)", "Saisie des devis à la main.", "Import des devis envoyés par export CSV ou API."],
   ["CRM (HubSpot, Pipedrive)", "Non branché.", "Mise à jour du statut de l'affaire quand le devis est signé."],
   ["Rédaction (API Claude)", "En place, côté serveur. Sans clé API, l'outil utilise ses propres modèles de message.", ""],
@@ -46,18 +46,19 @@ export default function Cadre() {
       <article>
         <h2>Données</h2>
         <p>
-          Les devis restent dans le navigateur de l'utilisateur : rien n'est stocké sur un serveur. Pour rédiger une relance, seuls le
-          prénom, le nom, la ville, les travaux, le montant et la date du devis sont transmis à l'API Claude, jamais l'adresse e-mail.
-          Le bouton « Réinitialiser » efface toutes les données saisies.
+          Dans la démo, les devis restent dans le navigateur. Dans l'application connectée, ils sont stockés dans une base PostgreSQL
+          (Supabase) hébergée en Europe, et des règles d'accès en base font que chaque entreprise ne voit que ses propres devis ; supprimer
+          un compte supprime toutes ses données. Pour rédiger une relance, seuls le prénom, le nom, la ville, les travaux, le montant et la
+          date du devis sont transmis à l'API Claude, jamais l'adresse e-mail.
         </p>
       </article>
 
       <article>
         <h2>Limites actuelles</h2>
         <ul>
-          <li>Les réponses des clients ne sont pas lues automatiquement : l'artisan indique lui-même qu'un client a répondu, ce qui arrête la séquence.</li>
-          <li>Les e-mails ne partent pas tout seuls, et les relances par SMS ne sont pas prévues dans cette version.</li>
-          <li>Il n'y a ni comptes ni partage entre plusieurs postes, puisque tout est stocké dans le navigateur.</li>
+          <li>Les réponses des clients ne sont pas lues automatiquement : l'artisan indique lui-même qu'un client a répondu, ce qui arrête la séquence. Un clic sur le lien de désinscription, lui, l'arrête tout seul.</li>
+          <li>L'envoi automatique demande un domaine d'envoi vérifié. Les relances par SMS ne sont pas prévues dans cette version.</li>
+          <li>Un compte correspond à une entreprise : pas encore de gestion d'équipe ni d'espace agence regroupant plusieurs clients.</li>
           <li>Les chiffres du tableau de bord viennent de données fictives : ils montrent le calcul, pas un résultat mesuré chez un client.</li>
         </ul>
       </article>

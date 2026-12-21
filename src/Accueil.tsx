@@ -1,10 +1,11 @@
 import { todayIso } from "./lib/dates";
-import { formatEuros, formatPercent } from "./lib/format";
+import { formatPercent } from "./lib/format";
 import { genererDemo, ARTISAN_DEMO } from "./lib/demo";
 import { statistiques } from "./lib/stats";
 import { relanceModele } from "./lib/modeles";
 import { CALENDRIER } from "./lib/relances";
 import Cadre from "./components/Cadre";
+import { Rapport } from "./components/TableauDeBord";
 
 const demo = genererDemo(todayIso());
 const s = statistiques(demo);
@@ -61,17 +62,7 @@ export default function Accueil() {
 
       <section>
         <h2>Ce que les relances rapportent</h2>
-        <div className="rapport">
-          <span>
-            <strong>{s.relances}</strong> devis relancés
-          </span>
-          <span>
-            <strong>{s.reponsesApresRelance}</strong> réponses obtenues grâce à une relance
-          </span>
-          <span>
-            <strong>{s.signesApresRelance}</strong> devis signés après relance, soit <strong>{formatEuros(s.montantApresRelance)}</strong>
-          </span>
-        </div>
+        <Rapport s={s} />
         <p className="muted petit">
           Sur les {s.total} devis fictifs de la démo : {formatPercent(s.partApresRelance)} des réponses arrivent après au moins une relance.
           Ce sont des données de démonstration, pas un résultat mesuré chez un client.

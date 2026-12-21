@@ -3,6 +3,22 @@ import { statistiques } from "../lib/stats";
 import { formatMonth } from "../lib/dates";
 import { formatEuros, formatPercent } from "../lib/format";
 
+export function Rapport({ s }: { s: ReturnType<typeof statistiques> }) {
+  return (
+    <div className="rapport">
+      <span>
+        <strong>{s.relances}</strong> devis relancés
+      </span>
+      <span>
+        <strong>{s.reponsesApresRelance}</strong> réponses obtenues grâce à une relance
+      </span>
+      <span>
+        <strong>{s.signesApresRelance}</strong> devis signés après relance, soit <strong>{formatEuros(s.montantApresRelance)}</strong>
+      </span>
+    </div>
+  );
+}
+
 export default function TableauDeBord({ devis }: { devis: Devis[] }) {
   const s = statistiques(devis);
   const maxRelance = Math.max(...s.parRelance.map((x) => x.reponses), 1);
@@ -17,17 +33,7 @@ export default function TableauDeBord({ devis }: { devis: Devis[] }) {
 
   return (
     <section className="tableau">
-      <div className="rapport">
-        <span>
-          <strong>{s.relances}</strong> devis relancés
-        </span>
-        <span>
-          <strong>{s.reponsesApresRelance}</strong> réponses obtenues grâce à une relance
-        </span>
-        <span>
-          <strong>{s.signesApresRelance}</strong> devis signés après relance, soit <strong>{formatEuros(s.montantApresRelance)}</strong>
-        </span>
-      </div>
+      <Rapport s={s} />
 
       <div className="chiffres">
         {chiffres.map(([titre, valeur, detail]) => (

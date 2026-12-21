@@ -13,7 +13,7 @@ const devis = demo.find((d) => d.statut === "en_attente") ?? demo[0];
 const exemple = relanceModele(devis, 1, ARTISAN_DEMO);
 
 const ETAPES = [
-  ["Ajouter le devis", "Client, travaux, montant, et son accord pour être recontacté."],
+  ["Ajouter vos devis", "Un par un, ou tous d'un coup avec un fichier CSV."],
   ["Relire et envoyer", "Le message du jour est déjà écrit. Vous le modifiez si besoin."],
   ["Signaler la réponse", "Un clic, et le client ne reçoit plus rien."],
 ];
@@ -21,7 +21,7 @@ const ETAPES = [
 const GARANTIES = [
   ["Avec l'accord du client", "Un devis enregistré sans son accord n'est jamais relancé."],
   ["Trois relances, pas plus", "Et jamais plus d'une par jour pour un même client."],
-  ["Un clic pour arrêter", "Chaque message se termine par un lien de désinscription personnel."],
+  ["Le client peut dire stop", "Chaque message se termine par un lien personnel, pour ce devis ou pour tous."],
 ];
 
 export default function Accueil() {
@@ -76,7 +76,7 @@ export default function Accueil() {
             Un message court, qui reprend son devis et ses travaux. Le ton change d'une relance à l'autre : un rappel, une question, puis
             un dernier message avant de classer le dossier.
           </p>
-          <p>Vous relisez et modifiez avant d'envoyer, ou vous laissez partir les relances chaque matin.</p>
+          <p>Vous relisez et modifiez avant d'envoyer, ou vous laissez partir les relances chaque matin, avec votre logo et votre couleur.</p>
         </div>
         <article className="courrier">
           <dl>
@@ -125,8 +125,8 @@ export default function Accueil() {
       </section>
 
       <section className="appel bande">
-        <h2>Testez ÉchoDevis sur vos vrais devis</h2>
-        <p>L'outil est en phase de test. Les tarifs seront fixés avec les premiers artisans qui l'utilisent.</p>
+        <h2>Gratuit pendant la phase de test</h2>
+        <p>Puis 19 € par mois, sans engagement.</p>
         <div className="actions">
           <a className="btn clair" href="mailto:yannmoukoulou@yahoo.com?subject=Tester%20%C3%89choDevis">
             Demander un accès

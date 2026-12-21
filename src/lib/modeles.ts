@@ -13,7 +13,7 @@ export const ID_SIMULATION = "demo-simulation";
 export const estDemo = (devisId: string) => devisId.startsWith("demo-");
 export const lienDesinscription = (devisId: string) =>
   `${origine()}${estDemo(devisId) ? "/demo/desinscription" : "/api/desinscription"}?d=${devisId}`;
-export const desinscription = (devisId: string) => `Ne plus recevoir de relance pour ce devis, en un clic : ${lienDesinscription(devisId)}`;
+export const desinscription = (devisId: string) => `Ne plus recevoir de relance pour ce devis : ${lienDesinscription(devisId)}`;
 
 export function relanceModele(devis: Devis, numero: number, artisan: Artisan): Brouillon {
   const travaux = devis.travaux.charAt(0).toLowerCase() + devis.travaux.slice(1);
@@ -48,7 +48,7 @@ export function relanceModele(devis: Devis, numero: number, artisan: Artisan): B
   const { objet, lignes } = corps[Math.min(Math.max(numero, 1), 3) - 1];
   return {
     objet,
-    texte: [`Bonjour ${devis.client.prenom},`, "", ...lignes.flatMap((l) => [l, ""]), signature(artisan), "", desinscription(devis.id)].join("\n"),
+    texte: [`Bonjour${devis.client.prenom && ` ${devis.client.prenom}`},`, "", ...lignes.flatMap((l) => [l, ""]), signature(artisan), "", desinscription(devis.id)].join("\n"),
     source: "modele",
   };
 }

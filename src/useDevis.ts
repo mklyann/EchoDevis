@@ -3,6 +3,7 @@ import { Devis, Reglages, Relance, STATUTS, Statut, aRepondu } from "./lib/types
 import { genererDemo } from "./lib/demo";
 import { todayIso } from "./lib/dates";
 import { estDemo } from "./lib/modeles";
+import { cleClient } from "./lib/relances";
 
 const KEY = "relance-devis:v1";
 
@@ -34,14 +35,20 @@ export function useDevis() {
 
   return {
     devis,
-    ajouter: (d: Devis) => setDevis((list) => [marquerDemo(d), ...list]),
+    ajouter: (devis: Devis[]) => setDevis((list) => [...devis.map(marquerDemo), ...list]),
     relancer: (id: string, relance: Relance) => modifier(id, (d) => ({ ...d, relances: [...d.relances, relance] })),
     annulerRelance: (id: string, date: string) => modifier(id, (d) => ({ ...d, relances: d.relances.filter((r) => r.date !== date) })),
     changerStatut: (id: string, statut: Statut, dateReponse = aRepondu(statut) ? todayIso() : undefined) =>
       modifier(id, (d) => ({ ...d, statut, dateReponse })),
     regler: (id: string, reglages: Reglages) => modifier(id, (d) => ({ ...d, ...reglages })),
     supprimer: (id: string) => setDevis((list) => list.filter((d) => d.id !== id)),
-    desinscrire: (id: string) => modifier(id, (d) => ({ ...d, desinscrit: true })),
+    desinscrire: (id: string, tout: boolean) =>
+      setDevis((list) => {
+        const vise = list.find((d) => d.id === id);
+        return list.map((d) =>
+          tout && vise && cleClient(d) === cleClient(vise) ? { ...d, desinscrit: true, desinscritTout: true } : d.id === id ? { ...d, desinscrit: true } : d,
+        );
+      }),
     reinitialiser: () => setDevis(genererDemo(todayIso())),
   };
 }

@@ -1,36 +1,37 @@
-import { useEffect } from "react";
+import { FormEvent, useState } from "react";
 import { useDevis } from "./useDevis";
-import { ARTISAN_DEMO } from "./lib/demo";
+import { marqueDemo } from "./lib/demo";
+import { corpsArret } from "./lib/marque";
 import { ID_SIMULATION } from "./lib/modeles";
+import { DEVIS_EXEMPLE } from "./components/Simulation";
 
-// Ce que voit le client quand il clique sur le lien d'une relance de la démo.
+// La page que voit le client, avec les données de la démo à la place de la base.
 export default function DemoDesinscription() {
   const { devis, desinscrire } = useDevis();
+  const [fait, setFait] = useState<"devis" | "tout" | null>(null);
   const id = new URLSearchParams(location.search).get("d") ?? "";
-  const trouve = devis.find((d) => d.id === id);
+  const vise = id === ID_SIMULATION ? DEVIS_EXEMPLE : devis.find((d) => d.id === id);
 
-  useEffect(() => {
-    if (trouve && !trouve.desinscrit) desinscrire(id);
-  }, [id, trouve]);
+  function confirmer(e: FormEvent) {
+    e.preventDefault();
+    const portee = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement).value === "tout" ? "tout" : "devis";
+    desinscrire(id, portee === "tout");
+    setFait(portee);
+  }
 
-  const valide = trouve || id === ID_SIMULATION;
+  const html = corpsArret(
+    marqueDemo(),
+    vise
+      ? { etape: fait ?? "confirmer", numero: vise.numero, dejaArrete: vise.desinscrit }
+      : { etape: "message", texte: "Ce devis n'est pas dans cette démo. Les devis ajoutés restent dans le navigateur où ils ont été créés." },
+  );
 
   return (
-    <div className="app etroit">
-      <h1>{valide ? ARTISAN_DEMO.entreprise : "Désinscription"}</h1>
-      <p>
-        {valide
-          ? `C'est noté : vous ne recevrez plus de relance au sujet du devis${trouve ? ` ${trouve.numero}` : ""}.`
-          : "Ce devis n'est pas dans cette démo. Les devis ajoutés restent dans le navigateur où ils ont été créés."}
+    <>
+      <p className="bandeau-demo">
+        Démo : voici la page que voit le client. <a href="/demo">Retour à la démo</a>
       </p>
-      <footer className="pied muted petit">
-        <img className="logo" src="/logo.png" alt="ÉchoDevis" />
-        <p>ÉchoDevis envoie les relances de devis pour le compte des artisans.</p>
-        <p>
-          {trouve && "Dans la démo, ce devis vient de sortir de la file et il est marqué « désinscrit ». "}
-          <a href="/demo">Retour à la démo</a>
-        </p>
-      </footer>
-    </div>
+      <div onSubmit={confirmer} dangerouslySetInnerHTML={{ __html: html }} />
+    </>
   );
 }

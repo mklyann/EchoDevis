@@ -6,6 +6,8 @@ import TableauDeBord from "./components/TableauDeBord";
 import FileRelances from "./components/FileRelances";
 import ListeDevis from "./components/ListeDevis";
 import FormulaireDevis from "./components/FormulaireDevis";
+import ImportDevis from "./components/ImportDevis";
+import { numeroSuivant } from "./lib/importCsv";
 
 type Vue = "relances" | "tableau" | "devis";
 
@@ -14,7 +16,7 @@ type Ecriture = void | Promise<boolean>;
 
 export type Store = {
   devis: Devis[];
-  ajouter: (d: Devis) => Ecriture;
+  ajouter: (devis: Devis[]) => Ecriture;
   relancer: (id: string, relance: Relance) => Ecriture;
   annulerRelance: (id: string, date: string) => Ecriture;
   changerStatut: (id: string, statut: Statut, dateReponse?: string) => Ecriture;
@@ -28,7 +30,8 @@ type Props = { store: Store; artisan: Artisan; entete: ReactNode; actions?: Reac
 
 export default function App({ store, artisan, entete, actions, children }: Props) {
   const [vue, setVue] = useState<Vue>("relances");
-  const [formulaire, setFormulaire] = useState(false);
+  const [fenetre, setFenetre] = useState<"devis" | "import" | null>(null);
+  const [recherche, setRecherche] = useState("");
   const [avis, setAvis] = useState<Avis | null>(null);
   const today = todayIso();
   const file = aTraiter(store.devis, today);
@@ -43,6 +46,13 @@ export default function App({ store, artisan, entete, actions, children }: Props
   async function faire(ecriture: Ecriture, id: string, texte: string, annuler?: () => Ecriture) {
     const d = store.devis.find((x) => x.id === id)!;
     if ((await ecriture) !== false) setAvis({ texte: `${d.client.prenom} ${d.client.nom} : ${texte}`, annuler });
+  }
+
+  async function ajouter(devis: Devis[], texte: string) {
+    if ((await store.ajouter(devis)) !== false) setAvis({ texte });
+    setFenetre(null);
+    setRecherche("");
+    setVue("devis");
   }
 
   function changerStatut(id: string, statut: Statut) {
@@ -76,8 +86,11 @@ export default function App({ store, artisan, entete, actions, children }: Props
       <header className="entete">
         <div>{entete}</div>
         <div className="actions">
-          <button className="btn" onClick={() => setFormulaire(true)}>
+          <button className="btn" onClick={() => setFenetre("devis")}>
             Nouveau devis
+          </button>
+          <button className="btn discret" onClick={() => setFenetre("import")}>
+            Importer des devis
           </button>
           {actions}
         </div>
@@ -99,6 +112,8 @@ export default function App({ store, artisan, entete, actions, children }: Props
             file={file}
             aVenir={suite.filter((e) => e.prevue > today)}
             today={today}
+            recherche={recherche}
+            onRecherche={setRecherche}
             artisan={artisan}
             onRelance={(id, r) => faire(store.relancer(id, r), id, "relance marquée comme envoyée", () => store.annulerRelance(id, r.date))}
             onStatut={changerStatut}
@@ -111,6 +126,8 @@ export default function App({ store, artisan, entete, actions, children }: Props
             devis={store.devis}
             echeances={suite}
             today={today}
+            recherche={recherche}
+            onRecherche={setRecherche}
             onStatut={changerStatut}
             onRegler={regler}
             onSupprimer={(id) => faire(store.supprimer(id), id, "devis supprimé")}
@@ -118,15 +135,19 @@ export default function App({ store, artisan, entete, actions, children }: Props
         )}
       </main>
 
-      {formulaire && (
+      {fenetre === "devis" && (
         <FormulaireDevis
-          numero={`D-${today.slice(0, 4)}-${String(store.devis.length + 101).padStart(4, "0")}`}
-          onAnnuler={() => setFormulaire(false)}
-          onValider={(d) => {
-            store.ajouter(d);
-            setFormulaire(false);
-            setVue("devis");
-          }}
+          numero={numeroSuivant(store.devis.map((d) => d.numero), today)}
+          onAnnuler={() => setFenetre(null)}
+          onValider={(d) => ajouter([d], `Devis ${d.numero} ajouté`)}
+        />
+      )}
+      {fenetre === "import" && (
+        <ImportDevis
+          existants={store.devis}
+          today={today}
+          onImporter={(devis) => ajouter(devis, devis.length > 1 ? `${devis.length} devis importés` : "1 devis importé")}
+          onFermer={() => setFenetre(null)}
         />
       )}
 

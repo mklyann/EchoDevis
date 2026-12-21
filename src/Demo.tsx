@@ -3,10 +3,11 @@ import App from "./App";
 import { useDevis } from "./useDevis";
 import { ARTISAN_DEMO } from "./lib/demo";
 import Simulation from "./components/Simulation";
+import ApercuClient from "./components/ApercuClient";
 
 export default function Demo() {
   const store = useDevis();
-  const [simulation, setSimulation] = useState(false);
+  const [panneau, setPanneau] = useState<"sequence" | "apercu" | null>(null);
 
   return (
     <App
@@ -27,12 +28,18 @@ export default function Demo() {
         </>
       }
       actions={
-        <button className="btn discret" onClick={() => setSimulation(true)}>
-          Lancer une séquence
-        </button>
+        <>
+          <button className="btn discret" onClick={() => setPanneau("sequence")}>
+            Lancer une séquence
+          </button>
+          <button className="btn discret" onClick={() => setPanneau("apercu")}>
+            Aperçu client
+          </button>
+        </>
       }
     >
-      {simulation && <Simulation onFermer={() => setSimulation(false)} />}
+      {panneau === "sequence" && <Simulation onFermer={() => setPanneau(null)} />}
+      {panneau === "apercu" && <ApercuClient onFermer={() => setPanneau(null)} />}
     </App>
   );
 }

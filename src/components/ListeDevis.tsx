@@ -2,8 +2,10 @@ import { useState } from "react";
 import { Devis, Reglages, STATUT_LABELS, STATUTS, Statut } from "../lib/types";
 import { formatDate } from "../lib/dates";
 import { formatEuros } from "../lib/format";
-import { Echeance } from "../lib/relances";
+import { Echeance, cleClient, clientsDesinscrits } from "../lib/relances";
+import { correspond } from "../lib/recherche";
 import Menu from "./Menu";
+import Recherche from "./Recherche";
 
 const options = STATUTS.map((s) => (
   <option key={s} value={s}>
@@ -15,41 +17,32 @@ type Props = {
   devis: Devis[];
   echeances: Echeance[];
   today: string;
+  recherche: string;
+  onRecherche: (recherche: string) => void;
   onStatut: (id: string, statut: Statut) => void;
   onRegler: (id: string, reglages: Reglages) => void;
   onSupprimer: (id: string) => void;
 };
 
-const sansAccent = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-
-function arret(d: Devis) {
-  if (d.desinscrit) return "Le client s'est désinscrit : plus de relance";
-  if (d.consentement === false) return "Pas d'accord du client : jamais relancé";
+function arret(d: Devis, desinscrits: Set<string>) {
+  if (desinscrits.has(cleClient(d))) return "Client désinscrit : plus aucune relance";
+  if (d.desinscrit) return "Client désinscrit : plus de relance pour ce devis";
+  if (d.consentement === false) return "Pas d'accord : jamais relancé";
   if (d.nePasRelancer) return "Relances arrêtées par vous";
   return "";
 }
 
-export default function ListeDevis({ devis, echeances, today, onStatut, onRegler, onSupprimer }: Props) {
+export default function ListeDevis({ devis, echeances, today, recherche, onRecherche, onStatut, onRegler, onSupprimer }: Props) {
   const [filtre, setFiltre] = useState<Statut | "tous">("tous");
-  const [recherche, setRecherche] = useState("");
-  const visibles = devis.filter(
-    (d) =>
-      (filtre === "tous" || d.statut === filtre) &&
-      sansAccent(`${d.client.prenom} ${d.client.nom} ${d.numero} ${d.travaux}`).includes(sansAccent(recherche.trim())),
-  );
+  const visibles = devis.filter((d) => (filtre === "tous" || d.statut === filtre) && correspond(d, recherche));
+  const desinscrits = clientsDesinscrits(devis);
 
   const prochaines = new Map(echeances.map((e) => [e.devis.id, e]));
 
   return (
     <section>
       <div className="barre filtres">
-        <input
-          type="search"
-          aria-label="Rechercher un devis"
-          placeholder="Client, numéro ou travaux"
-          value={recherche}
-          onChange={(e) => setRecherche(e.target.value)}
-        />
+        <Recherche valeur={recherche} onChange={onRecherche} />
         <select aria-label="Filtrer par statut" value={filtre} onChange={(e) => setFiltre(e.target.value as Statut | "tous")}>
           <option value="tous">Tous les statuts</option>
           {options}
@@ -79,7 +72,7 @@ export default function ListeDevis({ devis, echeances, today, onStatut, onRegler
                 <td data-label="Client">
                   {d.client.prenom} {d.client.nom}
                   <div className="muted petit">{d.client.ville}</div>
-                  {arret(d) && <div className="sans-accord petit">{arret(d)}</div>}
+                  {arret(d, desinscrits) && <div className="sans-accord petit">{arret(d, desinscrits)}</div>}
                 </td>
                 <td data-label="Travaux">{d.travaux}</td>
                 <td className="nombre" data-label="Montant">{formatEuros(d.montant)}</td>
@@ -89,6 +82,7 @@ export default function ListeDevis({ devis, echeances, today, onStatut, onRegler
                   {prochaines.has(d.id) && (
                     <div className="petit muted">
                       {prochaines.get(d.id)!.prevue === today ? "Prochaine : aujourd'hui" : `Prochaine le ${formatDate(prochaines.get(d.id)!.prevue)}`}
+                      {prochaines.get(d.id)!.decalee && ", décalée : une relance par jour et par client"}
                     </div>
                   )}
                 </td>
@@ -99,7 +93,7 @@ export default function ListeDevis({ devis, echeances, today, onStatut, onRegler
                 </td>
                 <td data-label="">
                   <Menu titre="Gérer">
-                    {d.statut === "en_attente" && !d.desinscrit && (
+                    {d.statut === "en_attente" && !d.desinscrit && !desinscrits.has(cleClient(d)) && (
                       <button onClick={() => onRegler(d.id, { nePasRelancer: !d.nePasRelancer })}>
                         {d.nePasRelancer ? "Reprendre les relances" : "Ne pas relancer"}
                       </button>
@@ -119,7 +113,7 @@ export default function ListeDevis({ devis, echeances, today, onStatut, onRegler
             ))}
           </tbody>
         </table>
-        {visibles.length === 0 && <p className="vide">{devis.length ? "Aucun devis ne correspond à cette recherche." : "Aucun devis. Ajoutez le premier avec « Nouveau devis »."}</p>}
+        {visibles.length === 0 && <p className="vide">{devis.length ? "Aucun devis ne correspond à cette recherche." : "Aucun devis. Ajoutez le premier avec « Nouveau devis », ou importez un fichier CSV."}</p>}
       </div>
     </section>
   );

@@ -82,6 +82,17 @@ describe("une relance par jour et par client", () => {
     expect(echeances([base, autre], "2026-03-05")[1]).toMatchObject({ prevue: "2026-03-06", decalee: true });
   });
 
+  it("fait passer le devis le plus ancien d'abord, même si l'autre est plus en retard sur sa relance", () => {
+    const ancien = { ...autre, dateEnvoi: "2026-02-20", relances: [relance("2026-02-21"), relance("2026-03-01")] };
+    expect(aTraiter([base, ancien], "2026-03-05").map((x) => x.devis.id)).toEqual(["2"]);
+    expect(echeances([base, ancien], "2026-03-05")[1]).toMatchObject({ devis: { id: "1" }, prevue: "2026-03-06", decalee: true });
+  });
+
+  it("n'écrit plus jamais à un client qui a tout arrêté, même pour un devis créé ensuite", () => {
+    const stop = { ...base, desinscrit: true, desinscritTout: true };
+    expect(aTraiter([stop, autre], "2026-03-05")).toEqual([]);
+  });
+
   it("tient compte d'une relance déjà partie aujourd'hui, même sur un devis clos", () => {
     const relance1 = { ...base, statut: "repondu" as const, relances: [relance("2026-03-05")] };
     expect(aTraiter([relance1, autre], "2026-03-05")).toEqual([]);

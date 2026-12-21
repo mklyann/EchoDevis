@@ -30,6 +30,7 @@ export type Devis = {
   relances: Relance[];
   consentement?: boolean;
   desinscrit?: boolean;
+  desinscritTout?: boolean;
   nePasRelancer?: boolean;
 };
 

@@ -5,19 +5,25 @@ import { formatDate } from "../lib/dates";
 import { formatEuros, pluriel } from "../lib/format";
 import { estDemo, lienDesinscription, mailto } from "../lib/modeles";
 import { redigerRelance } from "../lib/redaction";
+import { correspond } from "../lib/recherche";
 import Menu from "./Menu";
+import Recherche from "./Recherche";
 
 type Props = {
   file: { devis: Devis; action: Action }[];
   aVenir: Echeance[];
   today: string;
+  recherche: string;
+  onRecherche: (recherche: string) => void;
   artisan: Artisan;
   onRelance: (id: string, relance: Relance) => void;
   onStatut: (id: string, statut: Statut) => void;
   onArret: (id: string) => void;
 };
 
-export default function FileRelances({ file, aVenir, today, artisan, onRelance, onStatut, onArret }: Props) {
+export default function FileRelances({ file: toutes, aVenir: suite, today, recherche, onRecherche, artisan, onRelance, onStatut, onArret }: Props) {
+  const file = toutes.filter((x) => correspond(x.devis, recherche));
+  const aVenir = suite.filter((x) => correspond(x.devis, recherche));
   // null : rédaction en cours
   const [brouillons, setBrouillons] = useState<Record<string, Brouillon | null>>({});
 
@@ -50,7 +56,18 @@ export default function FileRelances({ file, aVenir, today, artisan, onRelance, 
 
   return (
     <section>
-      {file.length === 0 && <p className="vide">Aucun devis à relancer aujourd'hui. Quand vous ajoutez un devis, sa première relance arrive le lendemain de son envoi.</p>}
+      {(toutes.length > 0 || suite.length > 0) && (
+        <div className="barre filtres">
+          <Recherche valeur={recherche} onChange={onRecherche} />
+        </div>
+      )}
+      {file.length === 0 && (
+        <p className="vide">
+          {toutes.length > 0
+            ? "Aucun devis à relancer aujourd'hui ne correspond à cette recherche."
+            : "Aucun devis à relancer aujourd'hui. Quand vous ajoutez un devis, sa première relance arrive le lendemain de son envoi."}
+        </p>
+      )}
       {file.length > 0 && (
         <div className="barre">
           <p>
@@ -118,8 +135,12 @@ export default function FileRelances({ file, aVenir, today, artisan, onRelance, 
                 <Menu titre="Autres actions">
                   <button onClick={() => onStatut(devis.id, "accepte")}>Devis accepté</button>
                   <button onClick={() => onStatut(devis.id, "refuse")}>Devis refusé</button>
-                  {action.type === "relance" && <button onClick={() => onArret(devis.id)}>Ne pas relancer</button>}
                 </Menu>
+                {action.type === "relance" && (
+                  <button className="btn discret" onClick={() => onArret(devis.id)}>
+                    Ne pas relancer
+                  </button>
+                )}
                 <button className="btn discret" onClick={() => onStatut(devis.id, "repondu")}>
                   Le client a répondu
                 </button>

@@ -2,12 +2,22 @@ import { Artisan, Devis } from "./types.js";
 import { addDays, daysBetween } from "./dates.js";
 import { CALENDRIER, CLOTURE_APRES } from "./relances.js";
 import { relanceModele } from "./modeles.js";
+import { Marque } from "./marque.js";
 
 export const ARTISAN_DEMO: Artisan = {
   entreprise: "Morel Plomberie Chauffage",
   signataire: "Julien Morel",
   telephone: "06 12 34 56 78",
 };
+
+const COULEUR = "relance-devis:couleur";
+export const COULEURS_DEMO = ["#14708a", "#a8431c", "#2f6b3c", "#f2b632"];
+export const choisirCouleur = (couleur: string) => localStorage.setItem(COULEUR, couleur);
+export const marqueDemo = (): Marque => ({
+  nom: ARTISAN_DEMO.entreprise,
+  couleur: localStorage.getItem(COULEUR) ?? COULEURS_DEMO[0],
+  logoUrl: `${location.origin}/logo-morel.svg`,
+});
 
 const PRENOMS = ["Camille", "Nicolas", "Sophie", "Thomas", "Laura", "Mehdi", "Claire", "Antoine", "Inès", "Julie", "Karim", "Élodie", "Hugo", "Sarah", "Olivier", "Fatou", "Pierre", "Manon", "Romain", "Léa"];
 const NOMS = ["Martin", "Bernard", "Dubois", "Lefèvre", "Garnier", "Benali", "Roux", "Fontaine", "Mercier", "Chevalier", "Diallo", "Lambert", "Faure", "Girard", "Moreau", "Nguyen", "Perrin", "Rousseau", "Blanc", "Henry"];

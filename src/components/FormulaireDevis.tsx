@@ -1,6 +1,7 @@
-import { FormEvent, useEffect, useRef } from "react";
+import { FormEvent } from "react";
 import { Devis } from "../lib/types";
 import { todayIso } from "../lib/dates";
+import Dialogue from "./Dialogue";
 
 type Props = { numero: string; onValider: (d: Devis) => void; onAnnuler: () => void };
 
@@ -15,11 +16,6 @@ const CHAMPS: [string, string, string?][] = [
 ];
 
 export default function FormulaireDevis({ numero, onValider, onAnnuler }: Props) {
-  const dialogue = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (!dialogue.current!.open) dialogue.current!.showModal();
-  }, []);
-
   function valider(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = Object.fromEntries([...new FormData(e.currentTarget)].map(([k, v]) => [k, String(v).trim()]));
@@ -37,9 +33,8 @@ export default function FormulaireDevis({ numero, onValider, onAnnuler }: Props)
   }
 
   return (
-    <dialog ref={dialogue} className="modale" onClose={onAnnuler} aria-labelledby="titre-devis">
+    <Dialogue titre="Nouveau devis" onFermer={onAnnuler}>
       <form onSubmit={valider}>
-        <h2 id="titre-devis">Nouveau devis</h2>
         <div className="grille">
           {CHAMPS.map(([nom, label, type = "text"]) => (
             <label key={nom} className={nom === "travaux" ? "large" : undefined}>
@@ -68,6 +63,6 @@ export default function FormulaireDevis({ numero, onValider, onAnnuler }: Props)
           <button className="btn">Enregistrer</button>
         </div>
       </form>
-    </dialog>
+    </Dialogue>
   );
 }

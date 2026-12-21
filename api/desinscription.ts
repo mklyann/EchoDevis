@@ -1,20 +1,56 @@
 import { admin } from "./_supabase.js";
-import { pageDesinscription } from "./_page.js";
+import { EtapeArret, Marque, pageArret } from "../src/lib/marque.js";
 
-const INVALIDE = "Ce lien n'est pas valide. Si vous recevez encore des relances, répondez directement au message de l'artisan.";
+const ANONYME: Marque = { nom: "", couleur: "" };
+const page = (etape: EtapeArret, marque = ANONYME, status = 200) =>
+  new Response(pageArret(marque, etape), { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+const message = (texte: string, status: number) => page({ etape: "message", texte }, ANONYME, status);
 
-const page = (message: string, status = 200, entreprise?: string) =>
-  new Response(pageDesinscription(message, entreprise), { status, headers: { "Content-Type": "text/html; charset=utf-8" } });
+const invalide = (status: number) =>
+  message("Ce lien n'est pas valide. Si vous recevez encore des relances, répondez directement au message de l'artisan.", status);
+const panne = () => message("Une erreur est survenue, rien n'a été modifié. Réessayez plus tard.", 500);
 
-export async function GET(request: Request) {
-  const url = new URL(request.url);
-  const id = url.searchParams.get("d") ?? "";
+type Ligne = {
+  numero: string;
+  client_email: string;
+  entreprise_id: string;
+  desinscrit: boolean;
+  entreprises: { nom: string; couleur: string; logo_url: string | null };
+};
+
+async function traiter(request: Request, portee?: "devis" | "tout") {
+  const id = new URL(request.url, "http://localhost").searchParams.get("d") ?? "";
   // L'identifiant est un UUID aléatoire, connu seulement de l'artisan et du client qui a reçu la relance.
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return page(INVALIDE, 400);
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return invalide(400);
 
-  const { data, error } = await admin().from("devis").update({ desinscrit: true }).eq("id", id).select("numero, entreprises(nom)");
-  if (error) return page("Une erreur est survenue, réessayez plus tard.", 500);
-  if (!data.length) return page(INVALIDE, 404);
-  const { numero, entreprises } = data[0] as unknown as { numero: string; entreprises: { nom: string } };
-  return page(`C'est noté : vous ne recevrez plus de relance au sujet du devis ${numero}.`, 200, entreprises.nom);
+  const db = admin();
+  const { data, error } = await db
+    .from("devis")
+    .select("numero, client_email, entreprise_id, desinscrit, entreprises(nom, couleur, logo_url)")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) return panne();
+  if (!data) return invalide(404);
+  const devis = data as unknown as Ligne;
+  const marque: Marque = { nom: devis.entreprises.nom, couleur: devis.entreprises.couleur, logoUrl: devis.entreprises.logo_url };
+  if (!portee) return page({ etape: "confirmer", numero: devis.numero, dejaArrete: devis.desinscrit }, marque);
+
+  const { error: echec } =
+    portee === "tout"
+      ? await db
+          .from("devis")
+          .update({ desinscrit: true, desinscrit_tout: true })
+          .eq("entreprise_id", devis.entreprise_id)
+          // ilike sans joker : même adresse, sans tenir compte des majuscules.
+          .ilike("client_email", devis.client_email.replace(/[\\%_]/g, "\\$&"))
+      : await db.from("devis").update({ desinscrit: true }).eq("id", id);
+  return echec ? panne() : page({ etape: portee, numero: devis.numero }, marque);
+}
+
+// Ouvrir le lien ne change rien : les antivirus de messagerie le font à la place du client.
+export const GET = (request: Request) => traiter(request);
+
+export async function POST(request: Request) {
+  const portee = new URLSearchParams(await request.text()).get("portee");
+  return portee === "devis" || portee === "tout" ? traiter(request, portee) : invalide(400);
 }

@@ -10,6 +10,7 @@ export function useDevisSupabase(db: SupabaseClient, entrepriseId: string): Stor
   const [devis, setDevis] = useState<Devis[]>([]);
   const [erreur, setErreur] = useState("");
 
+  // shortcut: l'API renvoie 1000 lignes au plus, paginer quand une entreprise approche ce nombre de devis.
   const recharger = useCallback(async () => {
     const { data, error } = await db
       .from("devis")
@@ -34,7 +35,7 @@ export function useDevisSupabase(db: SupabaseClient, entrepriseId: string): Stor
   return {
     devis,
     erreur,
-    ajouter: (d: Devis) => ecrire(db.from("devis").insert(versLigne(d, entrepriseId))),
+    ajouter: (devis: Devis[]) => ecrire(db.from("devis").insert(devis.map((d) => versLigne(d, entrepriseId)))),
     relancer: (id: string, r: Relance) => ecrire(db.from("relances").insert({ devis_id: id, ...r })),
     annulerRelance: (id: string, date: string) => ecrire(db.from("relances").delete().eq("devis_id", id).eq("date", date)),
     changerStatut: (id: string, statut: Statut, dateReponse = aRepondu(statut) ? todayIso() : undefined) =>

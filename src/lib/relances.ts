@@ -8,7 +8,18 @@ export const CLOTURE_APRES = 14;
 export type Action = { type: "relance"; numero: number; retard: number } | { type: "cloture"; jours: number };
 export type Echeance = { devis: Devis; numero: number; prevue: string; retard: number; decalee: boolean };
 
-const actif = (d: Devis) => d.statut === "en_attente" && !d.desinscrit && !d.nePasRelancer && d.consentement !== false;
+export const cleClient = (d: Devis) => d.client.email.trim().toLowerCase();
+
+// Clients qui ont arrêté toutes les relances de l'entreprise : vaut aussi pour leurs devis suivants.
+// shortcut: supprimer tous les devis d'un client efface aussi son refus, à garder dans une table à part si ça arrive.
+export const clientsDesinscrits = (list: Devis[]) => new Set(list.filter((d) => d.desinscritTout).map(cleClient));
+
+const actifs = (list: Devis[]) => {
+  const desinscrits = clientsDesinscrits(list);
+  return list.filter(
+    (d) => d.statut === "en_attente" && !d.desinscrit && !d.nePasRelancer && d.consentement !== false && !desinscrits.has(cleClient(d)),
+  );
+};
 
 function dateVoulue(devis: Devis): string {
   const faites = devis.relances.length;
@@ -23,15 +34,18 @@ function dateVoulue(devis: Devis): string {
 // Prochaine relance de chaque devis. Un client (même e-mail) en reçoit une par jour au plus : les autres glissent au lendemain.
 // La liste doit contenir tous les devis de l'entreprise, même clos : leurs relances du jour comptent aussi.
 export function echeances(list: Devis[], today: string): Echeance[] {
-  const jour = (d: Devis, date: string) => `${d.client.email.trim().toLowerCase()} ${date}`;
+  const jour = (d: Devis, date: string) => `${cleClient(d)} ${date}`;
   const pris = new Set(list.flatMap((d) => d.relances.map((r) => jour(d, r.date))));
 
-  return list
-    .filter((d) => actif(d) && d.relances.length < CALENDRIER.length)
-    .map((devis) => ({ devis, voulue: dateVoulue(devis) }))
-    .sort((a, b) => a.voulue.localeCompare(b.voulue))
-    .map(({ devis, voulue }) => {
-      const depart = voulue < today ? today : voulue;
+  return actifs(list)
+    .filter((d) => d.relances.length < CALENDRIER.length)
+    .map((devis) => {
+      const voulue = dateVoulue(devis);
+      return { devis, voulue, depart: voulue < today ? today : voulue };
+    })
+    // À date égale, le devis le plus ancien passe d'abord.
+    .sort((a, b) => a.depart.localeCompare(b.depart) || a.devis.dateEnvoi.localeCompare(b.devis.dateEnvoi))
+    .map(({ devis, voulue, depart }) => {
       let prevue = depart;
       while (pris.has(jour(devis, prevue))) prevue = addDays(prevue, 1);
       pris.add(jour(devis, prevue));
@@ -43,8 +57,8 @@ export function aTraiter(list: Devis[], today: string): { devis: Devis; action: 
   const relances = echeances(list, today)
     .filter((e) => e.prevue === today)
     .map(({ devis, numero, retard }) => ({ devis, action: { type: "relance" as const, numero, retard } }));
-  const clotures = list
-    .filter((d) => actif(d) && d.relances.length >= CALENDRIER.length && daysBetween(d.dateEnvoi, today) >= CLOTURE_APRES)
+  const clotures = actifs(list)
+    .filter((d) => d.relances.length >= CALENDRIER.length && daysBetween(d.dateEnvoi, today) >= CLOTURE_APRES)
     .map((devis) => ({ devis, action: { type: "cloture" as const, jours: daysBetween(devis.dateEnvoi, today) } }));
   return [...relances, ...clotures].sort((a, b) => a.devis.dateEnvoi.localeCompare(b.devis.dateEnvoi));
 }

@@ -1,6 +1,6 @@
 const INTEGRATIONS: [string, string, string][] = [
   ["Envoi des e-mails", "Le brouillon s'ouvre dans la messagerie de l'artisan. Dans l'application connectée, envoi automatique chaque matin, réponses renvoyées vers sa boîte.", "Lecture des réponses via les API Gmail et Microsoft Graph, pour arrêter la séquence sans clic."],
-  ["Logiciels de devis (Obat, Tolteck, Axonaut)", "Saisie des devis à la main.", "Import des devis envoyés par export CSV ou API."],
+  ["Logiciels de devis (Obat, Tolteck, Axonaut)", "Saisie à la main ou import d'un fichier CSV.", "Import direct, sans passer par un fichier."],
   ["CRM (HubSpot, Pipedrive)", "Non branché.", "Mise à jour du statut de l'affaire quand le devis est signé."],
   ["Rédaction (API Claude)", "En place, côté serveur. Sans clé API, l'outil utilise ses propres modèles de message.", ""],
 ];
@@ -14,7 +14,7 @@ export default function Cadre() {
           <li>Les relances ne concernent que des clients qui ont eux-mêmes demandé un devis, jamais une liste de contacts achetée.</li>
           <li>Trois relances au maximum (J+1, J+3, J+7), puis le devis est classé. Un client reçoit une relance par jour au plus, même s'il a plusieurs devis.</li>
           <li>La séquence s'arrête dès que l'artisan signale la réponse du client, quelle qu'elle soit, ou dès que le client se désinscrit.</li>
-          <li>Chaque message se termine par un lien personnel : un clic, et le client ne reçoit plus rien au sujet de ce devis.</li>
+          <li>Chaque message se termine par un lien personnel. Le client confirme, puis ne reçoit plus rien au sujet de ce devis, ou plus rien du tout de cette entreprise, au choix.</li>
           <li>Un devis enregistré sans l'accord du client n'est jamais relancé.</li>
           <li>Pour les particuliers, l'accord pour être recontacté par e-mail doit être recueilli au moment de la demande de devis. Les mentions sont à faire valider par un juriste avant un usage réel.</li>
         </ul>
@@ -57,7 +57,7 @@ export default function Cadre() {
       <article>
         <h2>Limites actuelles</h2>
         <ul>
-          <li>Les réponses des clients ne sont pas lues automatiquement : l'artisan indique lui-même qu'un client a répondu, ce qui arrête la séquence. Un clic sur le lien de désinscription, lui, l'arrête tout seul.</li>
+          <li>Les réponses des clients ne sont pas lues automatiquement : l'artisan indique lui-même qu'un client a répondu, ce qui arrête la séquence. Une désinscription, elle, l'arrête toute seule.</li>
           <li>L'envoi automatique demande un domaine d'envoi vérifié. Les relances par SMS ne sont pas prévues dans cette version.</li>
           <li>Un compte correspond à une entreprise : pas encore de gestion d'équipe ni d'espace agence regroupant plusieurs clients.</li>
           <li>Les chiffres du tableau de bord viennent de données fictives : ils montrent le calcul, pas un résultat mesuré chez un client.</li>

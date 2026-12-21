@@ -72,6 +72,7 @@ function Connexion({ db }: { db: SupabaseClient }) {
 
 function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session }) {
   const [entreprise, setEntreprise] = useState<Entreprise | null | undefined>(undefined);
+  const [reglages, setReglages] = useState(false);
   const [erreur, setErreur] = useState("");
 
   useEffect(() => {
@@ -84,63 +85,83 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
       });
   }, [db]);
 
-  async function creer(e: FormEvent<HTMLFormElement>) {
+  async function enregistrer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
-    const { data, error } = await db
-      .from("entreprises")
-      .insert({ ...f, logo_url: f.logo_url || null, envoi_auto: f.envoi_auto === "on", proprietaire: session.user.id })
+    const valeurs = { ...f, logo_url: f.logo_url || null, envoi_auto: f.envoi_auto === "on" };
+    const table = db.from("entreprises");
+    const { data, error } = await (
+      entreprise ? table.update(valeurs).eq("id", entreprise.id) : table.insert({ ...valeurs, proprietaire: session.user.id })
+    )
       .select()
       .single();
     setErreur(error?.message ?? "");
-    if (data) setEntreprise(data);
+    if (!data) return;
+    setEntreprise(data);
+    setReglages(false);
+  }
+
+  async function supprimerCompte() {
+    if (!confirm("Supprimer votre compte, vos devis et vos relances ? Cette action est définitive.")) return;
+    const res = await fetch("/api/compte", { method: "DELETE", headers: { Authorization: `Bearer ${session.access_token}` } }).catch(() => null);
+    if (res?.ok) await db.auth.signOut({ scope: "local" });
+    else setErreur("La suppression n'a pas abouti, votre compte est intact. Réessayez.");
   }
 
   if (entreprise === undefined) return <Cadre>Chargement...</Cadre>;
-  if (!entreprise)
-    return (
-      <Cadre>
-        <h1>Votre entreprise</h1>
-        <p className="muted">Ces informations signent les relances et habillent votre espace.</p>
-        <form className="pile-form" onSubmit={creer}>
-          <label>
-            Nom de l'entreprise
-            <input name="nom" required />
-          </label>
-          <label>
-            Signataire des relances
-            <input name="signataire" required />
-          </label>
-          <label>
-            Téléphone
-            <input name="telephone" />
-          </label>
-          <label>
-            Adresse qui reçoit les réponses des clients
-            <input name="email_reponse" type="email" required defaultValue={session.user.email} />
-          </label>
-          <label>
-            Logo (adresse d'une image, facultatif)
-            <input name="logo_url" type="url" />
-          </label>
-          <label>
-            Couleur
-            <input name="couleur" type="color" defaultValue="#1f5f4a" />
-          </label>
-          <label className="case">
-            <input name="envoi_auto" type="checkbox" />
-            Envoyer les relances automatiquement chaque matin (seulement aux clients qui ont donné leur accord)
-          </label>
-          <button className="btn">Créer mon espace</button>
-          {erreur && <p className="erreur">{erreur}</p>}
-        </form>
-      </Cadre>
-    );
+  if (entreprise && !reglages) return <Tableau db={db} entreprise={entreprise} onReglages={() => setReglages(true)} />;
 
-  return <Tableau db={db} entreprise={entreprise} />;
+  return (
+    <Cadre>
+      <h1>{entreprise ? "Réglages" : "Votre entreprise"}</h1>
+      <p className="muted">Ces informations signent les relances et habillent votre espace, les e-mails automatiques et la page de désinscription.</p>
+      <form className="pile-form" onSubmit={enregistrer}>
+        <label>
+          Nom de l'entreprise
+          <input name="nom" required defaultValue={entreprise?.nom} />
+        </label>
+        <label>
+          Signataire des relances
+          <input name="signataire" required defaultValue={entreprise?.signataire} />
+        </label>
+        <label>
+          Téléphone
+          <input name="telephone" defaultValue={entreprise?.telephone} />
+        </label>
+        <label>
+          Adresse qui reçoit les réponses des clients
+          <input name="email_reponse" type="email" required defaultValue={entreprise?.email_reponse ?? session.user.email} />
+        </label>
+        <label>
+          Logo (adresse d'une image, facultatif)
+          <input name="logo_url" type="url" defaultValue={entreprise?.logo_url ?? ""} />
+        </label>
+        <label>
+          Couleur
+          <input name="couleur" type="color" defaultValue={entreprise?.couleur ?? "#1f5f4a"} />
+        </label>
+        <label className="case">
+          <input name="envoi_auto" type="checkbox" defaultChecked={entreprise?.envoi_auto} />
+          Envoyer les relances automatiquement chaque matin (seulement aux clients qui ont donné leur accord)
+        </label>
+        <button className="btn">{entreprise ? "Enregistrer" : "Créer mon espace"}</button>
+        {entreprise && (
+          <button type="button" className="btn discret" onClick={() => setReglages(false)}>
+            Annuler
+          </button>
+        )}
+        {erreur && <p className="erreur">{erreur}</p>}
+      </form>
+      <p style={{ marginTop: 32 }}>
+        <button className="lien sans-accord" onClick={supprimerCompte}>
+          Supprimer mon compte et toutes mes données
+        </button>
+      </p>
+    </Cadre>
+  );
 }
 
-function Tableau({ db, entreprise }: { db: SupabaseClient; entreprise: Entreprise }) {
+function Tableau({ db, entreprise, onReglages }: { db: SupabaseClient; entreprise: Entreprise; onReglages: () => void }) {
   const store = useDevisSupabase(db, entreprise.id);
 
   return (
@@ -158,9 +179,14 @@ function Tableau({ db, entreprise }: { db: SupabaseClient; entreprise: Entrepris
           </>
         }
         actions={
-          <button className="btn discret" onClick={() => db.auth.signOut()}>
-            Se déconnecter
-          </button>
+          <>
+            <button className="btn discret" onClick={onReglages}>
+              Réglages
+            </button>
+            <button className="btn discret" onClick={() => db.auth.signOut()}>
+              Se déconnecter
+            </button>
+          </>
         }
       >
         {store.erreur && <p className="erreur">{store.erreur}</p>}

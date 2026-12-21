@@ -2,11 +2,12 @@ import { admin } from "./_supabase.js";
 import { redigerAvecClaude } from "./_redaction.js";
 import { Entreprise, LigneDevis, versDevis } from "../src/lib/db.js";
 import { aTraiter } from "../src/lib/relances.js";
-import { desinscription, relanceModele } from "../src/lib/modeles.js";
+import { desinscription, lienDesinscription, relanceModele } from "../src/lib/modeles.js";
+import { courrielHtml } from "../src/lib/marque.js";
 import { todayIso } from "../src/lib/dates.js";
 import { Artisan } from "../src/lib/types.js";
 
-async function envoyer(entreprise: Entreprise, a: string, objet: string, texte: string) {
+async function envoyer(entreprise: Entreprise, a: string, objet: string, texte: string, lien: string) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
@@ -16,6 +17,7 @@ async function envoyer(entreprise: Entreprise, a: string, objet: string, texte: 
       reply_to: entreprise.email_reponse,
       subject: objet,
       text: texte,
+      html: courrielHtml({ nom: entreprise.nom, couleur: entreprise.couleur, logoUrl: entreprise.logo_url }, texte, lien),
     }),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}`);
@@ -56,7 +58,7 @@ export async function GET(request: Request) {
       if (verrou) continue;
 
       try {
-        await envoyer(e, devis.client.email, brouillon.objet, texte);
+        await envoyer(e, devis.client.email, brouillon.objet, texte, lienDesinscription(devis.id));
         bilan.envoyees++;
       } catch {
         await db.from("relances").delete().eq("id", relance.id);

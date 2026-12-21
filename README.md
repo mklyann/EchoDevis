@@ -41,7 +41,7 @@ L'outil s'adresse aux artisans du bâtiment : chaque relance part à son nom, et
 - Une relance en retard est signalée avec le nombre de jours de retard.
 - Après 14 jours sans nouvelles et trois relances, l'outil propose de classer le devis sans suite ou de le marquer accepté.
 - La séquence s'arrête dès que le devis passe en « A répondu », « Accepté », « Refusé » ou « Sans suite », ou quand le client se désinscrit. « A répondu » sert aux réponses du type « je réfléchis ».
-- Un client reçoit une relance par jour au plus, même s'il a plusieurs devis : la suivante est décalée au lendemain.
+- Un client reçoit une relance par jour au plus, même s'il a plusieurs devis : le plus ancien passe d'abord, la suivante est décalée au lendemain.
 - La date de la prochaine relance est affichée pour chaque devis, avec la liste des relances à venir.
 - « Ne pas relancer » arrête les relances d'un devis sans le classer comme perdu, et peut être annulé.
 - Un devis enregistré sans l'accord du client pour être recontacté reste suivi mais n'est jamais relancé.
@@ -59,7 +59,8 @@ L'outil s'adresse aux artisans du bâtiment : chaque relance part à son nom, et
 - La liste du jour, triée du devis le plus ancien au plus récent.
 - Un bouton prépare une relance, un autre les prépare toutes d'un coup.
 - Le message se copie, s'ouvre dans la messagerie de l'artisan, puis se marque comme envoyé.
-- « Le client a répondu » arrête la séquence en un clic. Accepté, Refusé et Ne pas relancer sont dans le menu « Autres actions ».
+- « Le client a répondu » et « Ne pas relancer » arrêtent la séquence en un clic. Accepté et Refusé sont dans le menu « Autres actions ».
+- La même recherche filtre la file et la liste de tous les devis.
 
 ### Tableau de bord et rapport
 
@@ -73,13 +74,15 @@ L'outil s'adresse aux artisans du bâtiment : chaque relance part à son nom, et
 - Chaque changement de statut, relance ou réglage peut être annulé juste après.
 - Le statut se change directement dans la liste, avec une couleur par statut, la même partout dans l'outil.
 - L'accord du client se modifie après coup, et un devis peut être supprimé avec ses relances.
+- Un import CSV avec modèle à télécharger et prévisualisation : lignes valides, lignes rejetées avec la raison, doublons.
 - Un formulaire pour ajouter un devis, avec une case pour l'accord du client à être recontacté par e-mail.
 
 ### Démo publique
 
 - Aucun compte : les données sont générées dans le navigateur et y restent.
 - Le bouton « Lancer une séquence » déroule une séquence complète en accéléré, jusqu'à la réponse de la cliente qui annule la troisième relance.
-- Le lien de désinscription fonctionne aussi dans la démo : il ouvre la page que verrait le client et sort le devis de la file.
+- Le lien de désinscription fonctionne aussi dans la démo : il ouvre la page que verrait le client et, après confirmation, sort le devis de la file.
+- « Aperçu client » montre l'e-mail et la page de désinscription aux couleurs de l'entreprise, avec un choix de couleur.
 - « Réinitialiser » remet les données de départ. Le générateur utilise une graine fixe, donc la démo affiche toujours les mêmes devis.
 
 ### Espace connecté (marque blanche)
@@ -88,7 +91,9 @@ L'outil s'adresse aux artisans du bâtiment : chaque relance part à son nom, et
 - À la première connexion, l'entreprise renseigne son nom, le signataire, son téléphone, l'adresse qui reçoit les réponses, son logo et sa couleur. L'interface prend cette couleur et affiche ce logo.
 - Chaque entreprise ne voit que ses propres devis, et la base l'impose elle-même.
 - Envoi automatique, si l'entreprise l'active : chaque matin à 7 h (UTC), une tâche envoie les relances dues, seulement aux clients qui ont donné leur accord. Le message part au nom de l'entreprise et les réponses arrivent dans sa boîte.
-- Chaque relance, préparée à la main ou envoyée automatiquement, contient un lien de désinscription qui arrête la séquence en un clic, sans compte.
+- Chaque relance, préparée à la main ou envoyée automatiquement, contient un lien de désinscription, sans compte. L'ouvrir ne change rien, car des antivirus de messagerie le font à la place du client : il confirme, pour ce devis ou pour tous ceux de l'entreprise.
+- Les e-mails automatiques et la page de désinscription portent le nom, le logo et la couleur de l'entreprise, sans mention d'ÉchoDevis.
+- Les réglages se modifient à tout moment, et le compte se supprime avec toutes ses données.
 
 ## Captures d'écran
 
@@ -106,7 +111,9 @@ Une relance préparée dans la file du jour :
 supabase/schema.sql      tables, contraintes, règles d'accès par entreprise
 api/cron.ts              tâche du matin : relances dues, rédaction, envoi par Resend
 api/desinscription.ts    lien de désinscription (l'identifiant aléatoire du devis sert de jeton)
-api/_page.ts             page que voit le client après la désinscription
+api/compte.ts            suppression du compte et de ses données
+src/lib/marque.ts        e-mail et page de désinscription aux couleurs de l'entreprise
+src/lib/importCsv.ts     lecture et contrôle d'un fichier de devis
 api/relance.ts           rédaction d'une relance par Claude, à la demande
 api/_redaction.ts        appel à l'API Claude, partagé par les deux fonctions
 src/lib/relances.ts      calendrier des relances et devis à traiter aujourd'hui
@@ -165,7 +172,7 @@ La page d'accueil et la démo n'ont besoin d'aucune variable. En local, les rela
 
 ## Déployer l'espace connecté
 
-1. Créer un projet Supabase (région Europe) et exécuter `supabase/schema.sql` dans son éditeur SQL. Sur une base créée avant le statut « A répondu », exécuter aussi `supabase/ajout-statut-repondu.sql`, et avant le bouton « Ne pas relancer », `supabase/ajout-ne-pas-relancer.sql`.
+1. Créer un projet Supabase (région Europe) et exécuter `supabase/schema.sql` dans son éditeur SQL. Pour mettre à jour une base plus ancienne, exécuter `supabase/mise-a-jour.sql`.
 2. Dans Supabase, Authentication, URL Configuration, ajouter `https://<votre-domaine>/app` aux adresses de redirection.
 3. Importer le dépôt dans Vercel et définir ces variables :
 
@@ -182,10 +189,13 @@ La tâche planifiée est déclarée dans `vercel.json`.
 
 ## Tests
 
-24 tests Vitest :
+35 tests Vitest :
 
 - le calendrier : première relance à J+1, passage à la relance suivante, calcul du retard, classement proposé après 14 jours ;
-- une relance par jour et par client, même avec plusieurs devis ;
+- une relance par jour et par client, le devis le plus ancien d'abord ;
+- la désinscription : ouvrir le lien ne change rien, confirmer arrête le devis, l'option globale vise tous les devis du client dans l'entreprise ;
+- l'import CSV : un fichier de 10 lignes donne 7 devis, 2 rejets avec leur raison et 1 doublon, et aucun devis sans accord n'est relancé ;
+- l'e-mail et la page de désinscription : saisies de l'entreprise neutralisées, aucune mention d'ÉchoDevis ;
 - l'arrêt de la séquence pour un devis accepté, refusé, classé ou désinscrit ;
 - la conversion entre les lignes de la base et les devis ;
 - les indicateurs du rapport : taux, devis signés après relance, montants ;
@@ -203,7 +213,7 @@ L'espace connecté a aussi été vérifié à la main sur un vrai projet Supabas
 
 ## Limites connues
 
-- Les réponses des clients ne sont pas lues automatiquement : l'artisan indique qu'un client a répondu, et la séquence s'arrête. Un clic sur le lien de désinscription, lui, l'arrête tout seul.
+- Les réponses des clients ne sont pas lues automatiquement : l'artisan indique qu'un client a répondu, et la séquence s'arrête. Une désinscription, elle, l'arrête toute seule.
 - La tâche du matin et la désinscription n'ont pas encore tourné en conditions réelles, faute de domaine d'envoi vérifié.
 - Pas de relance par SMS.
 - Un compte correspond à une entreprise : pas encore de gestion d'équipe ni d'espace agence regroupant plusieurs clients.
@@ -213,7 +223,7 @@ L'espace connecté a aussi été vérifié à la main sur un vrai projet Supabas
 ## Pistes
 
 - Lire les réponses dans la boîte mail (API Gmail et Microsoft Graph) pour arrêter la séquence sans clic.
-- Importer les devis depuis les logiciels de devis (Obat, Tolteck, Axonaut) par export CSV ou API.
+- Importer les devis directement depuis les logiciels de devis (Obat, Tolteck, Axonaut), sans passer par un fichier.
 - Mettre à jour le CRM (HubSpot, Pipedrive) quand un devis est signé.
 - Un espace agence qui regroupe plusieurs entreprises clientes.
 

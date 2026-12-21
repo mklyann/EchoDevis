@@ -235,6 +235,8 @@ video {
 
 .accueil a:not(.btn),
 .etroit a,
+.modale a,
+.apercu a,
 .brouillon a,
 .pied a {
   color: var(--accent);
@@ -1075,7 +1077,7 @@ label.case input {
   justify-content: flex-start;
 }
 
-.filtres input {
+.recherche {
   max-width: 320px;
 }
 
@@ -1175,7 +1177,7 @@ label.case input {
     padding-top: 18px;
   }
 
-  .filtres input {
+  .recherche {
     max-width: none;
   }
 
@@ -1234,4 +1236,127 @@ label.case input {
 
 .empilable td[data-label="Envoyé le"] {
   white-space: nowrap;
+}
+
+.modale p {
+  margin-bottom: 12px;
+}
+
+.apercu-import {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 40vh;
+  overflow-y: auto;
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.apercu-import li {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 10px;
+  padding: 8px 12px;
+}
+
+.apercu-import li + li {
+  border-top: 1px solid var(--bord);
+}
+
+.fichier {
+  margin-bottom: 14px;
+}
+
+.apercu {
+  margin-top: 20px;
+  padding: 24px 28px;
+  background: var(--accent-clair);
+  border-radius: var(--radius);
+}
+
+.apercu h2 {
+  margin: 0;
+}
+
+.couleurs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 20px;
+}
+
+.couleurs button {
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.couleurs button[aria-pressed="true"] {
+  outline: 3px solid var(--marine);
+}
+
+.couleurs label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 10px;
+  color: var(--texte);
+}
+
+.couleurs input {
+  width: 52px;
+  height: 44px;
+  padding: 4px;
+}
+
+.cadres {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 14px;
+}
+
+.cadres figure {
+  margin: 0;
+}
+
+.cadres figcaption {
+  margin-bottom: 8px;
+}
+
+.cadres iframe {
+  width: 100%;
+  height: 520px;
+  border: 1px solid var(--bord);
+  background: #fff;
+}
+
+.bandeau-demo {
+  padding: 12px 20px;
+  background: var(--marine);
+  color: #fff;
+  text-align: center;
+}
+
+.bandeau-demo a {
+  color: var(--or);
+}
+
+@media (max-width: 760px) {
+  .cadres {
+    grid-template-columns: 1fr;
+  }
+
+  .apercu {
+    padding: 20px;
+  }
+}
+
+.pile-form input[type="color"] {
+  height: 44px;
+  padding: 4px;
 }

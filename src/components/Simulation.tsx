@@ -9,7 +9,7 @@ import Sequence, { Etape } from "./Sequence";
 
 const envoi = addDays(todayIso(), -4);
 
-const devis: Devis = {
+export const DEVIS_EXEMPLE: Devis = {
   id: ID_SIMULATION,
   numero: "D-2026-0200",
   client: { prenom: "Nadia", nom: "Lopez", email: "nadia.lopez@exemple.fr", ville: "Villeurbanne" },
@@ -20,6 +20,7 @@ const devis: Devis = {
   relances: [],
 };
 
+const devis = DEVIS_EXEMPLE;
 const lien = lienDesinscription(devis.id);
 
 function message(numero: number) {

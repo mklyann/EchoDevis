@@ -7,19 +7,21 @@ import TableauDeBord from "./components/TableauDeBord";
 import FileRelances from "./components/FileRelances";
 import ListeDevis from "./components/ListeDevis";
 import FormulaireDevis from "./components/FormulaireDevis";
+import Simulation from "./components/Simulation";
 
 type Vue = "relances" | "tableau" | "devis";
 
 export default function App() {
   const store = useDevis();
-  const [vue, setVue] = useState<Vue>("relances");
+  const [vue, setVue] = useState<Vue>("tableau");
+  const [simulation, setSimulation] = useState(false);
   const [formulaire, setFormulaire] = useState(false);
   const today = todayIso();
   const file = aTraiter(store.devis, today);
 
   const onglets: [Vue, string][] = [
-    ["relances", `À relancer (${file.length})`],
     ["tableau", "Tableau de bord"],
+    ["relances", `À relancer (${file.length})`],
     ["devis", "Tous les devis"],
   ];
 
@@ -28,10 +30,20 @@ export default function App() {
       <header className="entete">
         <div>
           <h1>Relance de devis</h1>
-          <p className="muted">{ARTISAN_DEMO.entreprise}, données de démonstration</p>
+          <p className="accroche">
+            Beaucoup de devis restent sans réponse parce que personne ne relance le client. Cet outil repère les devis en attente,
+            rédige des relances au ton humain et s'arrête dès que le client répond.
+          </p>
+          <p className="muted petit">
+            Pour les artisans du bâtiment, en marque blanche pour les agences qui les accompagnent. Démo publique sur les données fictives
+            de {ARTISAN_DEMO.entreprise}, sans compte.
+          </p>
         </div>
         <div className="actions">
-          <button className="btn" onClick={() => setFormulaire(true)}>
+          <button className="btn" onClick={() => setSimulation(true)}>
+            Lancer la démo
+          </button>
+          <button className="btn discret" onClick={() => setFormulaire(true)}>
             Nouveau devis
           </button>
           <button
@@ -42,6 +54,8 @@ export default function App() {
           </button>
         </div>
       </header>
+
+      {simulation && <Simulation onFermer={() => setSimulation(false)} />}
 
       <nav className="onglets">
         {onglets.map(([cle, label]) => (

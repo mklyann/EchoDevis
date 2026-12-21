@@ -5,10 +5,10 @@ Beaucoup de devis restent sans réponse parce que personne ne relance le client.
 L'outil s'adresse aux artisans du bâtiment, et aux agences qui veulent le proposer en marque blanche à leurs clients.
 
 <p align="center">
-  <a href="public/demo.mp4"><img src="docs/sequence.gif" alt="Séquence de relance : J+1, J+3, puis la réponse de la cliente annule la relance de J+7" width="880"></a>
+  <a href="public/demo.mp4"><img src="docs/sequence.gif" alt="Démo : un clic sur Préparer la relance ouvre une relance déjà rédigée" width="720"></a>
 </p>
 
-<p align="center"><a href="public/demo.mp4">Voir la vidéo de présentation complète (1 min 18, réalisée avec HyperFrames)</a></p>
+<p align="center"><a href="public/demo.mp4">Voir la vidéo de présentation complète (34 secondes, réalisée avec HyperFrames à partir des vrais écrans de la démo, musique : Ehrling, « Sommar »)</a></p>
 
 ## Sommaire
 

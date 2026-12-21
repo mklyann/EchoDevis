@@ -45,7 +45,7 @@ export default function Accueil() {
       </section>
 
       <section id="video">
-        <video src="/demo.mp4" controls muted playsInline preload="metadata" />
+        <video src="/demo.mp4" controls playsInline preload="metadata" />
       </section>
 
       <section>

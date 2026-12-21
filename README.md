@@ -2,7 +2,7 @@
 
 Beaucoup de devis restent sans réponse parce que personne ne relance le client. ÉchoDevis repère les devis en attente, prépare des relances écrites comme un artisan les écrirait, et arrête la séquence dès que le client répond.
 
-L'outil s'adresse aux artisans du bâtiment, et aux agences qui veulent le proposer en marque blanche à leurs clients.
+L'outil s'adresse aux artisans du bâtiment : chaque relance part sous le nom, le logo et la couleur de l'artisan. Une version pour les agences qui accompagnent plusieurs artisans est prévue.
 
 <p align="center">
   <a href="public/demo.mp4"><img src="docs/sequence.gif" alt="Démo : un clic sur Préparer la relance ouvre une relance déjà rédigée" width="720"></a>
@@ -39,7 +39,8 @@ L'outil s'adresse aux artisans du bâtiment, et aux agences qui veulent le propo
 - Un devis sans réponse est relancé à J+1, J+3 puis J+7 après son envoi.
 - Une relance en retard est signalée avec le nombre de jours de retard.
 - Après 14 jours sans nouvelles et trois relances, l'outil propose de classer le devis sans suite ou de le marquer accepté.
-- La séquence s'arrête dès que le devis passe en « Accepté », « Refusé » ou « Sans suite », ou quand le client se désinscrit.
+- La séquence s'arrête dès que le devis passe en « A répondu », « Accepté », « Refusé » ou « Sans suite », ou quand le client se désinscrit. « A répondu » sert aux réponses du type « je réfléchis ».
+- Un devis enregistré sans l'accord du client pour être recontacté reste suivi mais n'est jamais relancé.
 
 ### Rédaction des relances
 
@@ -155,7 +156,7 @@ La page d'accueil et la démo n'ont besoin d'aucune variable. En local, les rela
 
 ## Déployer l'espace connecté
 
-1. Créer un projet Supabase (région Europe) et exécuter `supabase/schema.sql` dans son éditeur SQL.
+1. Créer un projet Supabase (région Europe) et exécuter `supabase/schema.sql` dans son éditeur SQL. Sur une base créée avant le statut « A répondu », exécuter aussi `supabase/ajout-statut-repondu.sql`.
 2. Dans Supabase, Authentication, URL Configuration, ajouter `https://<votre-domaine>/app` aux adresses de redirection.
 3. Importer le dépôt dans Vercel et définir ces variables :
 

@@ -6,6 +6,8 @@ function signature(artisan: Artisan) {
   return ["Bien cordialement,", artisan.signataire, artisan.entreprise, artisan.telephone].join("\n");
 }
 
+export const DESINSCRIPTION = "Vous ne souhaitez plus recevoir de message au sujet de ce devis ? Répondez simplement « stop ».";
+
 export function relanceModele(devis: Devis, numero: number, artisan: Artisan): Brouillon {
   const travaux = devis.travaux.charAt(0).toLowerCase() + devis.travaux.slice(1);
   const envoi = formatDate(devis.dateEnvoi);
@@ -39,7 +41,7 @@ export function relanceModele(devis: Devis, numero: number, artisan: Artisan): B
   const { objet, lignes } = corps[Math.min(Math.max(numero, 1), 3)];
   return {
     objet,
-    texte: [`Bonjour ${devis.client.prenom},`, "", ...lignes.flatMap((l) => [l, ""]), signature(artisan)].join("\n"),
+    texte: [`Bonjour ${devis.client.prenom},`, "", ...lignes.flatMap((l) => [l, ""]), signature(artisan), "", DESINSCRIPTION].join("\n"),
     source: "modele",
   };
 }

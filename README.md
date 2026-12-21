@@ -1,32 +1,105 @@
 # Relance de devis
 
-Beaucoup de devis restent sans réponse parce que personne ne relance le client. Cet outil repère les devis en attente, rédige des relances au ton humain et arrête la séquence dès que le client répond.
+Beaucoup de devis restent sans réponse parce que personne ne relance le client. Relance de devis repère les devis en attente, prépare des relances écrites comme un artisan les écrirait, et arrête la séquence dès que le client répond.
 
-Il vise les artisans du bâtiment, et les agences qui pourraient le proposer en marque blanche à leurs clients artisans.
+L'outil s'adresse aux artisans du bâtiment, et aux agences qui veulent le proposer en marque blanche à leurs clients.
 
-L'application a trois parties sur le même domaine :
+<p align="center">
+  <a href="public/demo.mp4"><img src="docs/sequence.gif" alt="Séquence de relance : J+1, J+3, puis la réponse de la cliente annule la relance de J+7" width="880"></a>
+</p>
 
-- `/` : la page d'accueil, qui présente le problème, la vidéo de démo, les chiffres, le cadre légal et les intégrations ;
-- `/demo` : la démo publique, sans compte, sur les données fictives d'une entreprise de plomberie ;
-- `/app` : l'espace connecté, où chaque entreprise gère ses vrais devis, à son nom et à ses couleurs.
+<p align="center"><a href="public/demo.mp4">Voir la vidéo de présentation complète (1 min 18, réalisée avec HyperFrames)</a></p>
 
-## Ce que fait l'application
+## Sommaire
 
-- **Séquence de relance** : un devis sans réponse est relancé à J+1, J+3 puis J+7. Après 14 jours sans nouvelles, l'outil propose de le classer.
-- **Arrêt sur réponse** : dès que le devis passe en « Accepté », « Refusé » ou « Sans suite », plus aucune relance n'est proposée.
-- **Rédaction** : chaque relance reprend le client, les travaux, le montant et la date du devis, et change de ton entre la première et la dernière. Avec une clé API Anthropic, Claude écrit le message ; sinon l'outil utilise ses propres modèles. Chaque message se termine par une ligne de désinscription.
-- **Rapport** : devis relancés, réponses obtenues grâce à une relance, devis signés après relance et montant correspondant, plus le taux de réponse par mois et le nombre de relances avant réponse.
-- **Démo en direct** : le bouton « Lancer la démo » déroule une séquence complète en accéléré, jusqu'à la réponse du client qui annule la dernière relance.
+- [Trois parties, un seul site](#trois-parties-un-seul-site)
+- [Fonctionnalités](#fonctionnalités)
+- [Captures d'écran](#captures-décran)
+- [Architecture](#architecture)
+- [Choix techniques](#choix-techniques)
+- [Lancer le projet](#lancer-le-projet)
+- [Déployer l'espace connecté](#déployer-lespace-connecté)
+- [Tests](#tests)
+- [Données et sécurité](#données-et-sécurité)
+- [Limites connues](#limites-connues)
+- [Pistes](#pistes)
 
-- **Envoi automatique** (espace connecté) : chaque matin, une tâche planifiée envoie les relances dues, uniquement aux clients qui ont donné leur accord. Les réponses arrivent dans la boîte de l'artisan, et un lien de désinscription signé arrête la séquence d'un clic.
+## Trois parties, un seul site
+
+| Adresse | Pour qui | Contenu |
+|---|---|---|
+| `/` | le visiteur, le dirigeant d'agence | le problème, la vidéo, le rapport chiffré, le cadre légal, les intégrations |
+| `/demo` | le recruteur, le prospect | l'outil complet sur 70 devis fictifs d'une entreprise de plomberie, sans compte |
+| `/app` | l'entreprise cliente | ses vrais devis, à son nom, avec son logo et sa couleur |
+
+## Fonctionnalités
+
+### Séquence de relance
+
+- Un devis sans réponse est relancé à J+1, J+3 puis J+7 après son envoi.
+- Une relance en retard est signalée avec le nombre de jours de retard.
+- Après 14 jours sans nouvelles et trois relances, l'outil propose de classer le devis sans suite ou de le marquer accepté.
+- La séquence s'arrête dès que le devis passe en « Accepté », « Refusé » ou « Sans suite », ou quand le client se désinscrit.
+
+### Rédaction des relances
+
+- Chaque message reprend le prénom du client, le numéro du devis, les travaux, le montant et la date d'envoi.
+- Le ton change d'une relance à l'autre : un simple rappel, puis une proposition pour lever un frein (budget, délai, matériaux), puis un dernier message qui annonce le classement du dossier.
+- Avec une clé API Anthropic, Claude rédige le message côté serveur. Sans clé, ou si l'API ne répond pas, l'outil utilise ses propres modèles et la relance est quand même proposée.
+- L'objet et le texte restent modifiables avant l'envoi.
+- Chaque message se termine par une ligne de désinscription.
+
+### File « À relancer »
+
+- La liste du jour, triée du devis le plus ancien au plus récent.
+- Un bouton prépare une relance, un autre les prépare toutes d'un coup.
+- Le message se copie, s'ouvre dans la messagerie de l'artisan, puis se marque comme envoyé.
+- Accepté et Refusé se règlent en un clic depuis la carte du devis.
+
+### Tableau de bord et rapport
+
+- En tête, le rapport : devis relancés, réponses obtenues grâce à une relance, devis signés après relance et le montant qu'ils représentent.
+- Taux de réponse, taux de signature, part des réponses arrivées après une relance, délai moyen de réponse, montant encore en attente.
+- Taux de réponse par mois d'envoi, et nombre de relances reçues avant la réponse.
+
+### Suivi des devis
+
+- La liste de tous les devis, filtrable par statut.
+- Le statut se change directement dans la liste, avec une couleur par statut, la même partout dans l'outil.
+- Un formulaire pour ajouter un devis, avec une case pour l'accord du client à être recontacté par e-mail.
+
+### Démo publique
+
+- Aucun compte : les données sont générées dans le navigateur et y restent.
+- Le bouton « Lancer une séquence » déroule une séquence complète en accéléré, jusqu'à la réponse de la cliente qui annule la troisième relance.
+- « Réinitialiser » remet les données de départ. Le générateur utilise une graine fixe, donc la démo affiche toujours les mêmes devis.
+
+### Espace connecté (marque blanche)
+
+- Connexion par lien envoyé par e-mail, sans mot de passe.
+- À la première connexion, l'entreprise renseigne son nom, le signataire, son téléphone, l'adresse qui reçoit les réponses, son logo et sa couleur. L'interface prend cette couleur et affiche ce logo.
+- Chaque entreprise ne voit que ses propres devis, et la base l'impose elle-même.
+- Envoi automatique, si l'entreprise l'active : chaque matin à 7 h (UTC), une tâche envoie les relances dues, seulement aux clients qui ont donné leur accord. Le message part au nom de l'entreprise et les réponses arrivent dans sa boîte.
+- Un lien de désinscription signé arrête la séquence en un clic, sans compte.
+
+## Captures d'écran
+
+| Page d'accueil | Tableau de bord de la démo |
+|---|---|
+| ![Page d'accueil](docs/accueil.png) | ![Tableau de bord](docs/tableau-de-bord.png) |
+
+Une relance préparée dans la file du jour :
+
+![Relance préparée](docs/relance.png)
 
 ## Architecture
 
 ```
-supabase/schema.sql      tables, contraintes et règles d'accès par entreprise
+supabase/schema.sql      tables, contraintes, règles d'accès par entreprise
 api/cron.ts              tâche du matin : relances dues, rédaction, envoi par Resend
 api/desinscription.ts    lien de désinscription signé (HMAC)
-api/relance.ts           rédaction d'une relance par Claude à la demande
+api/relance.ts           rédaction d'une relance par Claude, à la demande
+api/_redaction.ts        appel à l'API Claude, partagé par les deux fonctions
 src/lib/relances.ts      calendrier des relances et devis à traiter aujourd'hui
 src/lib/modeles.ts       modèles de relance utilisés sans clé API
 src/lib/redaction.ts     appel à la fonction serveur, repli sur les modèles
@@ -35,33 +108,56 @@ src/lib/demo.ts          générateur de devis fictifs
 src/lib/db.ts            conversion entre les lignes Supabase et les devis
 src/useDevis.ts          démo : état et sauvegarde dans le navigateur
 src/useDevisSupabase.ts  espace connecté : lecture et écriture dans Supabase
-src/Accueil.tsx, src/Demo.tsx, src/Espace.tsx   les trois parties du site
-src/components/          tableau de bord, file de relances, liste, simulation, cadre
+src/Accueil.tsx          page d'accueil
+src/Demo.tsx             démo publique
+src/Espace.tsx           connexion, création de l'entreprise, espace connecté
+src/components/          tableau de bord, file de relances, liste, formulaire, simulation, cadre
 ```
+
+Pile technique : React 18, TypeScript, Vite, Vitest, Supabase (PostgreSQL et authentification), fonctions serverless et tâche planifiée Vercel, Resend pour l'envoi, API Claude pour la rédaction.
 
 ## Choix techniques
 
-- **Une seule interface pour la démo et le produit.** Les écrans reçoivent leurs données d'un « store » : en démo il vit dans le navigateur (localStorage), dans l'espace connecté il lit et écrit dans Supabase. La démo s'ouvre instantanément, sans compte ni serveur.
-- **Supabase pour les comptes et la base.** Connexion par lien e-mail, PostgreSQL, et surtout des règles d'accès (row level security) qui garantissent en base qu'une entreprise ne lit jamais les devis d'une autre : c'est ce qui rend la marque blanche possible sans risque.
-- **Vercel Cron pour l'envoi.** Une fonction appelée chaque matin calcule les relances dues avec le même code que l'interface. Une contrainte unique (devis, jour) sert de verrou contre les doubles envois.
-- **Une seule fonction serveur, pour la clé API.** La clé Anthropic ne doit jamais arriver dans le navigateur ; la fonction ne reçoit que le prénom, le nom, la ville, les travaux, le montant et la date du devis, jamais l'adresse e-mail.
-- **Des modèles de message en secours.** Sans clé, ou si l'API ne répond pas, la relance est quand même proposée. La démo publique fonctionne donc sans frais.
-- **Un générateur de données à graine fixe.** Les 70 devis fictifs sont toujours les mêmes, ce qui rend la démo et les tests reproductibles.
-- **Envoi par la messagerie de l'artisan.** Le message s'ouvre dans sa boîte mail : il garde la main sur ce qui part en son nom.
+### Une seule interface pour la démo et le produit
+
+Les écrans reçoivent leurs données d'un « store » qui expose la liste des devis et trois opérations (ajouter, relancer, changer le statut). En démo, il vit dans le navigateur (localStorage). Dans l'espace connecté, il lit et écrit dans Supabase. La démo s'ouvre donc tout de suite, sans compte ni serveur, et montre exactement les écrans du produit.
+
+### Supabase pour les comptes et la base
+
+La connexion par lien e-mail évite de gérer des mots de passe. Les règles d'accès de PostgreSQL (row level security) garantissent qu'une entreprise ne lit jamais les devis d'une autre, même en cas d'erreur dans l'interface. C'est ce qui permet la marque blanche.
+
+### Vercel Cron pour l'envoi
+
+La tâche du matin calcule les relances dues avec le même code que l'interface. Une contrainte unique (devis, jour) en base sert de verrou contre les doubles envois. Si l'envoi échoue, la ligne est retirée et la relance repartira le lendemain.
+
+### Une fonction serveur pour garder la clé API secrète
+
+La clé Anthropic ne quitte jamais le serveur. La fonction ne reçoit que le prénom, le nom, la ville, les travaux, le montant et la date du devis, jamais l'adresse e-mail du client.
+
+### Des modèles de message en secours
+
+Sans clé, ou si l'API ne répond pas, l'artisan a quand même une relance prête. La démo publique ne coûte donc rien à faire tourner.
+
+### L'artisan garde la main
+
+Dans la démo, le message s'ouvre dans sa messagerie et il l'envoie lui-même. L'envoi automatique de l'espace connecté est une option qu'il active.
 
 ## Lancer le projet
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173, relances rédigées avec les modèles
+npm run dev      # http://localhost:5173
 npm test
+npm run build
 ```
 
-La démo n'a besoin d'aucune variable. Pour l'espace connecté :
+La page d'accueil et la démo n'ont besoin d'aucune variable. En local, les relances sont rédigées avec les modèles intégrés.
 
-1. créer un projet Supabase et exécuter `supabase/schema.sql` dans son éditeur SQL ;
-2. dans Supabase, Authentication, URL Configuration : ajouter `https://<votre-domaine>/app` aux adresses de redirection ;
-3. définir ces variables dans Vercel :
+## Déployer l'espace connecté
+
+1. Créer un projet Supabase (région Europe) et exécuter `supabase/schema.sql` dans son éditeur SQL.
+2. Dans Supabase, Authentication, URL Configuration, ajouter `https://<votre-domaine>/app` aux adresses de redirection.
+3. Importer le dépôt dans Vercel et définir ces variables :
 
 | Variable | Rôle |
 |---|---|
@@ -70,24 +166,42 @@ La démo n'a besoin d'aucune variable. Pour l'espace connecté :
 | `CRON_SECRET` | protège la tâche planifiée et signe les liens de désinscription |
 | `APP_URL` | adresse du site, pour construire les liens de désinscription |
 | `RESEND_API_KEY`, `RESEND_FROM` | envoi des e-mails depuis un domaine vérifié chez Resend |
-| `ANTHROPIC_API_KEY` | rédaction par Claude (facultatif : sans elle, les modèles intégrés sont utilisés) |
+| `ANTHROPIC_API_KEY` | rédaction par Claude (facultative) |
+
+La tâche planifiée est déclarée dans `vercel.json`.
 
 ## Tests
 
-15 tests Vitest couvrent :
+15 tests Vitest :
 
-- le calendrier : première relance à J+1, passage à la relance suivante, retard, proposition de classement après 14 jours ;
+- le calendrier : première relance à J+1, passage à la relance suivante, calcul du retard, classement proposé après 14 jours ;
 - l'arrêt de la séquence pour un devis accepté, refusé, classé ou désinscrit ;
 - la conversion entre les lignes de la base et les devis ;
-- les indicateurs du rapport (taux, devis signés après relance, délais, montants) ;
-- les modèles de message (personnalisation, trois tons différents, ligne de désinscription) ;
-- la cohérence des données de démo (dates, relances toujours avant la réponse).
+- les indicateurs du rapport : taux, devis signés après relance, délais, montants ;
+- les modèles de message : personnalisation, trois tons différents, ligne de désinscription ;
+- la cohérence des données de démo : dates plausibles, relances toujours avant la réponse.
+
+L'espace connecté a aussi été vérifié à la main sur un vrai projet Supabase : connexion, création de l'entreprise, ajout de devis et de relances, changement de statut, refus d'écrire dans une autre entreprise et refus de lire sans être connecté.
+
+## Données et sécurité
+
+- Dans la démo, les devis restent dans le navigateur et ne sont envoyés nulle part.
+- Dans l'espace connecté, ils sont stockés dans PostgreSQL chez Supabase, hébergé en Europe. Les règles d'accès en base limitent chaque compte aux données de son entreprise, et supprimer un compte supprime toutes ses données.
+- L'adresse e-mail du client n'est jamais transmise à l'API Claude.
+- Les relances automatiques ne partent qu'aux clients qui ont donné leur accord. Trois relances au maximum, puis le devis est classé.
 
 ## Limites connues
 
-- Les réponses des clients ne sont pas lues automatiquement : l'artisan indique qu'un client a répondu, ce qui arrête la séquence. La lecture de la boîte mail est la prochaine étape.
-- L'envoi automatique demande un domaine vérifié chez Resend. Pas de relance par SMS.
-- Un compte correspond à une entreprise : pas encore d'équipe ni d'espace agence regroupant plusieurs clients.
-- L'espace connecté a été vérifié à la main sur un vrai projet Supabase (connexion, ajout de devis et de relances, refus d'écrire chez une autre entreprise). La tâche planifiée et la désinscription n'ont pas encore été essayées en conditions réelles.
-- Les chiffres affichés viennent de données fictives : ils montrent le calcul, pas un résultat mesuré chez un client.
-- Les mentions légales (consentement, désinscription) sont à faire valider par un juriste avant un usage réel.
+- Les réponses des clients ne sont pas lues automatiquement : l'artisan indique qu'un client a répondu, et la séquence s'arrête. Un clic sur le lien de désinscription, lui, l'arrête tout seul.
+- La tâche du matin et la désinscription n'ont pas encore tourné en conditions réelles, faute de domaine d'envoi vérifié.
+- Pas de relance par SMS.
+- Un compte correspond à une entreprise : pas encore de gestion d'équipe ni d'espace agence regroupant plusieurs clients.
+- Les chiffres affichés viennent de données fictives. Ils montrent le calcul, pas un résultat mesuré chez un client.
+- Les mentions sur le consentement et la désinscription sont à faire valider par un juriste avant un usage réel.
+
+## Pistes
+
+- Lire les réponses dans la boîte mail (API Gmail et Microsoft Graph) pour arrêter la séquence sans clic.
+- Importer les devis depuis les logiciels de devis (Obat, Tolteck, Axonaut) par export CSV ou API.
+- Mettre à jour le CRM (HubSpot, Pipedrive) quand un devis est signé.
+- Un espace agence qui regroupe plusieurs entreprises clientes.

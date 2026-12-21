@@ -1,13 +1,23 @@
 import { useEffect, useState } from "react";
-import { Devis, Relance, Statut } from "./lib/types";
-import { chargerDevis, enregistrerDevis } from "./lib/storage";
+import { Devis, Relance, STATUTS, Statut } from "./lib/types";
 import { genererDemo } from "./lib/demo";
 import { todayIso } from "./lib/dates";
 
-export function useDevis() {
-  const [devis, setDevis] = useState<Devis[]>(() => chargerDevis() ?? genererDemo(todayIso()));
+const KEY = "relance-devis:v1";
 
-  useEffect(() => enregistrerDevis(devis), [devis]);
+function charger(): Devis[] | null {
+  try {
+    const data = JSON.parse(localStorage.getItem(KEY) ?? "null");
+    return Array.isArray(data) ? data.filter((d) => typeof d?.id === "string" && Array.isArray(d.relances) && STATUTS.includes(d.statut)) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function useDevis() {
+  const [devis, setDevis] = useState<Devis[]>(() => charger() ?? genererDemo(todayIso()));
+
+  useEffect(() => localStorage.setItem(KEY, JSON.stringify(devis)), [devis]);
 
   const modifier = (id: string, f: (d: Devis) => Devis) => setDevis((list) => list.map((d) => (d.id === id ? f(d) : d)));
 

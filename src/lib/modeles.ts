@@ -13,15 +13,15 @@ export function relanceModele(devis: Devis, numero: number, artisan: Artisan): B
   const envoi = formatDate(devis.dateEnvoi);
   const montant = formatEuros(devis.montant);
 
-  const corps: Record<number, { objet: string; lignes: string[] }> = {
-    1: {
+  const corps = [
+    {
       objet: `Votre devis ${devis.numero} : ${devis.travaux}`,
       lignes: [
         `Je reviens vers vous au sujet du devis ${devis.numero} envoyé le ${envoi} (${travaux}, ${montant} TTC).`,
         "Avez-vous pu le consulter ? Si un point n'est pas clair ou si vous souhaitez ajuster quelque chose, je peux vous rappeler quand cela vous arrange.",
       ],
     },
-    2: {
+    {
       objet: `Devis ${devis.numero} : des questions ?`,
       lignes: [
         `Je me permets de vous relancer au sujet du devis ${devis.numero} (${travaux}).`,
@@ -29,16 +29,16 @@ export function relanceModele(devis: Devis, numero: number, artisan: Artisan): B
         "Je peux aussi passer sur place pour en parler.",
       ],
     },
-    3: {
+    {
       objet: `Devis ${devis.numero} : je clôture votre dossier ?`,
       lignes: [
         `Sans nouvelles de votre part depuis le ${envoi}, je suppose que ce projet n'est plus d'actualité ou a été confié à quelqu'un d'autre.`,
         "Je classerai le devis la semaine prochaine. S'il vous intéresse toujours, une simple réponse à ce message suffit pour bloquer une date d'intervention.",
       ],
     },
-  };
+  ];
 
-  const { objet, lignes } = corps[Math.min(Math.max(numero, 1), 3)];
+  const { objet, lignes } = corps[Math.min(Math.max(numero, 1), 3) - 1];
   return {
     objet,
     texte: [`Bonjour ${devis.client.prenom},`, "", ...lignes.flatMap((l) => [l, ""]), signature(artisan), "", DESINSCRIPTION].join("\n"),

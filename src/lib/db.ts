@@ -1,7 +1,6 @@
-import { Devis, Statut } from "./types";
+import { Devis, Relance, Statut } from "./types";
 
 // Lignes telles que Supabase les renvoie (voir supabase/schema.sql).
-export type LigneRelance = { date: string; objet: string; texte: string };
 export type LigneDevis = {
   id: string;
   numero: string;
@@ -16,7 +15,7 @@ export type LigneDevis = {
   date_reponse: string | null;
   consentement: boolean;
   desinscrit: boolean;
-  relances?: LigneRelance[];
+  relances?: Relance[];
 };
 export type Entreprise = {
   id: string;

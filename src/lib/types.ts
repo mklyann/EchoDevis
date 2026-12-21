@@ -8,13 +8,6 @@ export const STATUT_LABELS: Record<Statut, string> = {
   perdu: "Sans suite",
 };
 
-export type Client = {
-  nom: string;
-  prenom: string;
-  email: string;
-  ville: string;
-};
-
 export type Relance = {
   date: string;
   objet: string;
@@ -24,7 +17,7 @@ export type Relance = {
 export type Devis = {
   id: string;
   numero: string;
-  client: Client;
+  client: { nom: string; prenom: string; email: string; ville: string };
   travaux: string;
   montant: number;
   dateEnvoi: string;

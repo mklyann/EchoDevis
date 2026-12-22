@@ -10,6 +10,10 @@ create table entreprises (
   couleur text not null default '#1f5f4a',
   logo_url text,
   envoi_auto boolean not null default false,
+  -- E-mails d'alerte choisis par l'artisan.
+  alerte_desinscription boolean not null default true,
+  alerte_echec boolean not null default true,
+  alerte_signature boolean not null default true,
   created_at timestamptz not null default now()
 );
 
@@ -153,10 +157,12 @@ drop policy if exists "devis relancé non effaçable" on devis;
 create policy "devis relancé non effaçable" on devis as restrictive for delete to authenticated using (not relance_par_serveur(id));
 revoke delete on entreprises from authenticated;
 
--- Agences pilotes, ajoutées à la main (voir docs/deploiement.md). Elles seules peuvent avoir plusieurs entreprises.
+-- Agences. Elles seules peuvent avoir plusieurs entreprises.
 create table if not exists agences (
   proprietaire uuid primary key references auth.users on delete cascade,
   nom text not null,
+  -- Relevé à la main pour une agence qui en a besoin.
+  max_entreprises integer not null default 5,
   created_at timestamptz not null default now()
 );
 alter table agences enable row level security;
@@ -170,8 +176,8 @@ create or replace function peut_creer_entreprise() returns boolean language plpg
 begin
   -- Deux créations simultanées ne passent pas ensemble.
   perform pg_advisory_xact_lock(hashtext('entreprise ' || auth.uid()::text));
-  return exists (select 1 from public.agences where proprietaire = auth.uid())
-    or not exists (select 1 from public.entreprises where proprietaire = auth.uid());
+  return (select count(*) from public.entreprises where proprietaire = auth.uid())
+    < coalesce((select max_entreprises from public.agences where proprietaire = auth.uid()), 1);
 end $$;
 revoke all on function peut_creer_entreprise() from public, anon;
 grant execute on function peut_creer_entreprise() to authenticated;
@@ -258,3 +264,23 @@ begin
 end $$;
 revoke all on function signer_devis(uuid, text, text, text) from public, anon, authenticated;
 grant execute on function signer_devis(uuid, text, text, text) to service_role;
+
+-- Alertes par e-mail à l'artisan : ce qui est parti.
+create table alertes (
+  id uuid primary key default gen_random_uuid(),
+  devis_id uuid not null references devis on delete cascade,
+  type text not null check (type in ('desinscription', 'echec', 'signature')),
+  envoyee_le timestamptz not null default now(),
+  -- Pourquoi l'alerte n'est pas partie, sinon vide.
+  echec text
+);
+create index alertes_devis on alertes (devis_id);
+alter table alertes enable row level security;
+revoke all on alertes from anon, authenticated;
+grant select on alertes to authenticated;
+grant select, insert on alertes to service_role;
+create policy "ses alertes" on alertes for select to authenticated using (devis_id in (select id from devis));
+
+-- Un compte ouvre lui-même son espace agence, limité à 5 entreprises. Seul l'éditeur SQL peut relever cette limite.
+grant insert (proprietaire, nom) on agences to authenticated;
+create policy "ouvrir son agence" on agences for insert to authenticated with check (proprietaire = auth.uid() and length(trim(nom)) between 1 and 100);

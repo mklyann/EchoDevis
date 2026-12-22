@@ -3,7 +3,7 @@ import { Devis, Reglages, STATUT_LABELS, STATUTS, Statut } from "../lib/types";
 import { formatDate } from "../lib/dates";
 import { formatEuros, nomClient } from "../lib/format";
 import { Echeance, cleClient, clientsDesinscrits } from "../lib/relances";
-import { arret, aUnHistorique } from "../lib/journal";
+import { arret } from "../lib/journal";
 import { lienSignature } from "../lib/modeles";
 import { verifierPdf } from "../lib/lirePdf";
 import { correspond } from "../lib/recherche";
@@ -140,9 +140,7 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
                       onClick={() =>
                         confirmer({
                           titre: `Supprimer le devis ${d.numero} ?`,
-                          texte: `Le devis de ${nomClient(d)} disparaît de vos listes et du tableau de bord, et ses prochaines relances sont annulées. ${
-                            aUnHistorique(d) ? "Ce qui a déjà été envoyé reste dans le journal." : "Rien n'a encore été envoyé : il est effacé en entier."
-                          } Cette action est définitive.`,
+                          texte: `Le devis de ${nomClient(d)} disparaît de vos listes et du tableau de bord, et ses prochaines relances sont annulées. Sa trace reste dans le journal. Cette action est définitive.`,
                           action: "Supprimer le devis",
                           onConfirmer: () => onSupprimer(d.id),
                         })

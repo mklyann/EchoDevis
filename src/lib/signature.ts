@@ -4,6 +4,10 @@ import { Devis, Signature } from "./types.js";
 // À passer à false après la validation d'un juriste, avec les textes de la page Confiance.
 export const SIGNATURE_EN_TEST = true;
 
+// Devis fictif que l'artisan s'envoie depuis les réglages : un vrai devis en base, pour essayer la signature et la désinscription jusqu'au bout.
+export const PREFIXE_ESSAI = "ESSAI-";
+export const estEssai = (d: { numero: string }) => d.numero.startsWith(PREFIXE_ESSAI);
+
 export type LigneDocument = { devis_id: string; nom: string };
 export type LigneSignature = { devis_id: string; signataire: string; signe_le: string; ip: string; empreinte: string };
 

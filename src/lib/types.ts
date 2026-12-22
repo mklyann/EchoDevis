@@ -44,11 +44,16 @@ export type Devis = {
   // Nom du PDF joint, et preuve de la signature en ligne.
   document?: string;
   signature?: Signature;
+  alertes?: AlerteEnvoyee[];
   // Le client peut signer en ligne : la relance contient alors le lien.
   signable?: boolean;
 };
 
 export type Signature = { signataire: string; signeLe: string; ip: string; empreinte: string };
+
+export type TypeAlerte = "desinscription" | "echec" | "signature";
+// E-mail d'alerte à l'artisan. echec : pourquoi il n'est pas parti.
+export type AlerteEnvoyee = { type: TypeAlerte; date: string; echec: string | null };
 
 export type Reglages = Partial<Pick<Devis, "consentement" | "nePasRelancer">>;
 

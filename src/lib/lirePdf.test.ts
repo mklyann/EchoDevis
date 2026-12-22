@@ -24,3 +24,24 @@ it("laisse vide ce qu'il ne trouve pas, dont l'e-mail quand seul celui de l'arti
   );
   expect(lireDevis(mots, "2026-12-22")).toEqual({ prenom: "Paul", nom: "DURAND", ville: "Grenoble", travaux: "Peinture du salon", dateEnvoi: "2026-12-03", numero: "2026-042" });
 });
+
+it("trouve un client sans étiquette ni civilité, à droite sous l'en-tête", () => {
+  const mots = page(
+    [50, 800, "Dupont Toiture"], [50, 786, "4 rue Pasteur"], [50, 772, "33000 Bordeaux"], [50, 758, "06 12 34 56 78"],
+    [320, 720, "Karim Benali"], [320, 706, "18 rue du Port"], [320, 692, "33300 Bordeaux"],
+    [50, 650, "Devis n° D-2026-0042"], [50, 636, "En date du 10/12/2026"], [50, 622, "Valable jusqu'au 10/01/2027"],
+    [50, 580, "Désignation"], [50, 560, "Réfection de la toiture"],
+    [350, 400, "Total net HT"], [480, 400, "7 600,00 €"], [350, 386, "TVA 10,00 %"], [480, 386, "760,00 €"], [350, 372, "NET À PAYER"], [480, 372, "8 360.00 €"],
+  );
+  expect(lireDevis(mots, "2026-12-22")).toEqual({ prenom: "Karim", nom: "Benali", ville: "Bordeaux", travaux: "Réfection de la toiture", montant: "8360", dateEnvoi: "2026-12-10", numero: "D-2026-0042" });
+});
+
+it("distingue l'adresse de facturation de celle du chantier", () => {
+  const mots = page(
+    [50, 800, "DEVIS N° DEV00118"], [50, 786, "Date : 12/12/2026"], [350, 800, "Morel Plomberie"],
+    [50, 740, "Adresse de facturation"], [50, 726, "Mme LOPEZ Nadia"], [50, 712, "8 avenue Foch"], [50, 698, "69006 Lyon"], [50, 684, "nadia@exemple.fr"],
+    [350, 740, "Adresse du chantier"], [350, 726, "2 chemin Vert"], [350, 712, "69340 Francheville"],
+    [50, 640, "Description"], [50, 620, "Salle de bains"], [380, 500, "Total TTC"], [480, 500, "9 240,00 €"],
+  );
+  expect(lireDevis(mots, "2026-12-22")).toEqual({ prenom: "Nadia", nom: "LOPEZ", email: "nadia@exemple.fr", ville: "Lyon", travaux: "Salle de bains", montant: "9240", dateEnvoi: "2026-12-12", numero: "DEV00118" });
+});

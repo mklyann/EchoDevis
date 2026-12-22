@@ -30,16 +30,16 @@ Le SMTP et les modèles d'e-mail de Supabase n'ont pas à être configurés. Si 
 
 Limites des demandes de connexion, sur une heure glissante : 3 par adresse sans attente, puis 2, 5 et 10 minutes ; 20 par adresse IP ; 100 pour tout le site. Elles se règlent dans la fonction `demander_connexion`.
 
-## Activer une agence pilote
+## Agences
 
-L'agence se connecte une première fois sur `/app` avec son adresse, sans créer d'entreprise. Puis, dans l'éditeur SQL de Supabase :
+L'agence se connecte sur `/app`, puis clique sur « Ouvrir l'espace agence » (sur l'écran de création ou dans les réglages). Elle peut créer 5 entreprises. Pour relever cette limite, dans l'éditeur SQL de Supabase :
 
 ```sql
-insert into agences (proprietaire, nom)
-select id, 'Nom de l''agence' from auth.users where email = 'contact@agence.fr';
+update agences set max_entreprises = 20
+where proprietaire = (select id from auth.users where email = 'contact@agence.fr');
 ```
 
-À la prochaine ouverture de `/app`, elle voit la liste de ses entreprises et peut en créer. Chaque entreprise a droit à 20 relances par jour (`PLAFOND_JOUR` dans `src/lib/relances.ts`), alors que l'offre gratuite de Resend s'arrête à 100 e-mails par jour pour tout le site : à surveiller avec plusieurs clients.
+Chaque entreprise a droit à 20 relances par jour (`PLAFOND_JOUR` dans `src/lib/relances.ts`), alors que l'offre gratuite de Resend s'arrête à 100 e-mails par jour pour tout le site : à surveiller avec plusieurs clients.
 
 ## Ouvrir le paiement
 
@@ -52,4 +52,4 @@ Tant que `STRIPE_SECRET_KEY` et `STRIPE_PRICE` sont absentes, l'abonnement n'app
 
 ## Ouvrir la signature en ligne
 
-Pendant l'essai, seul un devis dont l'adresse du client est aussi l'adresse de réponse de l'entreprise peut être signé. Après l'avis d'un juriste sur les textes de la page de signature (`src/lib/marque.ts`), la page Confiance et l'information sur la rétractation, passer `SIGNATURE_EN_TEST` à `false` dans `src/lib/signature.ts`. Les signatures d'essai restent dans la base : les repérer avant, avec `select * from signatures`.
+Pendant l'essai, seul un devis dont l'adresse du client est aussi l'adresse de réponse de l'entreprise peut être signé. Après l'avis d'un juriste sur les textes de la page de signature (`src/lib/marque.ts`), la page Confiance et l'information sur la rétractation, passer `SIGNATURE_EN_TEST` à `false` dans `src/lib/signature.ts`. Pour essayer tout le parcours, les réglages de l'espace connecté proposent « Envoyer un devis d'essai ». Les signatures d'essai restent dans la base : les repérer avant, avec `select * from signatures`.

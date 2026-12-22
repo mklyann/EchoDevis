@@ -5,11 +5,12 @@ import { redigerAvecClaude } from "./_redaction.js";
 import { Entreprise, LigneDevis, versDevis } from "../src/lib/db.js";
 import { PLAFOND_JOUR, aTraiter, envoisDuJour } from "../src/lib/relances.js";
 import { avecLiens, lienDesinscription, lienSignature, relanceModele } from "../src/lib/modeles.js";
-import { avecSignatures, signatureOuverte } from "../src/lib/signature.js";
-import { NUMERO_TEST, courrielHtml } from "../src/lib/marque.js";
+import { PREFIXE_ESSAI, avecSignatures, signatureOuverte } from "../src/lib/signature.js";
+import { courrielHtml } from "../src/lib/marque.js";
 import { nomClient } from "../src/lib/format.js";
 import { addDays } from "../src/lib/dates.js";
-import { Artisan, Brouillon, Devis } from "../src/lib/types.js";
+import { pdfEssai } from "./_pdfEssai.js";
+import { Artisan, Brouillon } from "../src/lib/types.js";
 
 export type AvecDevis = Entreprise & { devis: LigneDevis[] };
 export const AVEC_DEVIS = "*, devis(*, relances(*))";
@@ -72,7 +73,7 @@ export async function envoyerRelances(db: ReturnType<typeof admin>, e: AvecDevis
       console.error(erreur);
       bilan.erreurs++;
       bilan.raison = raisonEchec(erreur);
-      bilan.echecs.push({ numero: devis.numero, texte: `Devis ${devis.numero}, ${nomClient(devis)} : ${bilan.raison}` });
+      bilan.echecs.push({ devisId: devis.id, numero: devis.numero, texte: `Devis ${devis.numero}, ${nomClient(devis)} : ${bilan.raison}` });
       await db.from("relances").delete().eq("id", relance.id);
       await db.from("devis").update({ echec_le: today, echec_raison: bilan.raison }).eq("id", devis.id);
     }
@@ -80,17 +81,43 @@ export async function envoyerRelances(db: ReturnType<typeof admin>, e: AvecDevis
   return bilan;
 }
 
-// La première relance d'un devis fictif, envoyée à l'artisan. Le lien porte l'identifiant de l'entreprise : la page de désinscription s'ouvre sans rien arrêter.
-export function envoyerTest(e: Entreprise, today: string) {
-  const devis: Devis = {
-    id: e.id,
-    numero: NUMERO_TEST,
-    client: { prenom: "Nadia", nom: "Lopez", email: e.email_reponse, ville: "" },
-    travaux: "Remplacement d'un chauffe-eau électrique 200 L",
-    montant: 1640,
-    dateEnvoi: addDays(today, -1),
-    statut: "en_attente",
-    relances: [],
-  };
-  return envoyer(e, e.email_reponse, relanceModele(devis, 1, versArtisan(e)), e.id);
+// Un devis d'essai avec son PDF, envoyé tout de suite à l'adresse de réponse de l'entreprise, jamais à un client.
+// C'est un vrai devis en base : signature, désinscription, alertes et journal se vérifient donc jusqu'au bout.
+export async function envoyerEssai(db: ReturnType<typeof admin>, e: Entreprise, today: string) {
+  // Un seul essai ouvert à la fois : le précédent quitte la liste et ne sera plus relancé.
+  const ferme = await db.from("devis").update({ supprime_le: today }).eq("entreprise_id", e.id).eq("statut", "en_attente").is("supprime_le", null).like("numero", `${PREFIXE_ESSAI}%`);
+  if (ferme.error) throw ferme.error;
+
+  const heure = new Date().toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris" }).replace(/\D/g, "");
+  const { data, error } = await db
+    .from("devis")
+    .insert({
+      entreprise_id: e.id,
+      numero: `${PREFIXE_ESSAI}${today.replace(/-/g, "")}-${heure}`,
+      client_prenom: "Nadia",
+      client_nom: "Lopez",
+      client_email: e.email_reponse,
+      client_ville: "",
+      travaux: "Remplacement d'un chauffe-eau électrique 200 L",
+      montant: 1640,
+      date_envoi: addDays(today, -1),
+      consentement: true,
+    })
+    .select("*")
+    .single();
+  if (error) throw error;
+
+  try {
+    const devis = { ...versDevis(data as LigneDevis), signable: true };
+    const brouillon = relanceModele(devis, 1, versArtisan(e));
+    const objet = `[Essai] ${brouillon.objet}`;
+    const pdf = await db.from("documents").insert({ devis_id: devis.id, nom: `${devis.numero}.pdf`, contenu: pdfEssai(devis, e.nom) });
+    if (pdf.error) throw pdf.error;
+    const relance = await db.from("relances").insert({ devis_id: devis.id, date: today, objet, texte: brouillon.texte, validee: true });
+    if (relance.error) throw relance.error;
+    await envoyer(e, e.email_reponse, { objet, texte: brouillon.texte }, devis.id, lienSignature(devis.id));
+  } catch (erreur) {
+    await db.from("devis").delete().eq("id", data.id);
+    throw erreur;
+  }
 }

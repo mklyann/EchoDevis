@@ -23,11 +23,12 @@ type Props = {
   onArret: (id: string) => void;
   // E-mails déjà envoyés aujourd'hui par le serveur.
   envois: number;
+  onSimulerPlafond?: () => void;
   envoiAuto: boolean;
   onEnvoi: (id: string, message?: Message) => Promise<boolean>;
 };
 
-export default function FileRelances({ file: toutes, aVenir: suite, today, recherche, onRecherche, artisan, onRelance, onStatut, onArret, envois, envoiAuto, onEnvoi }: Props) {
+export default function FileRelances({ file: toutes, aVenir: suite, today, recherche, onRecherche, artisan, onRelance, onStatut, onArret, envois, onSimulerPlafond, envoiAuto, onEnvoi }: Props) {
   const file = toutes.filter((x) => correspond(x.devis, recherche));
   const aVenir = suite.filter((x) => correspond(x.devis, recherche));
   // null : rédaction en cours
@@ -92,7 +93,14 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
             {pluriel(relances.length, "relance")} à envoyer, {file.length - relances.length} devis à classer.
             <span className="muted petit envois">
               Envois par ÉchoDevis aujourd'hui : {envois} sur {PLAFOND_JOUR}
-              {complet ? ". Les suivants partiront demain, ou dès maintenant depuis votre messagerie." : `, il en reste ${PLAFOND_JOUR - envois}.`}
+              {complet
+                ? `. Plafond atteint : les relances restantes sont reportées à demain${envoiAuto ? "" : ", à valider"}. Vous pouvez aussi les envoyer depuis votre messagerie.`
+                : `, il en reste ${PLAFOND_JOUR - envois}.`}{" "}
+              {onSimulerPlafond && (
+                <button className="lien" onClick={onSimulerPlafond}>
+                  {complet ? "Revenir au vrai compte" : "Simuler le plafond atteint"}
+                </button>
+              )}
             </span>
           </p>
           <button className="btn" onClick={() => preparer(file)} disabled={relances.every((x) => x.devis.id in brouillons)}>
@@ -122,6 +130,7 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
                   {action.type === "relance" ? (
                     <>
                       Relance {action.numero}/3
+                      {complet && <span className="retard">Reportée à demain</span>}
                       {action.retard > 0 && <span className="retard">{action.retard} j de retard</span>}
                     </>
                   ) : (

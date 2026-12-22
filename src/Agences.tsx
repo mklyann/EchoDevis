@@ -64,9 +64,16 @@ export default function Agences() {
       <section>
         <h2>À partir de 15 € par client et par mois</h2>
         <p>Tarif partenaire prévu après la phase de test. Le pilote est gratuit et sans engagement.</p>
+        <h3>Comment ça commence</h3>
+        <ol>
+          <li>Vous envoyez la demande ci-dessous. Nous répondons par e-mail sous 2 jours ouvrés, avec votre accès et une date pour en parler.</li>
+          <li>Vous vous connectez à <a href="/app">votre espace</a>, puis « Ouvrir l'espace agence ». Il s'ouvre tout de suite.</li>
+          <li>Vous créez chaque entreprise cliente avec son nom, son logo, sa couleur et son adresse de réponse, 5 au plus pendant le test.</li>
+        </ol>
+        <p>Vous avez déjà un compte ? Le bouton est dans vos réglages, sans rien nous demander.</p>
         <h3>Ce que le pilote comprend, et ce qu'il ne comprend pas encore</h3>
         <ul>
-          <li>Votre agence a un compte, ouvert par nos soins, et gère elle-même les devis et les relances de ses clients artisans.</li>
+          <li>Votre agence a un seul compte et gère elle-même les devis et les relances de ses clients artisans.</li>
           <li>Vos clients artisans n'ont pas encore leur propre accès. L'espace que vous utilisez porte le nom ÉchoDevis.</li>
           <li>Il n'y a pas de facturation : rien ne vous est demandé pendant le pilote.</li>
         </ul>

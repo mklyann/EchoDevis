@@ -1,9 +1,9 @@
-import { Devis, STATUT_LABELS, aRepondu } from "./types.js";
+import { Devis, STATUT_LABELS, TypeAlerte, aRepondu } from "./types.js";
 import { nomClient } from "./format.js";
 import { SIGNATURE_EN_TEST, formatHeure } from "./signature.js";
 import { CALENDRIER, cleClient, clientsDesinscrits } from "./relances.js";
 
-export type Entree = { cle: string; type: "envoi" | "echec" | "arret" | "signature"; date?: string; tri: string; titre: string; detail: string; mode?: "automatique" | "manuelle"; devis: Devis };
+export type Entree = { cle: string; type: "envoi" | "echec" | "arret" | "signature" | "alerte" | "suppression"; date?: string; tri: string; titre: string; detail: string; mode?: "automatique" | "manuelle"; devis: Devis };
 
 // Pourquoi plus rien ne part pour ce devis, hors réponse du client.
 export function arret(d: Devis, desinscrits: Set<string>) {
@@ -14,15 +14,16 @@ export function arret(d: Devis, desinscrits: Set<string>) {
   return "";
 }
 
-// Un devis déjà relancé ou refusé par le client garde sa trace après suppression : c'est la preuve de ce qui a été envoyé, et de son refus.
-export const aUnHistorique = (d: Devis) => d.relances.length > 0 || !!d.desinscrit || !!d.echecLe || !!d.signature;
+const ALERTES: Record<TypeAlerte, string> = { desinscription: "désinscription d'un client", echec: "relance non partie", signature: "devis signé" };
+// Date de Paris, comme le reste du journal.
+const jourParis = (iso: string) => new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
 
 // Tout ce qui est parti, n'a pas pu partir ou ne partira plus, du plus récent au plus ancien.
 export function journal(list: Devis[]): Entree[] {
   const desinscrits = clientsDesinscrits(list);
   return list
     .flatMap((devis) => {
-      const { id, statut, relances, dateReponse, arreteLe, echecLe, echecRaison, supprimeLe, dateEnvoi, signature } = devis;
+      const { id, statut, relances, dateReponse, arreteLe, echecLe, echecRaison, supprimeLe, dateEnvoi, signature, alertes = [] } = devis;
       const entrees: Entree[] = relances.map((r, i) => ({
         mode: r.envoi_auto ? "automatique" : "manuelle",
         cle: `${id}-${r.date}`,
@@ -44,8 +45,7 @@ export function journal(list: Devis[]): Entree[] {
           devis,
         });
       if (signature) {
-        // Date de Paris, comme le reste du journal.
-        const date = new Date(signature.signeLe).toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
+        const date = jourParis(signature.signeLe);
         entrees.push({
           cle: `${id}-signature`,
           type: "signature",
@@ -56,13 +56,34 @@ export function journal(list: Devis[]): Entree[] {
           devis,
         });
       }
+      alertes.forEach((a, i) =>
+        entrees.push({
+          cle: `${id}-alerte-${i}`,
+          type: "alerte",
+          date: jourParis(a.date),
+          tri: `${jourParis(a.date)} 5`,
+          titre: `Alerte ${a.echec ? "non partie" : "envoyée"} : ${ALERTES[a.type]}`,
+          detail: a.echec ?? `E-mail envoyé à votre adresse de connexion, le ${formatHeure(a.date)}.`,
+          devis,
+        }),
+      );
+      if (supprimeLe)
+        entrees.push({
+          cle: `${id}-suppression`,
+          type: "suppression",
+          date: supprimeLe,
+          tri: `${supprimeLe} 6`,
+          titre: "Devis supprimé",
+          detail: relances.length ? "Ses relances déjà envoyées restent dans ce journal." : "Aucune relance n'avait été envoyée.",
+          devis,
+        });
       const raison = aRepondu(statut)
         ? `Le client a répondu${statut === "repondu" ? "" : `, devis ${STATUT_LABELS[statut].toLowerCase()}`}`
         : statut === "perdu"
           ? "Devis classé sans suite"
-          : arret(devis, desinscrits) || (supprimeLe ? "Devis supprimé par vous" : "");
+          : arret(devis, desinscrits);
       if (raison) {
-        const date = aRepondu(statut) ? dateReponse : raison === "Devis supprimé par vous" ? supprimeLe : arreteLe;
+        const date = aRepondu(statut) ? dateReponse : arreteLe;
         entrees.push({ cle: `${id}-arret`, type: "arret", date, tri: `${date ?? relances.at(-1)?.date ?? dateEnvoi} 3`, titre: "Relances arrêtées", detail: raison, devis });
       }
       return entrees;
@@ -70,19 +91,19 @@ export function journal(list: Devis[]): Entree[] {
     .sort((a, b) => b.tri.localeCompare(a.tri));
 }
 
-const STATUTS_CSV = { envoi: "Envoyée", echec: "Non partie", arret: "Relances arrêtées", signature: "Devis signé" };
+const STATUTS_CSV = { envoi: "Envoyée", echec: "Non partie", arret: "Relances arrêtées", signature: "Devis signé", alerte: "Alerte", suppression: "Devis supprimé" };
 
 // Point-virgule et marque d'encodage : le fichier s'ouvre directement dans Excel en français.
 export function journalCsv(entrees: Entree[]) {
   // L'apostrophe empêche un tableur d'exécuter un texte saisi qui commence comme une formule.
   const cellule = (v: string) => `"${v.replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
   const lignes = entrees.map((e) => [
-    e.date ?? "",
+    e.date?.split("-").reverse().join("/") ?? "",
     nomClient(e.devis),
     e.devis.numero,
     e.mode ?? "",
     STATUTS_CSV[e.type],
     `${e.type === "envoi" ? `${e.titre}. ` : ""}${e.detail}${e.devis.supprimeLe ? " (devis supprimé)" : ""}`,
   ]);
-  return "\ufeff" + [["Date", "Client", "Devis", "Type", "Statut", "Détail"], ...lignes].map((l) => l.map(cellule).join(";")).join("\r\n");
+  return "\ufeff" + [["Date", "Client", "Devis", "Manuelle ou automatique", "Statut", "Détail"], ...lignes].map((l) => l.map(cellule).join(";")).join("\r\n");
 }

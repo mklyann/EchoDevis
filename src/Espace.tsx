@@ -5,6 +5,7 @@ import { ERREUR_BASE, Entreprise } from "./lib/db";
 import { demanderEnvoi, useDevisSupabase } from "./useDevisSupabase";
 import { CODE_PERIME, LIEN_PERIME, VALIDITE_MINUTES, emailValide, erreurConnexion, formatAttente, lireDemande } from "./lib/connexion";
 import { DEMANDE_ACCES } from "./lib/contact";
+import { TypeAlerte } from "./lib/types";
 import { todayIso } from "./lib/dates";
 import { PLAFOND_JOUR } from "./lib/relances";
 import App, { Depart } from "./App";
@@ -20,6 +21,12 @@ const DEMANDE = "echodevis:demande";
 // Lien d'une alerte : l'entreprise et le devis à ouvrir.
 const VERS = new URLSearchParams(location.search);
 const NOUVELLE = "nouvelle";
+
+const ALERTES: [`alerte_${TypeAlerte}`, string][] = [
+  ["alerte_desinscription", "Un client se désinscrit"],
+  ["alerte_signature", "Un devis est signé en ligne"],
+  ["alerte_echec", "Une relance du matin n'est pas partie"],
+];
 
 export default function Espace() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
@@ -228,13 +235,14 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
   const [ouverte, setOuverte] = useState<string | null>(VERS.get("entreprise"));
   const [depart, setDepart] = useState<Depart | undefined>(() => (VERS.has("devis") ? { vue: "devis", recherche: VERS.get("devis") } : undefined));
   const [reglages, setReglages] = useState(false);
-  const [test, setTest] = useState<{ texte: string; ok?: boolean } | null>(null);
+  // Résultat de l'essai et de l'alerte de test, affiché sous son bouton.
+  const [test, setTest] = useState<{ essai: boolean; texte: string; ok?: boolean } | null>(null);
   const { fenetre, confirmer } = useConfirmation();
   const [erreur, setErreur] = useState("");
 
   useEffect(() => {
     // Sans la table des agences (base pas encore à jour), le compte est celui d'une entreprise seule.
-    Promise.all([db.from("entreprises").select("*").order("nom"), db.from("agences").select("nom").maybeSingle()]).then(([liste, a]) => {
+    Promise.all([db.from("entreprises").select("*").order("nom"), db.from("agences").select("*").maybeSingle()]).then(([liste, a]) => {
       setErreur(liste.error ? ERREUR_BASE : "");
       setAgence(a.data);
       setEntreprises(liste.data);
@@ -242,6 +250,9 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
   }, [db]);
 
   const entreprise = entreprises?.find((e) => e.id === ouverte) ?? (agence ? undefined : entreprises?.[0]);
+
+  // Absentes tant que la base n'est pas à jour.
+  const avecAlertes = entreprise?.alerte_signature !== undefined;
 
   function aller(id: string | null) {
     setOuverte(id);
@@ -254,7 +265,12 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
   async function enregistrer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
-    const valeurs = { ...f, logo_url: f.logo_url || null, envoi_auto: f.envoi_auto === "oui" };
+    const valeurs = {
+      ...f,
+      logo_url: f.logo_url || null,
+      envoi_auto: f.envoi_auto === "oui",
+      ...(avecAlertes && Object.fromEntries(ALERTES.map(([cle]) => [cle, cle in f]))),
+    };
     const table = db.from("entreprises");
     const { data, error } = await (
       entreprise ? table.update(valeurs).eq("id", entreprise.id) : table.insert({ ...valeurs, proprietaire: session.user.id })
@@ -273,10 +289,26 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
     else setErreur("La suppression n'a pas abouti, votre compte est intact. Réessayez.");
   }
 
-  async function envoyerTest() {
-    setTest({ texte: "Envoi en cours..." });
-    setTest(await demanderEnvoi(db, entreprise!.id));
+  async function tester(essai: boolean) {
+    setTest({ essai, texte: "Envoi en cours..." });
+    setTest({ essai, ...(await demanderEnvoi(db, entreprise!.id, essai ? { essai } : { alerte: true })) });
   }
+
+  async function ouvrirAgence(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const nom = String(new FormData(e.currentTarget).get("agence")).trim();
+    const { data, error } = await db.from("agences").insert({ proprietaire: session.user.id, nom }).select().single();
+    if (error) return setErreur(ERREUR_BASE);
+    setAgence(data);
+    aller(null);
+  }
+
+  const resultat = (essai: boolean) => (
+    <p role="status" className={test?.ok === false ? "erreur" : undefined}>
+      {test?.essai === essai && test.texte}
+    </p>
+  );
+  const enCours = !!test && test.ok === undefined;
 
   if (!entreprises) return <Cadre>{erreur || "Chargement..."}</Cadre>;
 
@@ -371,6 +403,21 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
           <p className="muted petit">Vous pouvez changer à tout moment : devis, relances et journal sont conservés.</p>
         </fieldset>
         {entreprise && <Plafond db={db} entreprise={entreprise.id} />}
+        {avecAlertes && (
+          <fieldset className="modes">
+            <legend>Alertes par e-mail</legend>
+            {ALERTES.map(([cle, texte]) => (
+              <label key={cle}>
+                <input type="checkbox" name={cle} defaultChecked={entreprise![cle]} />
+                <span>{texte}</span>
+              </label>
+            ))}
+            <p className="muted petit">
+              Envoyées à {session.user.email}, toutes activées au départ, et notées dans le journal. La réponse d'un client ne déclenche pas d'alerte :
+              elle arrive directement à {entreprise!.email_reponse}.
+            </p>
+          </fieldset>
+        )}
         <button className="btn">{entreprise ? "Enregistrer" : "Créer mon espace"}</button>
         {(entreprise || agence) && (
           <button type="button" className="btn discret" onClick={() => (entreprise ? setReglages(false) : aller(null))}>
@@ -381,20 +428,43 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
       </form>
       {entreprise && (
         <section style={{ marginTop: 32 }}>
-          <h2>E-mail de test</h2>
+          <h2>Essayer comme un client</h2>
           <p className="muted">
-            Recevez à {entreprise.email_reponse} une relance telle que votre client la verrait : votre nom, votre couleur, votre signature et le lien de
-            désinscription. Enregistrez d'abord vos changements.
+            Recevez à {entreprise.email_reponse} un devis d'essai tel que votre client le verrait : signez-le, ou désinscrivez-vous. Les relances
+            s'arrêtent, l'alerte part et le journal garde la preuve, comme pour un vrai devis. Aucun client ne reçoit rien. Enregistrez d'abord vos
+            changements.
           </p>
-          <button className="btn discret" style={{ margin: "12px 0" }} disabled={!!test && test.ok === undefined} onClick={envoyerTest}>
-            Envoyer un e-mail de test
+          <button className="btn discret" style={{ margin: "12px 0" }} disabled={enCours} onClick={() => tester(true)}>
+            Envoyer un devis d'essai
           </button>
-          <p role="status" className={test?.ok === false ? "erreur" : undefined}>
-            {test?.texte}
-          </p>
+          {resultat(true)}
+          {avecAlertes && (
+            <>
+              <button className="btn discret" style={{ margin: "12px 0" }} disabled={enCours} onClick={() => tester(false)}>
+                Envoyer une alerte de test
+              </button>
+              {resultat(false)}
+            </>
+          )}
         </section>
       )}
       {entreprise && !agence && <Abonnement jeton={session.access_token} />}
+      {!agence && (!entreprise || avecAlertes) && (
+        <section id="agence" style={{ marginTop: 32 }}>
+          <h2>Vous êtes une agence ?</h2>
+          <p className="muted">
+            Gérez plusieurs entreprises depuis ce compte, chacune avec son nom, son logo, sa couleur et son adresse de réponse. Jusqu'à 5 pendant la
+            phase de test.{entreprise && ` ${entreprise.nom} reste dans votre liste.`}
+          </p>
+          <form className="pile-form" onSubmit={ouvrirAgence}>
+            <label>
+              Nom de l'agence
+              <input name="agence" required maxLength={100} />
+            </label>
+            <button className="btn discret">Ouvrir l'espace agence</button>
+          </form>
+        </section>
+      )}
       {!agence && suppression}
       {fenetre}
     </Cadre>

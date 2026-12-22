@@ -5,4 +5,12 @@ const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR
 export const formatEuros = (n: number) => euros.format(n);
 export const formatPercent = (ratio: number) => `${Math.round(ratio * 100)} %`;
 export const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
-export const nomClient = ({ client }: Pick<Devis, "client">) => `${client.prenom} ${client.nom}`.trim();
+
+// « yann », « YANN » ou « JeanPierre » saisis trop vite deviennent « Yann » et « Jean Pierre ». Une casse déjà mixte est gardée : McDonald, DeLuca.
+const uneSeuleCasse = (s: string) => s === s.toLowerCase() || s === s.toUpperCase();
+export function nomPropre(brut: string) {
+  const s = brut.replace(/\s+/g, " ").trim();
+  return uneSeuleCasse(s) ? s.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (_, avant, lettre) => avant + lettre.toUpperCase()) : s;
+}
+export const prenomPropre = (brut: string) => nomPropre(brut.replace(/(\p{Ll}{2})(\p{Lu}\p{Ll})/gu, "$1 $2"));
+export const nomClient = ({ client }: Pick<Devis, "client">) => `${prenomPropre(client.prenom)} ${nomPropre(client.nom)}`.trim();

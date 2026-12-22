@@ -28,5 +28,5 @@ export async function POST(request: Request) {
     console.error(e);
     return reponse(panne, 502);
   }
-  return reponse(`Demande envoyée. Nous vous répondrons à ${email}.`);
+  return reponse(`Demande envoyée. Nous vous répondrons à ${email} sous 2 jours ouvrés.`);
 }

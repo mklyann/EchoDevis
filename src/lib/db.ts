@@ -1,4 +1,4 @@
-import { Devis, Relance, Statut } from "./types.js";
+import { Devis, Relance, Statut, TypeAlerte } from "./types.js";
 
 export const ERREUR_BASE = "L'opération n'a pas abouti. Vérifiez votre connexion internet, puis réessayez.";
 
@@ -35,7 +35,7 @@ export type Entreprise = {
   couleur: string;
   logo_url: string | null;
   envoi_auto: boolean;
-};
+} & Partial<Record<`alerte_${TypeAlerte}`, boolean>>;
 
 export function versDevis(l: LigneDevis): Devis {
   return {

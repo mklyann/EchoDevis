@@ -1,19 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { SupabaseClient } from "@supabase/supabase-js";
-import { Devis, Reglages, Relance, Statut, aRepondu } from "./lib/types";
+import { AlerteEnvoyee, Devis, Reglages, Relance, Statut, aRepondu } from "./lib/types";
 import { ERREUR_BASE, Entreprise, LigneDevis, versDevis, versLigne } from "./lib/db";
 import { todayIso } from "./lib/dates";
-import { aUnHistorique } from "./lib/journal";
 import { avecSignatures } from "./lib/signature";
 import { Envoi, Message, Store } from "./App";
 
-// Demande au serveur d'envoyer la relance due de ce devis, ou un e-mail de test sans devis.
-export async function demanderEnvoi(db: SupabaseClient, entreprise: string, devis?: string, message?: Message): Promise<Envoi> {
+// Demande au serveur la relance due d'un devis (avec le message validé), l'essai complet ou une alerte de test.
+export async function demanderEnvoi(db: SupabaseClient, entreprise: string, demande: ({ devis: string } & Partial<Message>) | { essai: true } | { alerte: true }): Promise<Envoi> {
   const { data } = await db.auth.getSession();
   const res = await fetch("/api/envoi", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token}` },
-    body: JSON.stringify({ entreprise, devis, ...message }),
+    body: JSON.stringify({ entreprise, ...demande }),
   }).catch(() => null);
   const corps = await res?.json().catch(() => null);
   return { ok: !!res?.ok, texte: corps?.texte ?? "Le serveur ne répond pas. Vérifiez dans le journal si l'e-mail est parti avant de réessayer." };
@@ -34,13 +33,18 @@ export function useDevisSupabase(db: SupabaseClient, { id: entrepriseId, envoi_a
 
   // shortcut: l'API renvoie 1000 lignes au plus, paginer quand une entreprise approche ce nombre de devis.
   const recharger = useCallback(async () => {
-    const [{ data, error }, documents, signatures] = await Promise.all([
+    const [{ data, error }, documents, signatures, alertes] = await Promise.all([
       db.from("devis").select("*, relances(*)").eq("entreprise_id", entrepriseId).order("date_envoi", { ascending: false }),
       db.from("documents").select("devis_id, nom, devis!inner()").eq("devis.entreprise_id", entrepriseId),
       db.from("signatures").select("devis_id, signataire, signe_le, ip, empreinte, devis!inner()").eq("devis.entreprise_id", entrepriseId),
+      db.from("alertes").select("devis_id, type, envoyee_le, echec, devis!inner()").eq("devis.entreprise_id", entrepriseId),
     ]);
     setErreur(error ? ERREUR_BASE : "");
-    if (data) setDevis(avecSignatures((data as LigneDevis[]).map(versDevis), documents.data, signatures.data, email_reponse));
+    if (!data) return;
+    const parDevis = new Map<string, AlerteEnvoyee[]>();
+    for (const a of alertes.data ?? []) parDevis.set(a.devis_id, [...(parDevis.get(a.devis_id) ?? []), { type: a.type, date: a.envoyee_le, echec: a.echec }]);
+    const lus = (data as LigneDevis[]).map((l) => ({ ...versDevis(l), alertes: parDevis.get(l.id) }));
+    setDevis(avecSignatures(lus, documents.data, signatures.data, email_reponse));
   }, [db, entrepriseId, email_reponse]);
 
   useEffect(() => {
@@ -64,12 +68,7 @@ export function useDevisSupabase(db: SupabaseClient, { id: entrepriseId, envoi_a
       ecrire(db.from("devis").update({ statut, date_reponse: dateReponse ?? null }).eq("id", id)),
     regler: (id: string, { consentement, nePasRelancer }: Reglages) =>
       ecrire(db.from("devis").update({ consentement, ne_pas_relancer: nePasRelancer }).eq("id", id)),
-    supprimer: (id: string) =>
-      ecrire(
-        aUnHistorique(devis.find((d) => d.id === id)!)
-          ? db.from("devis").update({ supprime_le: todayIso() }).eq("id", id)
-          : db.from("devis").delete().eq("id", id),
-      ),
+    supprimer: (id: string) => ecrire(db.from("devis").update({ supprime_le: todayIso() }).eq("id", id)),
     joindre: async (id: string, fichier: File) => {
       const { error } = await db.from("documents").upsert({ devis_id: id, nom: fichier.name.slice(0, 200), contenu: await enBase64(fichier) });
       await recharger();
@@ -81,7 +80,7 @@ export function useDevisSupabase(db: SupabaseClient, { id: entrepriseId, envoi_a
     },
     envoiAuto: envoi_auto,
     envoyer: async (id: string, message?: Message) => {
-      const envoi = await demanderEnvoi(db, entrepriseId, id, message);
+      const envoi = await demanderEnvoi(db, entrepriseId, { devis: id, ...message });
       await recharger();
       return envoi;
     },

@@ -4,7 +4,6 @@ import { genererDemo } from "./lib/demo";
 import { todayIso } from "./lib/dates";
 import { estDemo } from "./lib/modeles";
 import { cleClient } from "./lib/relances";
-import { aUnHistorique } from "./lib/journal";
 import type { Envoi, Message } from "./App";
 
 const KEY = "relance-devis:v2";
@@ -54,7 +53,7 @@ export function useDevis() {
       modifier(id, (d) => ({ ...d, statut, dateReponse, arreteLe: todayIso() })),
     regler: (id: string, reglages: Reglages) => modifier(id, (d) => ({ ...d, ...reglages, arreteLe: todayIso() })),
     supprimer: (id: string) =>
-      setDevis((list) => list.flatMap((d) => (d.id !== id ? d : aUnHistorique(d) ? { ...d, supprimeLe: todayIso() } : []))),
+      modifier(id, (d) => ({ ...d, supprimeLe: todayIso() })),
     desinscrire: (id: string, tout: boolean) =>
       setDevis((list) => {
         const vise = list.find((d) => d.id === id);

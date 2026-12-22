@@ -1,9 +1,6 @@
 // Ce que voit le client de l'artisan, aux couleurs de l'entreprise : l'e-mail de relance et la page de désinscription.
 export type Marque = { nom: string; couleur: string; logoUrl?: string | null };
 
-// Devis fictif de l'e-mail de test envoyé depuis les réglages.
-export const NUMERO_TEST = "D-0000 (exemple)";
-
 const ENTITES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 export const echapper = (s: string) => s.replace(/[&<>"']/g, (c) => ENTITES[c]);
 

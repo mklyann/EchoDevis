@@ -10,11 +10,11 @@ const TAILLE_MAX = 3 * 1024 * 1024;
 const MOIS = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"];
 const simple = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/’/g, "'").toLowerCase();
 
-const CLIENT = /^(client|destinataire|adresse a|devis pour|a l'attention de|maitre d'ouvrage|coordonnees (du )?client|informations client)\b(?! n)[^:]{0,12}:?\s*/;
+const CLIENT = /^(client|destinataire|adresse a|adresse de facturation|facture a|devis pour|a l'attention de|maitre d'ouvrage|coordonnees (du )?client|informations client)\b(?! n)[^:]{0,12}:?\s*/;
 const CIVILITE = /^(M\.|Mr\.?|Mme|Mlle|Monsieur|Madame)(\s+(et|ou|&)\s+(M\.|Mr\.?|Mme|Monsieur|Madame))?\s+/;
 const SOCIETE = /\b(sci|sarl|sas|sasu|eurl|sa|syndic|copropriete|residence|mairie|association|societe)\b/;
 const EMAIL = /[^\s@:;,<>()]+@[^\s@:;,<>()]+\.[a-z]{2,}/i;
-const MONTANT = /\d{1,3}(?:[ \u00a0\u202f.]\d{3})+(?:,\d{1,2})?(?!\d)|\d+(?:[.,]\d{1,2})?(?!\d)/g;
+const MONTANT = /\d{1,3}(?:[ \u00a0\u202f.]\d{3})+(?:[.,]\d{1,2})?(?!\d)|\d+(?:[.,]\d{1,2})?(?!\d)/g;
 
 // Un PDF place chaque bout de texte à part. On rassemble ce qui se touche, sans mélanger deux colonnes.
 function cellules(mots: Mot[]): Cellule[] {
@@ -56,11 +56,22 @@ function separerNom(brut: string): ChampsPdf {
   return debut > 0 ? { prenom: mots.slice(debut).join(" "), nom: mots.slice(0, debut).join(" ") } : { prenom: mots[0], nom: mots.slice(1).join(" ") };
 }
 
+// Sans étiquette ni civilité, beaucoup de logiciels écrivent l'adresse du client à droite, sous l'en-tête : on remonte depuis son code postal.
+function hautDuBlocClient(cases: Cellule[]) {
+  let haut = cases.find((c) => c.page === 1 && c.x > 250 && /^\d{5}\s+\D/.test(c.texte));
+  for (let suivant = haut; suivant; ) {
+    haut = suivant;
+    suivant = cases.find((c) => c.page === 1 && Math.abs(c.x - haut!.x) < 6 && c.y > haut!.y && c.y - haut!.y < 20 && !/devis|date|valable|\d{2}\/\d{2}\//i.test(c.texte));
+  }
+  return haut;
+}
+
 // Le client est sous (ou à droite de) son étiquette, sinon sous la première civilité. L'e-mail n'est pris que là : ailleurs, c'est celui de l'artisan.
 function lireClient(cases: Cellule[]): ChampsPdf {
-  const depart = cases.find((c) => CLIENT.test(simple(c.texte))) ?? cases.find((c) => CIVILITE.test(c.texte));
+  const depart = cases.find((c) => CLIENT.test(simple(c.texte))) ?? cases.find((c) => CIVILITE.test(c.texte)) ?? hautDuBlocClient(cases);
   if (!depart) return {};
-  const reste = CIVILITE.test(depart.texte) ? depart.texte : depart.texte.slice(simple(depart.texte).match(CLIENT)![0].length);
+  const etiquette = simple(depart.texte).match(CLIENT);
+  const reste = etiquette ? depart.texte.slice(etiquette[0].length) : depart.texte;
   const memeLigne = cases.filter((c) => c.page === depart.page && c.y === depart.y && c.x > depart.x).slice(0, 1).map((c) => c.texte);
   const dessous = cases.filter((c) => c.page === depart.page && c.y < depart.y && depart.y - c.y < 110 && Math.abs(c.x - depart.x) < 40).map((c) => c.texte);
   const bloc = [reste, ...(reste ? [] : memeLigne), ...dessous].filter(Boolean);
@@ -125,6 +136,9 @@ export async function verifierPdf(fichier: File) {
   return data;
 }
 
+export const PHOTO =
+  "C'est une photo ou un scan : le texte ne peut pas être lu. Dans votre logiciel de devis, ouvrez le devis et téléchargez-le en PDF, puis déposez ce fichier ici. Sans logiciel, utilisez « Nouveau devis ».";
+
 // Lit le fichier dans le navigateur : rien n'est envoyé. Lève une erreur lisible s'il est inutilisable.
 export async function ouvrirPdf(fichier: File): Promise<Mot[]> {
   const data = await verifierPdf(fichier);
@@ -139,6 +153,6 @@ export async function ouvrirPdf(fichier: File): Promise<Mot[]> {
     for (const i of (await (await pdf.getPage(page)).getTextContent()).items)
       if ("str" in i) mots.push({ str: i.str, x: i.transform[4], y: i.transform[5], largeur: i.width, hauteur: i.height || 10, page });
   }
-  if (!mots.some((m) => m.str.trim())) throw new Error("Ce PDF est une photo ou un scan : son texte ne peut pas être lu. Ajoutez le devis avec « Nouveau devis ».");
+  if (!mots.some((m) => m.str.trim())) throw new Error(PHOTO);
   return mots;
 }

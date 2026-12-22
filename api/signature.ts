@@ -3,6 +3,7 @@ import { alerter } from "./_alerte.js";
 import { envoyerCourriel } from "./_courriel.js";
 import { EtapeSignature, Marque, courrielHtml, pageSignature } from "../src/lib/marque.js";
 import { lienSignature } from "../src/lib/modeles.js";
+import type { Entreprise } from "../src/lib/db.js";
 import { SIGNATURE_EN_TEST, formatHeure, signatureOuverte } from "../src/lib/signature.js";
 
 const ANONYME: Marque = { nom: "", couleur: "" };
@@ -20,8 +21,7 @@ type Ligne = {
   statut: string;
   supprime_le: string | null;
   client_email: string;
-  entreprise_id: string;
-  entreprises: { proprietaire: string; nom: string; couleur: string; logo_url: string | null; email_reponse: string };
+  entreprises: Entreprise;
   documents: { nom: string; empreinte: string } | null;
   signatures: { signataire: string; signe_le: string; numero: string } | null;
 };
@@ -37,7 +37,7 @@ async function charger(request: Request) {
   const { data, error } = await db
     .from("devis")
     .select(
-      "numero, travaux, montant, statut, supprime_le, client_email, entreprise_id, entreprises(proprietaire, nom, couleur, logo_url, email_reponse), documents(nom, empreinte), signatures(signataire, signe_le, numero)",
+      "numero, travaux, montant, statut, supprime_le, client_email, entreprises(*), documents(nom, empreinte), signatures(signataire, signe_le, numero)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -111,8 +111,8 @@ export async function POST(request: Request) {
   if (resultat === "deja") return page(signe(id, preuve), marque);
 
   const e = devis.entreprises;
-  await alerter(db, { id: devis.entreprise_id, ...e }, "un devis est signé", [
-    { numero: preuve.numero, texte: `${SIGNATURE_EN_TEST ? "[Essai] " : ""}${preuve.signataire} a signé le devis ${preuve.numero} (${euros(Number(preuve.montant))}) le ${formatHeure(preuve.signe_le)}. Les relances sont arrêtées.` },
+  await alerter(db, e, "signature", "un devis est signé", [
+    { devisId: id, numero: preuve.numero, texte: `${SIGNATURE_EN_TEST ? "[Essai] " : ""}${preuve.signataire} a signé le devis ${preuve.numero} le ${formatHeure(preuve.signe_le)}. Les relances sont arrêtées.` },
   ]);
   return page(signe(id, preuve, await envoyerCopie()), marque);
 

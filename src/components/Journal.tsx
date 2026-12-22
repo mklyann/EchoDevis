@@ -25,6 +25,8 @@ export default function Journal({ devis, recherche, onRecherche }: Props) {
           <option value="arret">Relances arrêtées</option>
           <option value="signature">Devis signés</option>
           <option value="echec">Envois en échec</option>
+          <option value="alerte">Alertes reçues</option>
+          <option value="suppression">Devis supprimés</option>
         </select>
         {entrees.length > 0 && (
           <a className="btn discret" href={`data:text/csv;charset=utf-8,${encodeURIComponent(journalCsv(entrees))}`} download={`journal-${todayIso()}.csv`}>
@@ -32,7 +34,7 @@ export default function Journal({ devis, recherche, onRecherche }: Props) {
           </a>
         )}
       </div>
-      <p className="muted">Rien ne part à un client qui a répondu, qui s'est désinscrit ou qui n'a pas donné son accord.</p>
+      <p className="muted">Du plus récent au plus ancien. Rien ne part à un client qui a répondu, qui s'est désinscrit ou qui n'a pas donné son accord.</p>
       {entrees.length === 0 ? (
         <p className="vide">{devis.length ? "Rien à afficher pour ce choix." : "Le journal se remplit dès la première relance."}</p>
       ) : (

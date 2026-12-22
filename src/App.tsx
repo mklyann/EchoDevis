@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Artisan, Devis, Reglages, Relance, STATUT_LABELS, Statut } from "./lib/types";
-import { aTraiter, echeances, envoisDuJour } from "./lib/relances";
+import { PLAFOND_JOUR, aTraiter, echeances, envoisDuJour } from "./lib/relances";
 import { todayIso } from "./lib/dates";
 import TableauDeBord from "./components/TableauDeBord";
 import FileRelances from "./components/FileRelances";
@@ -10,6 +10,7 @@ import FormulaireDevis from "./components/FormulaireDevis";
 import ImportDevis from "./components/ImportDevis";
 import { nomClient } from "./lib/format";
 import { numeroSuivant } from "./lib/importCsv";
+import { estEssai } from "./lib/signature";
 import { ChampsPdf } from "./lib/lirePdf";
 
 const VUES = ["relances", "devis", "journal", "tableau"] as const;
@@ -34,6 +35,9 @@ export type Store = {
   // PDF du devis, gardé dans l'espace connecté seulement.
   joindre?: (id: string, fichier: File) => Promise<boolean>;
   lirePdf?: (id: string) => Promise<string | null>;
+  // Démo : fait comme si le plafond du jour était atteint, ou revient au vrai compte.
+  plafondSimule?: boolean;
+  simulerPlafond?: () => void;
 };
 
 export type Message = Pick<Relance, "objet" | "texte">;
@@ -156,12 +160,13 @@ export default function App({ store, artisan, entete, actions, depart, children 
             onRelance={(id, r) => faire(store.relancer(id, r), id, "relance marquée comme envoyée", () => store.annulerRelance(id, r.date))}
             onStatut={changerStatut}
             onArret={(id) => regler(id, { nePasRelancer: true })}
-            envois={envoisDuJour(store.devis, today)}
+            envois={store.plafondSimule ? PLAFOND_JOUR : envoisDuJour(store.devis, today)}
+            onSimulerPlafond={store.simulerPlafond}
             envoiAuto={store.envoiAuto}
             onEnvoi={envoyer}
           />
         )}
-        {vue === "tableau" && <TableauDeBord devis={presents} />}
+        {vue === "tableau" && <TableauDeBord devis={presents.filter((d) => !estEssai(d))} />}
         {vue === "journal" && <Journal devis={store.devis} recherche={recherche} onRecherche={setRecherche} />}
         {vue === "devis" && (
           <ListeDevis

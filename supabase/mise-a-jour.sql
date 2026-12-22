@@ -91,7 +91,7 @@ drop policy if exists "devis relancé non effaçable" on devis;
 create policy "devis relancé non effaçable" on devis as restrictive for delete to authenticated using (not relance_par_serveur(id));
 revoke delete on entreprises from authenticated;
 
--- Agences pilotes, ajoutées à la main (voir docs/deploiement.md). Elles seules peuvent avoir plusieurs entreprises.
+-- Agences. Elles seules peuvent avoir plusieurs entreprises.
 create table if not exists agences (
   proprietaire uuid primary key references auth.users on delete cascade,
   nom text not null,
@@ -104,12 +104,15 @@ grant select, insert, update, delete on agences to service_role;
 drop policy if exists "son agence" on agences;
 create policy "son agence" on agences for select to authenticated using (proprietaire = auth.uid());
 
+-- La limite ci-dessous a besoin de cette colonne.
+alter table agences add column if not exists max_entreprises integer not null default 5;
+
 create or replace function peut_creer_entreprise() returns boolean language plpgsql security definer set search_path = '' as $$
 begin
   -- Deux créations simultanées ne passent pas ensemble.
   perform pg_advisory_xact_lock(hashtext('entreprise ' || auth.uid()::text));
-  return exists (select 1 from public.agences where proprietaire = auth.uid())
-    or not exists (select 1 from public.entreprises where proprietaire = auth.uid());
+  return (select count(*) from public.entreprises where proprietaire = auth.uid())
+    < coalesce((select max_entreprises from public.agences where proprietaire = auth.uid()), 1);
 end $$;
 revoke all on function peut_creer_entreprise() from public, anon;
 grant execute on function peut_creer_entreprise() to authenticated;
@@ -196,3 +199,28 @@ begin
 end $$;
 revoke all on function signer_devis(uuid, text, text, text) from public, anon, authenticated;
 grant execute on function signer_devis(uuid, text, text, text) to service_role;
+
+-- Alertes par e-mail à l'artisan : ce qu'il a choisi, et ce qui est parti.
+alter table entreprises add column if not exists alerte_desinscription boolean not null default true;
+alter table entreprises add column if not exists alerte_echec boolean not null default true;
+alter table entreprises add column if not exists alerte_signature boolean not null default true;
+create table if not exists alertes (
+  id uuid primary key default gen_random_uuid(),
+  devis_id uuid not null references devis on delete cascade,
+  type text not null check (type in ('desinscription', 'echec', 'signature')),
+  envoyee_le timestamptz not null default now(),
+  -- Pourquoi l'alerte n'est pas partie, sinon vide.
+  echec text
+);
+create index if not exists alertes_devis on alertes (devis_id);
+alter table alertes enable row level security;
+revoke all on alertes from anon, authenticated;
+grant select on alertes to authenticated;
+grant select, insert on alertes to service_role;
+drop policy if exists "ses alertes" on alertes;
+create policy "ses alertes" on alertes for select to authenticated using (devis_id in (select id from devis));
+
+-- Un compte ouvre lui-même son espace agence, limité à 5 entreprises. Seul l'éditeur SQL peut relever cette limite.
+grant insert (proprietaire, nom) on agences to authenticated;
+drop policy if exists "ouvrir son agence" on agences;
+create policy "ouvrir son agence" on agences for insert to authenticated with check (proprietaire = auth.uid() and length(trim(nom)) between 1 and 100);

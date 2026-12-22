@@ -1,6 +1,7 @@
 import { admin, compteConnecte } from "./_supabase.js";
+import { envoyerAlerte } from "./_alerte.js";
 import { raisonEchec } from "./_courriel.js";
-import { AVEC_DEVIS, AvecDevis, aujourdhui, envoyerRelances, envoyerTest } from "./_envoi.js";
+import { AVEC_DEVIS, AvecDevis, aujourdhui, envoyerEssai, envoyerRelances } from "./_envoi.js";
 import { PLAFOND_JOUR } from "../src/lib/relances.js";
 import { formatAttente } from "../src/lib/connexion.js";
 
@@ -13,9 +14,9 @@ function lireMessage(objet: unknown, texte: unknown) {
   return message.objet && message.texte && message.objet.length <= 200 && message.texte.length <= 5000 ? message : null;
 }
 
-// Envoi demandé par l'artisan : la relance due d'un devis, avec le message qu'il vient de valider, ou un e-mail de test vers sa propre adresse.
+// Envoi demandé par l'artisan : la relance due d'un devis, avec le message qu'il vient de valider, ou un essai vers sa propre adresse.
 export async function POST(request: Request) {
-  const { entreprise, devis, objet, texte } = (await request.json().catch(() => null)) ?? {};
+  const { entreprise, devis, objet, texte, alerte } = (await request.json().catch(() => null)) ?? {};
   const db = admin();
   const compte = await compteConnecte(request, db);
   if (!compte) return reponse("Votre session a expiré. Reconnectez-vous, puis réessayez.", 401);
@@ -40,12 +41,16 @@ export async function POST(request: Request) {
   // L'adresse de réponse est libre : la même limite que la connexion empêche d'inonder quelqu'un d'e-mails de test.
   const { data: attente, error: panne } = await db.rpc("demander_connexion", { p_email: `test:${compte.id}`, p_ip: request.headers.get("x-real-ip") ?? "" });
   if (panne) return reponse("L'envoi n'a pas abouti, rien n'est parti. Réessayez.", 500);
-  if (attente > 0) return reponse(`Trop d'e-mails de test. Réessayez dans ${formatAttente(attente)}.`, 429);
+  if (attente > 0) return reponse(`Trop d'essais. Réessayez dans ${formatAttente(attente)}.`, 429);
   try {
-    await envoyerTest(e, aujourdhui());
+    if (alerte) {
+      const adresse = await envoyerAlerte(db, e, "test", [{ texte: "Ceci est une alerte de test. Vos alertes arrivent bien à cette adresse." }]);
+      return reponse(`Alerte de test envoyée à ${adresse}. Vérifiez aussi vos courriers indésirables.`);
+    }
+    await envoyerEssai(db, e, aujourdhui());
   } catch (erreur) {
     console.error(erreur);
-    return reponse(`L'e-mail de test n'est pas parti. ${raisonEchec(erreur)}`, 502);
+    return reponse(`L'essai n'est pas parti. ${raisonEchec(erreur)}`, 502);
   }
-  return reponse(`E-mail de test envoyé à ${e.email_reponse}. Vérifiez aussi vos courriers indésirables.`);
+  return reponse(`Essai envoyé à ${e.email_reponse}. Ouvrez-le pour signer le devis ou vous désinscrire, puis regardez le journal. Vérifiez aussi vos courriers indésirables.`);
 }

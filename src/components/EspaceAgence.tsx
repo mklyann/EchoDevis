@@ -4,14 +4,16 @@ import { ERREUR_BASE, Entreprise, LigneDevis, versDevis } from "../lib/db";
 import { todayIso } from "../lib/dates";
 import { aTraiter } from "../lib/relances";
 import { aRepondu } from "../lib/types";
+import { CONTACT } from "../lib/contact";
+import { estEssai } from "../lib/signature";
 import Logo from "./Logo";
 import PiedDePage from "./PiedDePage";
 
-export type Agence = { nom: string };
+export type Agence = { nom: string; max_entreprises?: number };
 type Props = { db: SupabaseClient; agence: Agence; entreprises: Entreprise[]; onOuvrir: (id: string) => void; onCreer: () => void; children: ReactNode };
 
 function bilan(lignes: LigneDevis[]) {
-  const tous = lignes.map(versDevis);
+  const tous = lignes.map(versDevis).filter((d) => !estEssai(d));
   const presents = tous.filter((d) => !d.supprimeLe);
   return {
     devis: presents.length,
@@ -26,6 +28,7 @@ function bilan(lignes: LigneDevis[]) {
 export default function EspaceAgence({ db, agence, entreprises, onOuvrir, onCreer, children }: Props) {
   const [bilans, setBilans] = useState<Record<string, ReturnType<typeof bilan>>>({});
   const [erreur, setErreur] = useState("");
+  const complet = entreprises.length >= (agence.max_entreprises ?? Infinity);
 
   useEffect(() => {
     // shortcut: tous les devis sont relus à chaque ouverture, compter en base quand une agence dépasse quelques milliers de devis.
@@ -46,7 +49,7 @@ export default function EspaceAgence({ db, agence, entreprises, onOuvrir, onCree
           <p className="muted">Vos entreprises clientes, chacune sous sa propre marque.</p>
         </div>
         <div className="actions">
-          <button className="btn" onClick={onCreer}>
+          <button className="btn" disabled={complet} onClick={onCreer}>
             Nouvelle entreprise
           </button>
           <button className="btn discret" onClick={() => db.auth.signOut()}>
@@ -54,6 +57,12 @@ export default function EspaceAgence({ db, agence, entreprises, onOuvrir, onCree
           </button>
         </div>
       </header>
+      {complet && (
+        <p className="muted">
+          Vous avez atteint {agence.max_entreprises} entreprises, la limite de la phase de test. Pour en ajouter, écrivez à{" "}
+          <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+        </p>
+      )}
       {erreur && <p className="erreur">{erreur}</p>}
       {entreprises.length === 0 ? (
         <p className="vide">Aucune entreprise pour l'instant. Créez la première avec son nom, son logo et sa couleur.</p>

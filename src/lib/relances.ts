@@ -1,5 +1,6 @@
 import { Devis } from "./types.js";
 import { addDays, daysBetween } from "./dates.js";
+import { estEssai } from "./signature.js";
 
 // Jours après l'envoi du devis où partent la 1re, la 2e et la dernière relance.
 export const CALENDRIER = [1, 3, 7];
@@ -46,7 +47,8 @@ function dateVoulue(devis: Devis): string {
 // La liste doit contenir tous les devis de l'entreprise, même clos ou supprimés : leurs relances du jour comptent aussi.
 export function echeances(list: Devis[], today: string): Echeance[] {
   const jour = (d: Devis, date: string) => `${cleClient(d)} ${date}`;
-  const pris = new Set(list.flatMap((d) => d.relances.map((r) => jour(d, r.date))));
+  // Un essai n'écrit qu'à l'artisan : il ne prend pas la place d'une vraie relance.
+  const pris = new Set(list.filter((d) => !estEssai(d)).flatMap((d) => d.relances.map((r) => jour(d, r.date))));
 
   return actifs(list)
     .filter((d) => d.relances.length < CALENDRIER.length)

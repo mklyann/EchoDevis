@@ -48,7 +48,7 @@ const CONFIDENTIALITE = (
     </p>
     <h2>Les agences</h2>
     <p>
-      Une demande de pilote (nom de l'agence, e-mail, message) nous arrive par e-mail et sert seulement à y répondre. Une agence pilote gère
+      Une demande de pilote (nom de l'agence, e-mail, message) nous arrive par e-mail et sert seulement à y répondre. Une agence gère
       les devis de ses clients artisans depuis son compte : elle voit donc leurs données.
     </p>
     <h2>Prestataires</h2>
@@ -60,8 +60,8 @@ const CONFIDENTIALITE = (
     </ul>
     <h2>Durée et droits</h2>
     <p>
-      Les données sont gardées tant que le compte existe. Un devis supprimé après une relance, une désinscription ou une signature quitte les listes, mais reste dans le journal comme preuve de ce qui a été
-      envoyé et pour ne plus écrire à un client qui a refusé. Supprimer le compte supprime toutes ses données. Vous pouvez demander l'accès,
+      Les données sont gardées tant que le compte existe. Un devis supprimé quitte les listes, mais ses informations restent dans la base et le journal en garde la trace : c'est la preuve de ce qui a
+      été envoyé, et cela évite de réécrire à un client qui a refusé. Supprimer le compte supprime toutes ses données. Vous pouvez demander l'accès,
       la correction ou la suppression de vos données en écrivant à <a href={`mailto:${CONTACT}`}>{CONTACT}</a>,
       et saisir la CNIL si la réponse ne vous convient pas.
     </p>
@@ -110,8 +110,8 @@ const CONFIANCE = (
     </p>
     <h2>Ce qui est gardé, et combien de temps</h2>
     <p>
-      Vos devis et vos relances sont gardés tant que votre compte existe. Un devis supprimé après une relance reste dans le journal, comme
-      preuve de ce qui a été envoyé. Supprimer le compte efface tout. Le journal s'exporte en CSV.
+      Vos devis et vos relances sont gardés tant que votre compte existe. Un devis supprimé quitte vos listes mais reste dans le journal, comme
+      preuve de ce qui a été envoyé. Le journal garde aussi les alertes que vous avez reçues. Supprimer le compte efface tout. Le journal s'exporte en CSV.
     </p>
     <h2>Où sont les données</h2>
     <p>

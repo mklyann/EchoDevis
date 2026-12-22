@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Devis } from "../lib/types";
 import { LigneImport, MODELE_CSV, analyserCsv, decoder } from "../lib/importCsv";
-import { ChampsPdf, lireDevis, ouvrirPdf } from "../lib/lirePdf";
+import { ChampsPdf, PHOTO, lireDevis, ouvrirPdf } from "../lib/lirePdf";
 import { aTraiter } from "../lib/relances";
 import { formatDate } from "../lib/dates";
 import { formatEuros, pluriel } from "../lib/format";
@@ -20,6 +20,7 @@ export default function ImportDevis({ existants, today, onImporter, onPdf, onFer
     setNom(fichier?.name ?? "");
     if (!fichier) return;
     try {
+      if (fichier.type.startsWith("image/") || /\.(heic|jpe?g|png|webp)$/i.test(fichier.name)) throw new Error(PHOTO);
       if (/\.pdf$/i.test(fichier.name) || fichier.type === "application/pdf") return onPdf(lireDevis(await ouvrirPdf(fichier), today), fichier);
       setLignes(analyserCsv(decoder(await fichier.arrayBuffer()), existants, today));
     } catch (e) {
@@ -38,7 +39,11 @@ export default function ImportDevis({ existants, today, onImporter, onPdf, onFer
     <Dialogue titre="Importer des devis" onFermer={onFermer}>
       <p>
         <strong>Un devis en PDF</strong> : ses informations sont lues dans votre navigateur, puis vous les vérifiez avant d'enregistrer. Un scan ou
-        une photo ne peut pas être lu.
+        une photo ne peut pas être lu. Pour essayer :{" "}
+        <a href="/exemples/devis-exemple.pdf" download>
+          télécharger un devis d'exemple
+        </a>
+        .
       </p>
       <p>
         <strong>Plusieurs devis en CSV</strong> : un fichier avec le nom du client, l'e-mail, les travaux, le montant, la date d'envoi et l'accord de relance (oui ou non).{" "}
@@ -48,7 +53,7 @@ export default function ImportDevis({ existants, today, onImporter, onPdf, onFer
       </p>
       <label className="fichier">
         {/* Le bouton du navigateur suit la langue de l'appareil : on affiche le nôtre. */}
-        <input type="file" className="cache" accept=".csv,text/csv,.pdf,application/pdf" onChange={(e) => lire(e.target.files?.[0])} />
+        <input type="file" className="cache" accept=".csv,text/csv,.pdf,application/pdf,image/*" onChange={(e) => lire(e.target.files?.[0])} />
         <span className="btn discret">Choisir un fichier</span> {nom || "Aucun fichier choisi"}
       </label>
 

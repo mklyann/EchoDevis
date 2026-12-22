@@ -14,12 +14,17 @@ const etat = vi.hoisted(() => ({ entreprise: {} as Record<string, unknown>, atte
 vi.mock("./_supabase.js", () => ({
   compteConnecte: async (r: Request) => (r.headers.get("authorization") ? { id: "u1" } : null),
   admin: () => ({
+    auth: { admin: { getUserById: async () => ({ data: { user: { email: "compte@exemple.fr" } }, error: null }) } },
     rpc: async () => ({ data: etat.attente, error: null }),
     from: (table: string) => ({
       select: () => ({ in: async () => ({ data: etat.documents, error: null }), eq: () => ({ eq: () => ({ maybeSingle: async () => ({ data: etat.entreprise, error: null }) }) }) }),
-      insert: (v: object) => (etat.ecrits.push([table, "insert", v]), { select: () => ({ single: async () => ({ data: { id: "r1" }, error: null }) }) }),
+      insert: (v: object) => (etat.ecrits.push([table, "insert", v]), { error: null, select: () => ({ single: async () => ({ data: { id: "r1", ...v }, error: null }) }) }),
       delete: () => ({ eq: async () => etat.ecrits.push([table, "delete"]) }),
-      update: (v: object) => ({ eq: async () => etat.ecrits.push([table, "update", v]) }),
+      update: (v: object) => {
+        etat.ecrits.push([table, "update", v]);
+        const fin: object = { error: null, eq: () => fin, is: () => fin, like: () => fin };
+        return fin;
+      },
     }),
   }),
 }));
@@ -84,12 +89,25 @@ it("explique un échec en français et libère la relance", async () => {
   expect(etat.ecrits.slice(1)).toMatchObject([["relances", "delete"], ["devis", "update", { echec_raison: expect.stringContaining("refuse cette adresse") }]]);
 });
 
-it("envoie le test à l'artisan seulement, dans la limite prévue", async () => {
+it("envoie l'essai à l'artisan seulement, avec signature et désinscription, dans la limite prévue", async () => {
   expect((await demander({}))[0]).toBe(200);
-  expect(etat.envois[0]).toMatchObject({ to: ["artisan@exemple.fr"], html: expect.stringMatching(/Morel[^]*Se désinscrire/) });
-  expect(etat.ecrits).toEqual([]);
+  expect(etat.envois[0]).toMatchObject({ to: ["artisan@exemple.fr"], subject: expect.stringMatching(/^\[Essai\] Votre devis ESSAI-/), html: expect.stringMatching(/Morel[^]*Lire et signer le devis<\/a>[^]*Se désinscrire/) });
+  expect(etat.ecrits.map((e) => (e as string[]).slice(0, 2).join(" "))).toEqual(["devis update", "devis insert", "documents insert", "relances insert"]);
+  expect((etat.ecrits[2] as unknown[])[2]).toMatchObject({ contenu: expect.stringMatching(/^JVBERi/) });
   etat.attente = 120;
-  expect(await demander({})).toEqual([429, "Trop d'e-mails de test. Réessayez dans 2 minutes."]);
+  expect(await demander({})).toEqual([429, "Trop d'essais. Réessayez dans 2 minutes."]);
+});
+
+it("efface l'essai qui n'est pas parti", async () => {
+  etat.resend = 403;
+  expect((await demander({}))[0]).toBe(502);
+  expect(etat.ecrits.at(-1)).toEqual(["devis", "delete"]);
+});
+
+it("envoie une alerte de test au compte, sans toucher aux devis", async () => {
+  expect(await demander({ alerte: true })).toEqual([200, expect.stringContaining("compte@exemple.fr")]);
+  expect(etat.envois[0]).toMatchObject({ to: ["compte@exemple.fr"], from: expect.stringMatching(/^Morel </), text: expect.stringContaining("/app?entreprise=e1") });
+  expect(etat.ecrits).toEqual([]);
 });
 
 it("n'ajoute le lien de signature qu'avec un PDF, et en phase de test seulement vers l'entreprise elle-même", async () => {

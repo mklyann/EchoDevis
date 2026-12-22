@@ -13,6 +13,7 @@ const LIEN = new URLSearchParams(location.search);
 export default function Demo() {
   const store = useDevis();
   const { fenetre, confirmer } = useConfirmation();
+  const [plafondSimule, setPlafondSimule] = useState(false);
   const [partie, setPartie] = useState(0);
   const [panneau, setPanneau] = useState<"sequence" | "apercu" | null>(null);
 
@@ -21,7 +22,7 @@ export default function Demo() {
     <App
       key={partie}
       depart={partie ? undefined : { vue: LIEN.get("vue"), recherche: LIEN.get("q") }}
-      store={store}
+      store={{ ...store, plafondSimule, simulerPlafond: () => setPlafondSimule(!plafondSimule) }}
       artisan={ARTISAN_DEMO}
       entete={
         <>
@@ -37,6 +38,7 @@ export default function Demo() {
                   onConfirmer: () => {
                     store.reinitialiser();
                     setPanneau(null);
+                    setPlafondSimule(false);
                     setPartie(partie + 1);
                   },
                 })

@@ -1862,3 +1862,122 @@ label.case input {
     font-size: 15px;
   }
 }
+
+.envois {
+  display: block;
+}
+
+.autrement a,
+.autrement .lien {
+  margin-right: 14px;
+}
+
+.modes {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.modes label {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--bord);
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.modes label:has(:checked) {
+  border-color: var(--accent);
+}
+
+.modes input {
+  width: 18px;
+  height: 18px;
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+
+.modes legend {
+  margin-bottom: 8px;
+}
+
+.modes strong {
+  color: var(--texte);
+}
+
+.pastille {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 50%;
+}
+
+.nom-marque {
+  display: block;
+  max-width: 360px;
+  margin-top: 14px;
+}
+
+.preuves {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.deux {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+}
+
+.deux h2 {
+  font-size: clamp(28px, 3vw, 38px);
+}
+
+.agences > section:first-of-type {
+  margin-top: 72px;
+}
+
+.agences h1 {
+  max-width: 14em;
+  font-size: clamp(38px, 5.4vw, 64px);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+
+.agences > section + section,
+.agences > .apercu {
+  margin-top: 72px;
+}
+
+.agences li {
+  margin-bottom: 6px;
+}
+
+@media (max-width: 760px) {
+  .preuves,
+  .deux {
+    grid-template-columns: 1fr;
+  }
+
+  .deux {
+    gap: 40px;
+  }
+}
+
+.deux p,
+.agences > section > p {
+  margin-bottom: 16px;
+}
+
+.agences h3 {
+  margin: 28px 0 10px;
+}
+
+.app > .empilable ~ .pied,
+.app > .vide ~ .pied {
+  margin-top: 48px;
+}

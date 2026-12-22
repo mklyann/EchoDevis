@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Devis } from "../lib/types";
-import { formatDate } from "../lib/dates";
+import { formatDate, todayIso } from "../lib/dates";
 import { nomClient } from "../lib/format";
-import { journal } from "../lib/journal";
+import { journal, journalCsv } from "../lib/journal";
 import { correspond } from "../lib/recherche";
 import Recherche from "./Recherche";
 
@@ -25,6 +25,11 @@ export default function Journal({ devis, recherche, onRecherche }: Props) {
           <option value="arret">Relances arrêtées</option>
           <option value="echec">Envois en échec</option>
         </select>
+        {entrees.length > 0 && (
+          <a className="btn discret" href={`data:text/csv;charset=utf-8,${encodeURIComponent(journalCsv(entrees))}`} download={`journal-${todayIso()}.csv`}>
+            Exporter en CSV
+          </a>
+        )}
       </div>
       <p className="muted">Rien ne part à un client qui a répondu, qui s'est désinscrit ou qui n'a pas donné son accord.</p>
       {entrees.length === 0 ? (

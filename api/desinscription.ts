@@ -1,4 +1,5 @@
 import { admin } from "./_supabase.js";
+import { alerter } from "./_alerte.js";
 import { EtapeArret, Marque, NUMERO_TEST, pageArret } from "../src/lib/marque.js";
 
 const ANONYME: Marque = { nom: "", couleur: "" };
@@ -15,7 +16,10 @@ type Ligne = {
   client_email: string;
   entreprise_id: string;
   desinscrit: boolean;
-  entreprises: { nom: string; couleur: string; logo_url: string | null };
+  desinscrit_tout: boolean;
+  client_prenom: string;
+  client_nom: string;
+  entreprises: { proprietaire: string; nom: string; couleur: string; logo_url: string | null };
 };
 
 async function traiter(request: Request, portee?: "devis" | "tout") {
@@ -26,7 +30,7 @@ async function traiter(request: Request, portee?: "devis" | "tout") {
   const db = admin();
   const { data, error } = await db
     .from("devis")
-    .select("numero, client_email, entreprise_id, desinscrit, entreprises(nom, couleur, logo_url)")
+    .select("numero, client_prenom, client_nom, client_email, entreprise_id, desinscrit, desinscrit_tout, entreprises(proprietaire, nom, couleur, logo_url)")
     .eq("id", id)
     .maybeSingle();
   if (error) return panne();
@@ -48,7 +52,14 @@ async function traiter(request: Request, portee?: "devis" | "tout") {
           // ilike sans joker : même adresse, sans tenir compte des majuscules.
           .ilike("client_email", devis.client_email.replace(/[\\%_]/g, "\\$&"))
       : await db.from("devis").update({ desinscrit: true }).eq("id", id);
-  return echec ? panne() : page({ etape: portee, numero: devis.numero }, marque);
+  if (echec) return panne();
+  // Une seule alerte, même si le client confirme plusieurs fois.
+  if (portee === "tout" ? !devis.desinscrit_tout : !devis.desinscrit) {
+    const client = `${devis.client_prenom} ${devis.client_nom}`.trim();
+    const texte = `${client} ne veut plus de relance ${portee === "tout" ? "de votre entreprise" : `pour le devis ${devis.numero}`}. Les relances sont arrêtées, vous n'avez rien à faire.`;
+    await alerter(db, { id: devis.entreprise_id, ...devis.entreprises }, "un client s'est désinscrit", [{ numero: devis.numero, texte }]);
+  }
+  return page({ etape: portee, numero: devis.numero }, marque);
 }
 
 // Ouvrir le lien ne change rien : les antivirus de messagerie le font à la place du client.

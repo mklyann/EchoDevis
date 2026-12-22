@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Artisan, Devis, Reglages, Relance, STATUT_LABELS, Statut } from "./lib/types";
-import { aTraiter, echeances } from "./lib/relances";
+import { aTraiter, echeances, envoisDuJour } from "./lib/relances";
 import { todayIso } from "./lib/dates";
 import TableauDeBord from "./components/TableauDeBord";
 import FileRelances from "./components/FileRelances";
@@ -11,7 +11,10 @@ import ImportDevis from "./components/ImportDevis";
 import { nomClient } from "./lib/format";
 import { numeroSuivant } from "./lib/importCsv";
 
-type Vue = "relances" | "tableau" | "devis" | "journal";
+const VUES = ["relances", "devis", "journal", "tableau"] as const;
+type Vue = (typeof VUES)[number];
+// Onglet et recherche à l'ouverture, pour un lien vers un devis précis.
+export type Depart = { vue?: string | null; recherche?: string | null };
 
 // Une écriture qui échoue renvoie false : l'interface n'annonce alors rien.
 type Ecriture = void | Promise<boolean>;
@@ -24,18 +27,22 @@ export type Store = {
   changerStatut: (id: string, statut: Statut, dateReponse?: string) => Ecriture;
   regler: (id: string, reglages: Reglages) => Ecriture;
   supprimer: (id: string) => Ecriture;
-  // Envoi immédiat par le serveur, absent de la démo et quand l'envoi automatique est désactivé.
-  envoyer?: (id: string) => Promise<boolean>;
+  // Le serveur envoie le message validé. Sans message, il le rédige lui-même : seulement avec l'envoi automatique.
+  envoyer: (id: string, message?: Message) => Promise<Envoi>;
+  envoiAuto: boolean;
 };
+
+export type Message = Pick<Relance, "objet" | "texte">;
+export type Envoi = { ok: boolean; texte: string };
 
 type Avis = { texte: string; annuler?: () => Ecriture };
 
-type Props = { store: Store; artisan: Artisan; entete: ReactNode; actions?: ReactNode; children?: ReactNode };
+type Props = { store: Store; artisan: Artisan; entete: ReactNode; actions?: ReactNode; depart?: Depart; children?: ReactNode };
 
-export default function App({ store, artisan, entete, actions, children }: Props) {
-  const [vue, setVue] = useState<Vue>("relances");
+export default function App({ store, artisan, entete, actions, depart, children }: Props) {
+  const [vue, setVue] = useState<Vue>(VUES.find((v) => v === depart?.vue) ?? "relances");
   const [fenetre, setFenetre] = useState<"devis" | "import" | null>(null);
-  const [recherche, setRecherche] = useState("");
+  const [recherche, setRecherche] = useState(depart?.recherche ?? "");
   const [avis, setAvis] = useState<Avis | null>(null);
   const today = todayIso();
   // Les fonctions de relance ont besoin de tous les devis, supprimés compris, pour respecter les refus et la limite par jour.
@@ -52,6 +59,13 @@ export default function App({ store, artisan, entete, actions, children }: Props
   async function faire(ecriture: Ecriture, id: string, texte: string, annuler?: () => Ecriture) {
     const d = store.devis.find((x) => x.id === id)!;
     if ((await ecriture) !== false) setAvis({ texte: `${nomClient(d)} : ${texte}`, annuler });
+  }
+
+  async function envoyer(id: string, message?: Message) {
+    const d = store.devis.find((x) => x.id === id)!;
+    const { ok, texte } = await store.envoyer(id, message);
+    setAvis({ texte: `${nomClient(d)} : ${texte}` });
+    return ok;
   }
 
   async function ajouter(devis: Devis[], texte: string) {
@@ -125,7 +139,9 @@ export default function App({ store, artisan, entete, actions, children }: Props
             onRelance={(id, r) => faire(store.relancer(id, r), id, "relance marquée comme envoyée", () => store.annulerRelance(id, r.date))}
             onStatut={changerStatut}
             onArret={(id) => regler(id, { nePasRelancer: true })}
-            onEnvoi={store.envoyer && ((id) => faire(store.envoyer!(id), id, "relance envoyée"))}
+            envois={envoisDuJour(store.devis, today)}
+            envoiAuto={store.envoiAuto}
+            onEnvoi={envoyer}
           />
         )}
         {vue === "tableau" && <TableauDeBord devis={presents} />}

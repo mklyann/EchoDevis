@@ -5,6 +5,18 @@ import { addDays, daysBetween } from "./dates.js";
 export const CALENDRIER = [1, 3, 7];
 export const CLOTURE_APRES = 14;
 
+// E-mails envoyés par le serveur, par entreprise et par jour. shortcut: Resend gratuit s'arrête à 100 par jour pour tout le site, à relever avec une offre payante.
+export const PLAFOND_JOUR = 20;
+export const envoisDuJour = (list: Devis[], today: string) => list.flatMap((d) => d.relances).filter((r) => r.date === today && (r.envoi_auto || r.validee)).length;
+
+// La tâche du matin (vercel.json) démarre à 7 h UTC, dans l'heure qui suit sur l'offre gratuite de Vercel.
+export function departAutomatique(maintenant: Date) {
+  const depart = new Date(maintenant);
+  depart.setUTCHours(7, 0, 0, 0);
+  const jour = depart > maintenant ? "aujourd'hui" : "demain";
+  return `${jour} entre ${depart.getHours()} h et ${depart.getHours() + 1} h`;
+}
+
 export type Action = { type: "relance"; numero: number; retard: number } | { type: "cloture"; jours: number };
 export type Echeance = { devis: Devis; numero: number; prevue: string; retard: number; decalee: boolean };
 

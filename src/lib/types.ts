@@ -16,8 +16,9 @@ export type Relance = {
   date: string;
   objet: string;
   texte: string;
-  // Envoyée par la tâche du matin, et non depuis la messagerie de l'artisan.
+  // Envoyée par le serveur : sans validation (envoi_auto) ou après validation par l'artisan (validee). Sinon, depuis sa messagerie.
   envoi_auto?: boolean;
+  validee?: boolean;
 };
 
 export type Devis = {

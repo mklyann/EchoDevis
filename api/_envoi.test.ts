@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { addDays } from "../src/lib/dates.js";
+import { PLAFOND_JOUR } from "../src/lib/relances.js";
 import { aujourdhui } from "./_envoi.js";
 import { POST } from "./envoi.js";
 
@@ -15,7 +16,7 @@ vi.mock("./_supabase.js", () => ({
   admin: () => ({
     rpc: async () => ({ data: etat.attente, error: null }),
     from: (table: string) => ({
-      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: etat.entreprise, error: null }) }) }),
+      select: () => ({ eq: () => ({ eq: () => ({ maybeSingle: async () => ({ data: etat.entreprise, error: null }) }) }) }),
       insert: (v: object) => (etat.ecrits.push([table, "insert", v]), { select: () => ({ single: async () => ({ data: { id: "r1" }, error: null }) }) }),
       delete: () => ({ eq: async () => etat.ecrits.push([table, "delete"]) }),
       update: (v: object) => ({ eq: async () => etat.ecrits.push([table, "update", v]) }),
@@ -54,6 +55,27 @@ it("n'envoie jamais sans accord, après suppression, deux fois le même jour, sa
   expect((await demander({ devis: "du" }))[0]).toBe(403);
   expect((await demander({ devis: "du" }, {}))[0]).toBe(401);
   expect(etat.envois).toEqual([]);
+});
+
+it("envoie le message validé tel quel, avec notre lien de désinscription, même sans envoi automatique", async () => {
+  etat.entreprise.envoi_auto = false;
+  const texte = "Bonjour Léa,\n\nToujours partante ?\n\nLien effacé par erreur";
+  expect((await demander({ devis: "du", objet: "Votre fuite\r\nBcc: x@y.fr", texte }))[0]).toBe(200);
+  expect(etat.envois[0]).toMatchObject({ subject: "Votre fuite Bcc: x@y.fr", text: expect.stringMatching(/^Bonjour Léa,[^]*\/api\/desinscription\?d=du$/) });
+  expect(JSON.stringify(etat.envois[0])).not.toMatch(/chodevis/i);
+  expect(etat.ecrits).toMatchObject([["relances", "insert", { devis_id: "du", validee: true }]]);
+  expect(etat.ecrits[0]).not.toMatchObject([, , { envoi_auto: true }]);
+  expect((await demander({ devis: "du", objet: " ", texte }))[0]).toBe(400);
+  expect((await demander({ devis: "refus", objet: "a", texte }))[0]).toBe(409);
+  expect(etat.envois.length).toBe(1);
+});
+
+it("s'arrête au plafond du jour, sans compter les relances de la messagerie", async () => {
+  const faites = (n: number, over: object) => Array.from({ length: n }, (_, i) => ligne(`f${i}`, { relances: [{ date: aujourdhui(), objet: "", texte: "", ...over }] }));
+  etat.entreprise.devis = [ligne("du"), ...faites(PLAFOND_JOUR, { validee: true })];
+  expect((await demander({ devis: "du" }))[0]).toBe(429);
+  etat.entreprise.devis = [ligne("du"), ...faites(PLAFOND_JOUR, {})];
+  expect((await demander({ devis: "du" }))[0]).toBe(200);
 });
 
 it("explique un échec en français et libère la relance", async () => {

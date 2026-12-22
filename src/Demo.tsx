@@ -7,6 +7,9 @@ import Logo from "./components/Logo";
 import Simulation from "./components/Simulation";
 import ApercuClient from "./components/ApercuClient";
 
+// Les preuves de l'accueil ouvrent la démo au bon endroit.
+const LIEN = new URLSearchParams(location.search);
+
 export default function Demo() {
   const store = useDevis();
   const { fenetre, confirmer } = useConfirmation();
@@ -17,6 +20,7 @@ export default function Demo() {
     // Une nouvelle clé remonte l'application : recherche, onglet et brouillons repartent aussi à zéro.
     <App
       key={partie}
+      depart={partie ? undefined : { vue: LIEN.get("vue"), recherche: LIEN.get("q") }}
       store={store}
       artisan={ARTISAN_DEMO}
       entete={

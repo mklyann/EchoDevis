@@ -1,0 +1,109 @@
+import { FormEvent, useState } from "react";
+import ApercuClient from "./components/ApercuClient";
+import Logo from "./components/Logo";
+import PiedDePage from "./components/PiedDePage";
+
+const POINTS = [
+  ["Votre client ne voit que sa marque", "Expéditeur, e-mails, page de désinscription : tout porte le nom, le logo et la couleur de l'artisan. ÉchoDevis n'y apparaît pas."],
+  ["Un seul espace pour tous", "Vous créez chaque entreprise en quelques champs et vous voyez d'un coup d'œil ses relances et ses réponses."],
+  ["Vous fixez votre prix", "Vous vendez la relance de devis sous votre nom, au tarif que vous choisissez."],
+];
+
+export default function Agences() {
+  const [envoi, setEnvoi] = useState<{ ok?: boolean; texte: string } | null>(null);
+
+  async function demander(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const formulaire = e.currentTarget;
+    setEnvoi({ texte: "Envoi en cours..." });
+    const res = await fetch("/api/agence", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(Object.fromEntries(new FormData(formulaire))),
+    }).catch(() => null);
+    const corps = await res?.json().catch(() => null);
+    setEnvoi({ ok: !!res?.ok, texte: corps?.texte ?? "Votre demande n'est pas partie. Vérifiez votre connexion internet, puis réessayez." });
+    if (res?.ok) formulaire.reset();
+  }
+
+  return (
+    <div className="app accueil agences">
+      <header className="entete">
+        <Logo />
+        <nav className="actions">
+          <a className="btn discret" href="/demo">
+            Essayer la démo
+          </a>
+        </nav>
+      </header>
+
+      <section>
+        <h1>Revendez la relance de devis sous votre nom.</h1>
+        <p className="accroche">
+          Pour les agences qui travaillent avec des artisans. Vous gérez les relances de vos clients, leurs propres clients ne voient que leur
+          marque.
+        </p>
+        <a className="btn" href="#pilote">
+          Demander un pilote
+        </a>
+      </section>
+
+      <section>
+        <dl className="garanties">
+          {POINTS.map(([titre, texte]) => (
+            <div key={titre}>
+              <dt>{titre}</dt>
+              <dd className="muted">{texte}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <ApercuClient />
+
+      <section>
+        <h2>À partir de 15 € par client et par mois</h2>
+        <p>Tarif partenaire prévu après la phase de test. Le pilote est gratuit et sans engagement.</p>
+        <h3>Ce que le pilote comprend, et ce qu'il ne comprend pas encore</h3>
+        <ul>
+          <li>Votre agence a un compte, ouvert par nos soins, et gère elle-même les devis et les relances de ses clients artisans.</li>
+          <li>Vos clients artisans n'ont pas encore leur propre accès. L'espace que vous utilisez porte le nom ÉchoDevis.</li>
+          <li>Il n'y a pas de facturation : rien ne vous est demandé pendant le pilote.</li>
+        </ul>
+      </section>
+
+      <section id="pilote" className="etroit">
+        <h2>Demander un pilote</h2>
+        <form className="pile-form" onSubmit={demander}>
+          <label>
+            Nom de l'agence
+            <input name="agence" required maxLength={100} autoComplete="organization" />
+          </label>
+          <label>
+            Adresse e-mail
+            <input name="email" type="email" required maxLength={200} autoComplete="email" />
+          </label>
+          <label>
+            Nombre de clients artisans (facultatif)
+            <input name="clients" maxLength={50} />
+          </label>
+          <label>
+            Message (facultatif)
+            <textarea name="message" rows={4} maxLength={2000} />
+          </label>
+          <button className="btn" disabled={!!envoi && envoi.ok === undefined}>
+            Envoyer la demande
+          </button>
+          <p role="status" className={envoi?.ok === false ? "erreur" : undefined}>
+            {envoi?.texte}
+          </p>
+          <p className="muted petit">
+            Ces informations servent seulement à vous répondre. Voir la page <a href="/confidentialite">Confidentialité</a>.
+          </p>
+        </form>
+      </section>
+
+      <PiedDePage />
+    </div>
+  );
+}

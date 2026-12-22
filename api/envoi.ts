@@ -1,25 +1,36 @@
 import { admin, compteConnecte } from "./_supabase.js";
 import { raisonEchec } from "./_courriel.js";
 import { AVEC_DEVIS, AvecDevis, aujourdhui, envoyerRelances, envoyerTest } from "./_envoi.js";
+import { PLAFOND_JOUR } from "../src/lib/relances.js";
 import { formatAttente } from "../src/lib/connexion.js";
 
 const reponse = (texte: string, status = 200) => Response.json({ texte }, { status });
 
-// Envoi demandé par l'artisan : la relance due d'un devis, ou un e-mail de test vers sa propre adresse.
+// Le message relu par l'artisan. L'objet tient sur une ligne : un retour à la ligne y ajouterait des en-têtes.
+function lireMessage(objet: unknown, texte: unknown) {
+  if (typeof objet !== "string" || typeof texte !== "string") return null;
+  const message = { objet: objet.replace(/\s+/g, " ").trim(), texte: texte.trim() };
+  return message.objet && message.texte && message.objet.length <= 200 && message.texte.length <= 5000 ? message : null;
+}
+
+// Envoi demandé par l'artisan : la relance due d'un devis, avec le message qu'il vient de valider, ou un e-mail de test vers sa propre adresse.
 export async function POST(request: Request) {
-  const { devis } = (await request.json().catch(() => null)) ?? {};
+  const { entreprise, devis, objet, texte } = (await request.json().catch(() => null)) ?? {};
   const db = admin();
   const compte = await compteConnecte(request, db);
   if (!compte) return reponse("Votre session a expiré. Reconnectez-vous, puis réessayez.", 401);
   if (!process.env.RESEND_API_KEY || !process.env.RESEND_FROM) return reponse("L'envoi d'e-mails n'est pas encore configuré.", 503);
 
-  const { data, error } = await db.from("entreprises").select(AVEC_DEVIS).eq("proprietaire", compte.id).maybeSingle();
+  const { data, error } = await db.from("entreprises").select(AVEC_DEVIS).eq("proprietaire", compte.id).eq("id", String(entreprise)).maybeSingle();
   if (error || !data) return reponse("L'envoi n'a pas abouti, rien n'est parti. Réessayez.", 500);
   const e = data as AvecDevis;
 
   if (devis) {
-    if (!e.envoi_auto) return reponse("Activez d'abord l'envoi automatique dans les réglages.", 403);
-    const { envoyees, raison } = await envoyerRelances(db, e, aujourdhui(), String(devis));
+    const valide = objet === undefined && texte === undefined ? undefined : lireMessage(objet, texte);
+    if (valide === null) return reponse("Le message n'est pas parti : il faut un objet (200 caractères au plus) et un texte (5 000 au plus).", 400);
+    if (!valide && !e.envoi_auto) return reponse("Rien n'est parti : relisez la relance et validez-la.", 403);
+    const { envoyees, raison, plafond } = await envoyerRelances(db, e, aujourdhui(), String(devis), valide);
+    if (plafond) return reponse(`Rien n'est parti : les ${PLAFOND_JOUR} envois du jour sont faits. Cette relance reste à faire demain.`, 429);
     if (envoyees) return reponse("relance envoyée");
     return raison
       ? reponse(`La relance n'est pas partie. ${raison}`, 502)

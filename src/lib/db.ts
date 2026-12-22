@@ -27,6 +27,7 @@ export type LigneDevis = {
 };
 export type Entreprise = {
   id: string;
+  proprietaire: string;
   nom: string;
   signataire: string;
   telephone: string;

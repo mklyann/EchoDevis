@@ -1,4 +1,5 @@
 import { admin } from "./_supabase.js";
+import { alerter } from "./_alerte.js";
 import { AVEC_DEVIS, AvecDevis, aujourdhui, envoyerRelances } from "./_envoi.js";
 
 // Appelée chaque matin par Vercel Cron (voir vercel.json).
@@ -17,9 +18,10 @@ export async function GET(request: Request) {
 
   const total = { envoyees: 0, erreurs: 0 };
   for (const e of data as AvecDevis[]) {
-    const { envoyees, erreurs } = await envoyerRelances(db, e, aujourdhui());
+    const { envoyees, erreurs, echecs } = await envoyerRelances(db, e, aujourdhui());
     total.envoyees += envoyees;
     total.erreurs += erreurs;
+    if (echecs.length) await alerter(db, e, echecs.length > 1 ? `${echecs.length} relances ne sont pas parties` : "une relance n'est pas partie", echecs);
   }
   return Response.json(total);
 }

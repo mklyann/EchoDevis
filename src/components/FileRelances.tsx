@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Artisan, Brouillon, Devis, Relance, Statut } from "../lib/types";
-import { Action, Echeance } from "../lib/relances";
+import { Action, Echeance, PLAFOND_JOUR, departAutomatique } from "../lib/relances";
+import type { Message } from "../App";
 import { formatDate } from "../lib/dates";
 import { formatEuros, nomClient, pluriel } from "../lib/format";
 import { estDemo, lienDesinscription, mailto } from "../lib/modeles";
@@ -20,11 +21,13 @@ type Props = {
   onRelance: (id: string, relance: Relance) => void;
   onStatut: (id: string, statut: Statut) => void;
   onArret: (id: string) => void;
-  // Seulement si l'envoi automatique est activé.
-  onEnvoi?: (id: string) => Promise<void>;
+  // E-mails déjà envoyés aujourd'hui par le serveur.
+  envois: number;
+  envoiAuto: boolean;
+  onEnvoi: (id: string, message?: Message) => Promise<boolean>;
 };
 
-export default function FileRelances({ file: toutes, aVenir: suite, today, recherche, onRecherche, artisan, onRelance, onStatut, onArret, onEnvoi }: Props) {
+export default function FileRelances({ file: toutes, aVenir: suite, today, recherche, onRecherche, artisan, onRelance, onStatut, onArret, envois, envoiAuto, onEnvoi }: Props) {
   const file = toutes.filter((x) => correspond(x.devis, recherche));
   const aVenir = suite.filter((x) => correspond(x.devis, recherche));
   // null : rédaction en cours
@@ -52,10 +55,20 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
     setTimeout(() => setCopie((c) => (c?.id === id ? null : c)), 2000);
   }
 
+  const oublier = (id: string) => setBrouillons(({ [id]: _, ...reste }) => reste);
+
   function envoyee(devis: Devis, b: Brouillon) {
     onRelance(devis.id, { date: today, objet: b.objet, texte: b.texte });
-    setBrouillons(({ [devis.id]: _, ...reste }) => reste);
+    oublier(devis.id);
   }
+
+  async function envoyer(id: string, message?: Message) {
+    setEnvoi(id);
+    if (await onEnvoi(id, message)) oublier(id);
+    setEnvoi("");
+  }
+
+  const complet = envois >= PLAFOND_JOUR;
 
   const relances = file.filter((x) => x.action.type === "relance");
 
@@ -77,6 +90,10 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
         <div className="barre">
           <p>
             {pluriel(relances.length, "relance")} à envoyer, {file.length - relances.length} devis à classer.
+            <span className="muted petit envois">
+              Envois par ÉchoDevis aujourd'hui : {envois} sur {PLAFOND_JOUR}
+              {complet ? ". Les suivants partiront demain, ou dès maintenant depuis votre messagerie." : `, il en reste ${PLAFOND_JOUR - envois}.`}
+            </span>
           </p>
           <button className="btn" onClick={() => preparer(file)} disabled={relances.every((x) => x.devis.id in brouillons)}>
             Préparer toutes les relances
@@ -115,6 +132,11 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
 
               {b && (
                 <div className="brouillon">
+                  <p>
+                    À {devis.client.email}.{" "}
+                    <strong>{envoiAuto ? `Départ automatique prévu ${departAutomatique(new Date())}, avec un texte rédigé à ce moment-là.` : "Part seulement quand vous validez."}</strong>
+                    {envoiAuto && " Pour envoyer votre version, validez-la avant."}
+                  </p>
                   <label>
                     Objet
                     <input value={b.objet} onChange={(e) => modifier(devis.id, "objet", e.target.value)} />
@@ -130,6 +152,13 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
                         Essayer le lien de désinscription, comme le client
                       </a>
                     )}
+                  </p>
+                  <p className="petit autrement">
+                    Pour l'envoyer vous-même :{" "}
+                    <button className="lien" onClick={() => copier(devis.id, b.texte)} aria-live="polite">
+                      {copie?.id !== devis.id ? "Copier le message" : copie.ok ? "Copié" : "Copie impossible"}
+                    </button>{" "}
+                    <a href={mailto(devis, b)}>Ouvrir dans la messagerie</a>
                   </p>
                 </div>
               )}
@@ -153,32 +182,25 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
                   </button>
                 ) : b ? (
                   <>
-                    <button className="btn discret" onClick={() => copier(devis.id, b.texte)} aria-live="polite">
-                      {copie?.id !== devis.id ? "Copier" : copie.ok ? "Copié" : "Copie impossible"}
-                    </button>
-                    <a className="btn discret" href={mailto(devis, b)}>
-                      Ouvrir dans la messagerie
-                    </a>
-                    <button className="btn" onClick={() => envoyee(devis, b)}>
+                    <button className="btn discret" disabled={!!envoi} onClick={() => envoyee(devis, b)}>
                       Marquer comme envoyée
+                    </button>
+                    <button className="btn" disabled={!!envoi || complet} onClick={() => envoyer(devis.id, { objet: b.objet, texte: b.texte })}>
+                      {envoi === devis.id ? "Envoi..." : "Valider et envoyer"}
                     </button>
                   </>
                 ) : (
                   <>
-                    {onEnvoi && (
+                    {envoiAuto && (
                       <button
                         className="btn discret"
-                        disabled={!!envoi}
+                        disabled={!!envoi || complet}
                         onClick={() =>
                           confirmer({
                             titre: "Envoyer la relance maintenant ?",
                             texte: `La relance ${action.numero} sur 3 du devis ${devis.numero} part tout de suite à ${nomClient(devis)}, ${devis.client.email}, avec le texte de l'envoi automatique. Un e-mail envoyé ne peut pas être annulé.`,
                             action: "Envoyer maintenant",
-                            onConfirmer: async () => {
-                              setEnvoi(devis.id);
-                              await onEnvoi(devis.id);
-                              setEnvoi("");
-                            },
+                            onConfirmer: () => envoyer(devis.id),
                           })
                         }
                       >

@@ -41,11 +41,16 @@ const CONFIDENTIALITE = (
     <p>
       Pour éviter les abus, l'adresse e-mail et l'adresse IP de chaque demande de connexion sont gardées un jour, puis effacées.
     </p>
+    <h2>Les agences</h2>
+    <p>
+      Une demande de pilote (nom de l'agence, e-mail, message) nous arrive par e-mail et sert seulement à y répondre. Une agence pilote gère
+      les devis de ses clients artisans depuis son compte : elle voit donc leurs données.
+    </p>
     <h2>Prestataires</h2>
     <ul>
       <li>Supabase : base de données et comptes.</li>
       <li>Vercel : hébergement du site et de la tâche d'envoi du matin.</li>
-      <li>Resend : envoi des e-mails de connexion, et des relances si l'artisan active l'envoi automatique.</li>
+      <li>Resend : envoi des e-mails de connexion, des relances que l'artisan valide ou laisse partir automatiquement, des alertes et des demandes de pilote.</li>
       <li>Anthropic (Claude) : rédaction des relances, si elle est activée. L'adresse e-mail du client ne lui est jamais transmise.</li>
     </ul>
     <h2>Durée et droits</h2>
@@ -54,6 +59,54 @@ const CONFIDENTIALITE = (
       envoyé et pour ne plus écrire à un client qui a refusé. Supprimer le compte supprime toutes ses données. Vous pouvez demander l'accès,
       la correction ou la suppression de vos données en écrivant à <a href={`mailto:${CONTACT}`}>{CONTACT}</a>,
       et saisir la CNIL si la réponse ne vous convient pas.
+    </p>
+  </>
+);
+
+const CONFIANCE = (
+  <>
+    <h1>Relancer sans déranger, et pouvoir le montrer</h1>
+    <p>
+      Cette page explique ce que fait ÉchoDevis. Ce n'est pas un conseil juridique, et aucun outil ne peut garantir votre conformité à votre
+      place.
+    </p>
+    <h2>Pourquoi l'accord du client</h2>
+    <p>
+      Pour écrire à un particulier par e-mail dans un but commercial, la CNIL demande en principe{" "}
+      <a href="https://www.cnil.fr/fr/la-prospection-commerciale-par-courrier-electronique">son accord préalable</a>. Sa page ne parle pas du
+      cas d'un devis que le client a demandé. Dans le doute, ÉchoDevis retient la règle la plus prudente : sans accord noté, rien ne part.
+    </p>
+    <h2>Ce que l'accord change</h2>
+    <p>
+      C'est vous qui recueillez l'accord, au moment de la demande de devis, puis qui cochez la case. Un devis sans accord reste dans votre
+      liste mais n'entre jamais dans les relances, même s'il vient d'un import. ÉchoDevis ne peut pas vérifier que le client a dit oui :
+      gardez-en une trace.
+    </p>
+    <h2>Comment le client arrête</h2>
+    <p>
+      Chaque relance se termine par un lien personnel. La page s'ouvre au nom de votre entreprise et le client confirme, pour ce devis ou pour
+      tous. Ouvrir le lien ne suffit pas : certains antivirus ouvrent les liens tout seuls et le désinscriraient sans lui.
+    </p>
+    <h2>Ce qui est gardé, et combien de temps</h2>
+    <p>
+      Vos devis et vos relances sont gardés tant que votre compte existe. Un devis supprimé après une relance reste dans le journal, comme
+      preuve de ce qui a été envoyé. Supprimer le compte efface tout. Le journal s'exporte en CSV.
+    </p>
+    <h2>Où sont les données</h2>
+    <p>
+      La base de données est en Europe, chez Supabase. Le site (Vercel), l'envoi des e-mails (Resend) et la rédaction (Anthropic) passent par
+      des entreprises américaines : des données peuvent donc être traitées hors d'Europe pendant ces étapes.
+    </p>
+    <h2>Ce que reçoit l'IA</h2>
+    <p>
+      Pour rédiger une relance, l'IA reçoit le prénom, le nom et la ville du client, les travaux, le montant et la date du devis, ainsi que
+      votre signature. Elle ne reçoit jamais l'adresse e-mail du client. Si l'IA n'est pas activée, le message vient d'un modèle et rien ne
+      lui est transmis.
+    </p>
+    <h2>Avant un usage commercial</h2>
+    <p>
+      Ces règles et nos textes doivent encore être validés par un juriste avant tout usage commercial. Voir aussi{" "}
+      <a href="/confidentialite">Confidentialité</a> et <a href="/cgu">Conditions d'utilisation</a>.
     </p>
   </>
 );
@@ -125,6 +178,7 @@ const PAGES = {
   cgu: CGU,
   introuvable: INTROUVABLE,
   confidentialite: CONFIDENTIALITE,
+  confiance: CONFIANCE,
   fonctionnement: (
     <>
       <h1>Fonctionnement et données</h1>

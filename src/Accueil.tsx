@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
 import { todayIso } from "./lib/dates";
-import { genererDemo, ARTISAN_DEMO } from "./lib/demo";
+import { nomClient } from "./lib/format";
+import { echeances } from "./lib/relances";
+import { genererDemo, ARTISAN_DEMO, SANS_ACCORD } from "./lib/demo";
 import { statistiques } from "./lib/stats";
-import { desinscription, lienDesinscription, relanceModele } from "./lib/modeles";
+import { ID_SIMULATION, desinscription, lienDesinscription, relanceModele } from "./lib/modeles";
 import { Rapport } from "./components/TableauDeBord";
 import Logo from "./components/Logo";
 import { DEMANDE_ACCES } from "./lib/contact";
@@ -20,10 +22,14 @@ const ETAPES = [
   ["Signaler la réponse", "Un clic, et le client ne reçoit plus rien."],
 ];
 
-const GARANTIES = [
-  ["Avec l'accord du client", "Un devis enregistré sans son accord n'est jamais relancé."],
-  ["Trois relances, pas plus", "Et jamais plus d'une par jour pour un même client."],
-  ["Le client peut dire stop", "Chaque message se termine par un lien personnel, pour ce devis ou pour tous."],
+const lienDemo = (vue: string, q = "") => `/demo?${new URLSearchParams({ vue, q })}`;
+const decalee = echeances(demo, todayIso()).find((e) => e.decalee);
+
+const PREUVES = [
+  ["Pas d'accord, pas de relance", "Un devis enregistré sans l'accord du client n'est jamais relancé, même s'il vient d'un import.", "Voir un devis sans accord", lienDemo("devis", nomClient({ client: SANS_ACCORD }))],
+  ["Le client arrête quand il veut", "Pour ce devis ou pour tous, sur une page au nom de votre entreprise. Il confirme lui-même : un antivirus qui ouvre le lien n'arrête rien.", "Essayer la désinscription", lienDesinscription(ID_SIMULATION)],
+  ["Une relance par jour au plus", "Un client qui a deux devis reçoit la seconde relance le lendemain. La prochaine date est toujours affichée.", "Voir une relance décalée", lienDemo("relances", decalee && nomClient(decalee.devis))],
+  ["Un journal de tout ce qui part", "Manuel ou automatique, envoyé, refusé ou arrêté. Il survit à la suppression d'un devis et s'exporte en CSV.", "Ouvrir le journal", lienDemo("journal")],
 ];
 
 export default function Accueil() {
@@ -134,18 +140,41 @@ export default function Accueil() {
       </section>
 
       <section>
-        <h2>Vos clients ne sont jamais harcelés</h2>
-        <dl className="garanties">
-          {GARANTIES.map(([titre, texte]) => (
+        <h2>Sans l'accord de votre client, rien ne part</h2>
+        <dl className="garanties preuves">
+          {PREUVES.map(([titre, texte, action, lien]) => (
             <div key={titre}>
               <dt>{titre}</dt>
               <dd className="muted">{texte}</dd>
+              <dd>
+                <a href={lien}>{action}</a>
+              </dd>
             </div>
           ))}
         </dl>
         <p>
-          <a href="/fonctionnement">Cadre légal, données et limites actuelles</a>
+          <a href="/confiance">Accord, données et IA : comment ça marche</a>
         </p>
+      </section>
+
+      <section className="deux">
+        <div>
+          <h2>Vous gardez la main</h2>
+          <p>
+            Par défaut, vous validez chaque relance : le message complet s'affiche, vous le modifiez, et rien ne part sans votre clic. L'envoi
+            automatique est un choix, que vous pouvez annuler à tout moment.
+          </p>
+          <p>
+            <a href="/demo">Valider une relance dans la démo</a>
+          </p>
+        </div>
+        <div>
+          <h2>Vous êtes une agence ?</h2>
+          <p>Proposez la relance de devis à vos clients artisans, sous leur marque et à votre prix.</p>
+          <p>
+            <a href="/agences">Voir l'offre pour les agences</a>
+          </p>
+        </div>
       </section>
 
       <section className="appel bande">

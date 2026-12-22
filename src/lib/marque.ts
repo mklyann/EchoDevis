@@ -5,7 +5,7 @@ export type Marque = { nom: string; couleur: string; logoUrl?: string | null };
 export const NUMERO_TEST = "D-0000 (exemple)";
 
 const ENTITES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-const echapper = (s: string) => s.replace(/[&<>"']/g, (c) => ENTITES[c]);
+export const echapper = (s: string) => s.replace(/[&<>"']/g, (c) => ENTITES[c]);
 
 const couleurSure = (c: string) => (/^#[0-9a-f]{6}$/i.test(c) ? c : "#0b1b3a");
 

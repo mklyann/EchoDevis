@@ -2,11 +2,14 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 const ID = "00000000-0000-4000-8000-000000000001";
 let appels: [string, ...unknown[]][] = [];
+let deja = false;
+const alerter = vi.hoisted(() => vi.fn());
+vi.mock("./_alerte.js", () => ({ alerter }));
 
 // Faux client Supabase : note chaque appel et renvoie toujours le même devis.
 vi.mock("./_supabase.js", () => ({
   admin: () => {
-    const data = { numero: "D-1", client_email: "a_b@exemple.fr", entreprise_id: "e1", desinscrit: false, entreprises: { nom: "Morel", couleur: "#14708a", logo_url: null } };
+    const data = { numero: "D-1", client_email: "a_b@exemple.fr", entreprise_id: "e1", client_prenom: "Léa", client_nom: "Roux", desinscrit: deja, desinscrit_tout: deja, entreprises: { nom: "Morel", couleur: "#14708a", logo_url: null } };
     const requete: object = new Proxy({}, {
       get: (_, nom: string) =>
         nom === "then"
@@ -25,6 +28,8 @@ const modifications = () => appels.filter(([nom]) => nom === "update");
 
 beforeEach(() => {
   appels = [];
+  deja = false;
+  alerter.mockClear();
 });
 
 it("ouvrir le lien sans confirmer ne change rien", async () => {
@@ -45,6 +50,17 @@ it("l'option globale vise tous les devis du client dans la même entreprise", as
   expect(html).toContain("Toutes les relances sont arrêtées");
   expect(modifications()).toEqual([["update", { desinscrit: true, desinscrit_tout: true }]]);
   expect(appels.slice(-2)).toEqual([["eq", "entreprise_id", "e1"], ["ilike", "client_email", "a\\_b@exemple.fr"]]);
+});
+
+it("prévient l'artisan une seule fois", async () => {
+  await GET(new Request(url));
+  expect(alerter).not.toHaveBeenCalled();
+  await confirmer("devis");
+  expect(alerter.mock.calls[0][3]).toMatchObject([{ numero: "D-1", texte: expect.stringContaining("Léa Roux") }]);
+  deja = true;
+  await confirmer("devis");
+  await confirmer("tout");
+  expect(alerter).toHaveBeenCalledTimes(1);
 });
 
 it("refuse une demande incomplète", async () => {

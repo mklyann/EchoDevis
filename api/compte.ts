@@ -9,10 +9,12 @@ export async function DELETE(request: Request) {
 
   // L'abonnement s'arrête d'abord : un compte effacé ne doit plus jamais être débité.
   if (paiementOuvert()) {
-    const { data, error } = await db.from("entreprises").select("abonnements(client_stripe)").eq("proprietaire", compte.id).maybeSingle();
-    const client = (data?.abonnements as unknown as { client_stripe: string } | null)?.client_stripe;
-    const arrete = !error && (!client || (await stripe("DELETE", `customers/${client}`).then(() => true, () => false)));
-    if (!arrete) return new Response("Suppression impossible", { status: 502 });
+    const { data, error } = await db.from("entreprises").select("abonnements(client_stripe)").eq("proprietaire", compte.id);
+    if (error) return new Response("Suppression impossible", { status: 502 });
+    for (const e of data) {
+      const client = (e.abonnements as unknown as { client_stripe: string } | null)?.client_stripe;
+      if (client && !(await stripe("DELETE", `customers/${client}`).then(() => true, () => false))) return new Response("Suppression impossible", { status: 502 });
+    }
   }
 
   const { error } = await db.auth.admin.deleteUser(compte.id);

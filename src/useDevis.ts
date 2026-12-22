@@ -5,6 +5,7 @@ import { todayIso } from "./lib/dates";
 import { estDemo } from "./lib/modeles";
 import { cleClient } from "./lib/relances";
 import { aUnHistorique } from "./lib/journal";
+import type { Envoi, Message } from "./App";
 
 const KEY = "relance-devis:v2";
 
@@ -41,6 +42,12 @@ export function useDevis() {
     devis,
     reprise,
     ajouter: (devis: Devis[]) => setDevis((list) => [...devis.map(marquerDemo), ...list]),
+    envoiAuto: false,
+    // Rien ne part de la démo : la relance est seulement notée, comme le ferait le serveur.
+    envoyer: async (id: string, message?: Message): Promise<Envoi> => {
+      if (message) modifier(id, (d) => ({ ...d, relances: [...d.relances, { ...message, date: todayIso(), validee: true }] }));
+      return { ok: true, texte: "relance validée. Dans la démo, aucun e-mail ne part." };
+    },
     relancer: (id: string, relance: Relance) => modifier(id, (d) => ({ ...d, relances: [...d.relances, relance] })),
     annulerRelance: (id: string, date: string) => modifier(id, (d) => ({ ...d, relances: d.relances.filter((r) => r.date !== date) })),
     changerStatut: (id: string, statut: Statut, dateReponse = aRepondu(statut) ? todayIso() : undefined) =>

@@ -4,11 +4,13 @@ import { DELETE } from "./compte.js";
 
 const supprimer = vi.fn(async () => ({ error: null }));
 vi.mock("./_supabase.js", () => {
-  const requete = {
+  const entreprise = { id: "e1", nom: "Morel", abonnements: { client_stripe: "cus_1" } };
+  // Attendue telle quelle, la requête renvoie une liste ; avec maybeSingle, une seule ligne.
+  const requete = Object.assign(Promise.resolve({ data: [entreprise], error: null }), {
     select: () => requete,
     eq: () => requete,
-    maybeSingle: async () => ({ data: { id: "e1", nom: "Morel", abonnements: { client_stripe: "cus_1" } }, error: null }),
-  };
+    maybeSingle: async () => ({ data: entreprise, error: null }),
+  }) as unknown as Record<string, () => unknown>;
   return { admin: () => ({ from: () => requete, auth: { admin: { deleteUser: supprimer } } }), compteConnecte: async () => ({ id: "u1", email: "a@exemple.fr" }) };
 });
 

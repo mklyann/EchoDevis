@@ -5,7 +5,10 @@ import { ERREUR_BASE, Entreprise } from "./lib/db";
 import { demanderEnvoi, useDevisSupabase } from "./useDevisSupabase";
 import { CODE_PERIME, LIEN_PERIME, VALIDITE_MINUTES, emailValide, erreurConnexion, formatAttente, lireDemande } from "./lib/connexion";
 import { DEMANDE_ACCES } from "./lib/contact";
-import App from "./App";
+import { todayIso } from "./lib/dates";
+import { PLAFOND_JOUR } from "./lib/relances";
+import App, { Depart } from "./App";
+import EspaceAgence, { Agence } from "./components/EspaceAgence";
 import { useConfirmation } from "./components/Confirmation";
 import Abonnement from "./components/Abonnement";
 import Logo from "./components/Logo";
@@ -14,6 +17,9 @@ import PiedDePage from "./components/PiedDePage";
 // Lu avant que Supabase ne nettoie l'adresse. Après le # : notre jeton et l'adresse e-mail, ou l'erreur d'un lien envoyé par Supabase.
 const LIEN = new URLSearchParams(location.hash.slice(1));
 const DEMANDE = "echodevis:demande";
+// Lien d'une alerte : l'entreprise et le devis à ouvrir.
+const VERS = new URLSearchParams(location.search);
+const NOUVELLE = "nouvelle";
 
 export default function Espace() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
@@ -216,26 +222,39 @@ function Connexion({ db }: { db: SupabaseClient }) {
 }
 
 function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session }) {
-  const [entreprise, setEntreprise] = useState<Entreprise | null | undefined>(undefined);
+  const [entreprises, setEntreprises] = useState<Entreprise[] | null>(null);
+  const [agence, setAgence] = useState<Agence | null>(null);
+  // L'entreprise ouverte. Une agence peut aussi être sur sa liste (null) ou en train d'en créer une.
+  const [ouverte, setOuverte] = useState<string | null>(VERS.get("entreprise"));
+  const [depart, setDepart] = useState<Depart | undefined>(() => (VERS.has("devis") ? { vue: "devis", recherche: VERS.get("devis") } : undefined));
   const [reglages, setReglages] = useState(false);
   const [test, setTest] = useState<{ texte: string; ok?: boolean } | null>(null);
   const { fenetre, confirmer } = useConfirmation();
   const [erreur, setErreur] = useState("");
 
   useEffect(() => {
-    db.from("entreprises")
-      .select("*")
-      .maybeSingle()
-      .then(({ data, error }) => {
-        setErreur(error ? ERREUR_BASE : "");
-        setEntreprise(data);
-      });
+    // Sans la table des agences (base pas encore à jour), le compte est celui d'une entreprise seule.
+    Promise.all([db.from("entreprises").select("*").order("nom"), db.from("agences").select("nom").maybeSingle()]).then(([liste, a]) => {
+      setErreur(liste.error ? ERREUR_BASE : "");
+      setAgence(a.data);
+      setEntreprises(liste.data);
+    });
   }, [db]);
+
+  const entreprise = entreprises?.find((e) => e.id === ouverte) ?? (agence ? undefined : entreprises?.[0]);
+
+  function aller(id: string | null) {
+    setOuverte(id);
+    setReglages(false);
+    setDepart(undefined);
+    setTest(null);
+    setErreur("");
+  }
 
   async function enregistrer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
-    const valeurs = { ...f, logo_url: f.logo_url || null, envoi_auto: f.envoi_auto === "on" };
+    const valeurs = { ...f, logo_url: f.logo_url || null, envoi_auto: f.envoi_auto === "oui" };
     const table = db.from("entreprises");
     const { data, error } = await (
       entreprise ? table.update(valeurs).eq("id", entreprise.id) : table.insert({ ...valeurs, proprietaire: session.user.id })
@@ -244,8 +263,8 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
       .single();
     setErreur(error ? ERREUR_BASE : "");
     if (!data) return;
-    setEntreprise(data);
-    setReglages(false);
+    setEntreprises([...entreprises!.filter((x) => x.id !== data.id), data].sort((a, b) => a.nom.localeCompare(b.nom)));
+    aller(data.id);
   }
 
   async function supprimerCompte() {
@@ -256,19 +275,59 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
 
   async function envoyerTest() {
     setTest({ texte: "Envoi en cours..." });
-    setTest(await demanderEnvoi(db));
+    setTest(await demanderEnvoi(db, entreprise!.id));
   }
 
-  if (entreprise === undefined) return <Cadre>Chargement...</Cadre>;
-  if (entreprise && !reglages) return <Tableau db={db} entreprise={entreprise} onReglages={() => setReglages(true)} />;
+  if (!entreprises) return <Cadre>{erreur || "Chargement..."}</Cadre>;
+
+  const suppression = (
+    <p style={{ marginTop: 32 }}>
+      <button
+        className="lien sans-accord"
+        onClick={() =>
+          confirmer({
+            titre: "Supprimer votre compte ?",
+            texte: `${agence ? "Toutes les entreprises de votre agence, leurs" : "Votre entreprise, tous vos"} devis, leurs relances et le journal seront effacés. Cette action est définitive.`,
+            action: "Supprimer mon compte",
+            onConfirmer: supprimerCompte,
+          })
+        }
+      >
+        Supprimer mon compte et toutes mes données
+      </button>
+    </p>
+  );
+
+  if (entreprise && !reglages)
+    return (
+      <Tableau
+        key={entreprise.id}
+        db={db}
+        entreprise={entreprise}
+        depart={depart}
+        onReglages={() => {
+          setDepart(undefined);
+          setReglages(true);
+        }}
+        onListe={agence ? () => aller(null) : undefined}
+      />
+    );
+  if (agence && !entreprise && ouverte !== NOUVELLE)
+    return (
+      <EspaceAgence db={db} agence={agence} entreprises={entreprises} onOuvrir={aller} onCreer={() => aller(NOUVELLE)}>
+        {erreur && <p className="erreur">{erreur}</p>}
+        {suppression}
+        {fenetre}
+      </EspaceAgence>
+    );
 
   return (
     <Cadre>
-      <h1>{entreprise ? "Réglages" : "Votre entreprise"}</h1>
-      <p className="muted">Ces informations signent les relances et habillent votre espace, les e-mails automatiques et la page de désinscription.</p>
+      <h1>{entreprise ? "Réglages" : agence ? "Nouvelle entreprise cliente" : "Votre entreprise"}</h1>
+      <p className="muted">Ces informations signent les relances et habillent l'espace, les e-mails automatiques et la page de désinscription.</p>
       <form className="pile-form" onSubmit={enregistrer}>
         <label>
-          Nom de l'entreprise
+          Nom de l'entreprise, affiché comme expéditeur
           <input name="nom" required defaultValue={entreprise?.nom} />
         </label>
         <label>
@@ -281,7 +340,7 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
         </label>
         <label>
           Adresse qui reçoit les réponses des clients
-          <input name="email_reponse" type="email" required defaultValue={entreprise?.email_reponse ?? session.user.email} />
+          <input name="email_reponse" type="email" required defaultValue={entreprise?.email_reponse ?? (agence ? "" : session.user.email)} />
         </label>
         <label>
           Logo (adresse d'une image, facultatif)
@@ -291,13 +350,30 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
           Couleur
           <input name="couleur" type="color" defaultValue={entreprise?.couleur ?? "#1f5f4a"} />
         </label>
-        <label className="case">
-          <input name="envoi_auto" type="checkbox" defaultChecked={entreprise?.envoi_auto} />
-          Envoyer les relances automatiquement chaque matin (seulement aux clients qui ont donné leur accord)
-        </label>
+        <fieldset className="modes">
+          <legend>Départ des relances</legend>
+          <label>
+            <input type="radio" name="envoi_auto" value="non" defaultChecked={!entreprise?.envoi_auto} />
+            <span>
+              <strong>Je valide chaque relance</strong>
+              <br />
+              ÉchoDevis prépare le message, vous le relisez et rien ne part sans votre clic.
+            </span>
+          </label>
+          <label>
+            <input type="radio" name="envoi_auto" value="oui" defaultChecked={entreprise?.envoi_auto} />
+            <span>
+              <strong>Envoi automatique</strong>
+              <br />
+              Les relances dues partent chaque matin entre 8 h et 10 h (heure de Paris), seulement aux clients qui ont donné leur accord.
+            </span>
+          </label>
+          <p className="muted petit">Vous pouvez changer à tout moment : devis, relances et journal sont conservés.</p>
+        </fieldset>
+        {entreprise && <Plafond db={db} entreprise={entreprise.id} />}
         <button className="btn">{entreprise ? "Enregistrer" : "Créer mon espace"}</button>
-        {entreprise && (
-          <button type="button" className="btn discret" onClick={() => setReglages(false)}>
+        {(entreprise || agence) && (
+          <button type="button" className="btn discret" onClick={() => (entreprise ? setReglages(false) : aller(null))}>
             Annuler
           </button>
         )}
@@ -318,46 +394,60 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
           </p>
         </section>
       )}
-      {entreprise && <Abonnement jeton={session.access_token} />}
-      <p style={{ marginTop: 32 }}>
-        <button
-          className="lien sans-accord"
-          onClick={() =>
-            confirmer({
-              titre: "Supprimer votre compte ?",
-              texte: "Votre entreprise, tous vos devis, leurs relances et le journal seront effacés. Cette action est définitive.",
-              action: "Supprimer mon compte",
-              onConfirmer: supprimerCompte,
-            })
-          }
-        >
-          Supprimer mon compte et toutes mes données
-        </button>
-      </p>
+      {entreprise && !agence && <Abonnement jeton={session.access_token} />}
+      {!agence && suppression}
       {fenetre}
     </Cadre>
   );
 }
 
-function Tableau({ db, entreprise, onReglages }: { db: SupabaseClient; entreprise: Entreprise; onReglages: () => void }) {
+function Plafond({ db, entreprise }: { db: SupabaseClient; entreprise: string }) {
+  const [envois, setEnvois] = useState<number | null>(null);
+
+  useEffect(() => {
+    db.from("relances")
+      .select("id, devis!inner(entreprise_id)", { count: "exact", head: true })
+      .eq("devis.entreprise_id", entreprise)
+      .eq("date", todayIso())
+      .or("envoi_auto.eq.true,validee.eq.true")
+      .then(({ count }) => setEnvois(count));
+  }, [db, entreprise]);
+
+  return (
+    <p className="muted petit">
+      Plafond : {PLAFOND_JOUR} e-mails de relance par jour pour cette entreprise
+      {envois !== null && `. Aujourd'hui, ${envois} envoyé${envois > 1 ? "s" : ""}, il en reste ${Math.max(0, PLAFOND_JOUR - envois)}`}.
+    </p>
+  );
+}
+
+type TableauProps = { db: SupabaseClient; entreprise: Entreprise; depart?: Depart; onReglages: () => void; onListe?: () => void };
+
+function Tableau({ db, entreprise, depart, onReglages, onListe }: TableauProps) {
   const store = useDevisSupabase(db, entreprise);
 
   return (
     <div style={{ "--accent": entreprise.couleur, "--bouton": entreprise.couleur, "--bouton-texte": "#fff" } as CSSProperties}>
       <App
         store={store}
+        depart={depart}
         artisan={{ entreprise: entreprise.nom, signataire: entreprise.signataire, telephone: entreprise.telephone }}
         entete={
           <>
-            {entreprise.logo_url && <img className="logo-client" src={entreprise.logo_url} alt="" />}
+            {entreprise.logo_url ? <img className="logo-client" src={entreprise.logo_url} alt="" /> : <Logo lien={false} />}
             <h1>{entreprise.nom}</h1>
             <p className="muted">
-              {entreprise.envoi_auto ? "Relances envoyées automatiquement chaque matin." : "Relances préparées ici, envoyées depuis votre messagerie."}
+              {entreprise.envoi_auto ? "Envoi automatique : les relances dues partent chaque matin." : "Vous validez chaque relance : rien ne part sans votre clic."}
             </p>
           </>
         }
         actions={
           <>
+            {onListe && (
+              <button className="btn discret" onClick={onListe}>
+                Toutes les entreprises
+              </button>
+            )}
             <button className="btn discret" onClick={onReglages}>
               Réglages
             </button>

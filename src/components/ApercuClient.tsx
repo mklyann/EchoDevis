@@ -5,26 +5,48 @@ import { lienDesinscription, relanceModele } from "../lib/modeles";
 import { DEVIS_EXEMPLE } from "./Simulation";
 
 const { id, numero } = DEVIS_EXEMPLE;
-const message = relanceModele(DEVIS_EXEMPLE, 1, ARTISAN_DEMO);
 
-// Les deux cadres affichent le même HTML que l'envoi automatique et la page réelle.
-export default function ApercuClient({ onFermer }: { onFermer: () => void }) {
+// Sans bouton Fermer sur la page des agences, où l'on peut aussi changer le nom. Les deux cadres affichent le même HTML que l'envoi automatique et la page réelle.
+export default function ApercuClient({ onFermer }: { onFermer?: () => void }) {
   const [marque, setMarque] = useState(marqueDemo);
+  const message = relanceModele(DEVIS_EXEMPLE, 1, { ...ARTISAN_DEMO, entreprise: marque.nom });
 
   function choisir(couleur: string) {
     choisirCouleur(couleur);
-    setMarque(marqueDemo());
+    setMarque({ ...marqueDemo(), nom: marque.nom });
   }
 
   return (
     <section className="apercu">
       <div className="barre">
         <h2>Ce que voit votre client</h2>
-        <button className="btn discret" onClick={onFermer}>
-          Fermer
-        </button>
+        {onFermer ? (
+          <button className="btn discret" onClick={onFermer}>
+            Fermer
+          </button>
+        ) : (
+          <button
+            className="btn discret"
+            onClick={() => {
+              choisirCouleur(COULEURS_DEMO[0]);
+              setMarque(marqueDemo());
+            }}
+          >
+            Recommencer
+          </button>
+        )}
       </div>
-      <p>Le nom, le logo et la couleur sont ceux de votre entreprise. Changez la couleur pour voir le rendu.</p>
+      <p>
+        {onFermer
+          ? "Le nom, le logo et la couleur sont ceux de votre entreprise. Changez la couleur pour voir le rendu."
+          : "Changez le nom et la couleur : l'e-mail et la page de désinscription suivent."}
+      </p>
+      {!onFermer && (
+        <label className="nom-marque">
+          Nom de l'entreprise cliente
+          <input value={marque.nom} maxLength={60} onChange={(e) => setMarque({ ...marque, nom: e.target.value })} />
+        </label>
+      )}
       <div className="couleurs">
         {COULEURS_DEMO.map((c) => (
           <button key={c} style={{ background: c }} aria-label={`Couleur ${c}`} aria-pressed={c === marque.couleur} onClick={() => choisir(c)} />
@@ -45,7 +67,7 @@ export default function ApercuClient({ onFermer }: { onFermer: () => void }) {
         </figure>
       </div>
       <p className="muted petit">
-        L'e-mail prend cette forme avec l'envoi automatique. Envoyé depuis votre messagerie, il part en texte simple, à votre nom.{" "}
+        L'e-mail prend cette forme quand ÉchoDevis l'envoie. Envoyé depuis votre messagerie, il part en texte simple, à votre nom.{" "}
         <a href={lienDesinscription(id)} target="_blank" rel="noreferrer">
           Essayer la page de désinscription
         </a>

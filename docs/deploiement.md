@@ -30,6 +30,17 @@ Le SMTP et les modèles d'e-mail de Supabase n'ont pas à être configurés. Si 
 
 Limites des demandes de connexion, sur une heure glissante : 3 par adresse sans attente, puis 2, 5 et 10 minutes ; 20 par adresse IP ; 100 pour tout le site. Elles se règlent dans la fonction `demander_connexion`.
 
+## Activer une agence pilote
+
+L'agence se connecte une première fois sur `/app` avec son adresse, sans créer d'entreprise. Puis, dans l'éditeur SQL de Supabase :
+
+```sql
+insert into agences (proprietaire, nom)
+select id, 'Nom de l''agence' from auth.users where email = 'contact@agence.fr';
+```
+
+À la prochaine ouverture de `/app`, elle voit la liste de ses entreprises et peut en créer. Chaque entreprise a droit à 20 relances par jour (`PLAFOND_JOUR` dans `src/lib/relances.ts`), alors que l'offre gratuite de Resend s'arrête à 100 e-mails par jour pour tout le site : à surveiller avec plusieurs clients.
+
 ## Ouvrir le paiement
 
 Tant que `STRIPE_SECRET_KEY` et `STRIPE_PRICE` sont absentes, l'abonnement n'apparaît nulle part et rien ne peut être facturé. Commencer avec les clés de test de Stripe, sur un déploiement de prévisualisation.

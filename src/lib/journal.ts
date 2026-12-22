@@ -1,7 +1,8 @@
 import { Devis, STATUT_LABELS, aRepondu } from "./types.js";
+import { nomClient } from "./format.js";
 import { CALENDRIER, cleClient, clientsDesinscrits } from "./relances.js";
 
-export type Entree = { cle: string; type: "envoi" | "echec" | "arret"; date?: string; tri: string; titre: string; detail: string; devis: Devis };
+export type Entree = { cle: string; type: "envoi" | "echec" | "arret"; date?: string; tri: string; titre: string; detail: string; mode?: "automatique" | "manuelle"; devis: Devis };
 
 // Pourquoi plus rien ne part pour ce devis, hors réponse du client.
 export function arret(d: Devis, desinscrits: Set<string>) {
@@ -22,12 +23,13 @@ export function journal(list: Devis[]): Entree[] {
     .flatMap((devis) => {
       const { id, statut, relances, dateReponse, arreteLe, echecLe, echecRaison, supprimeLe, dateEnvoi } = devis;
       const entrees: Entree[] = relances.map((r, i) => ({
+        mode: r.envoi_auto ? "automatique" : "manuelle",
         cle: `${id}-${r.date}`,
         type: "envoi",
         date: r.date,
         tri: `${r.date} 1`,
         titre: `Relance ${i + 1} sur ${CALENDRIER.length} envoyée (${r.envoi_auto ? "automatique" : "manuelle"})`,
-        detail: r.envoi_auto ? "Envoyée par ÉchoDevis" : "Depuis votre messagerie",
+        detail: r.envoi_auto ? "Envoyée par ÉchoDevis" : r.validee ? "Validée par vous, envoyée par ÉchoDevis" : "Depuis votre messagerie",
         devis,
       }));
       if (echecLe)
@@ -37,7 +39,7 @@ export function journal(list: Devis[]): Entree[] {
           date: echecLe,
           tri: `${echecLe} 2`,
           titre: "Relance non partie",
-          detail: `${echecRaison ?? "L'envoi a échoué."} Le client n'a rien reçu. Nouvel essai au prochain envoi du matin.`,
+          detail: `${echecRaison ?? "L'envoi a échoué."} Le client n'a rien reçu, la relance reste à faire.`,
           devis,
         });
       const raison = aRepondu(statut)
@@ -52,4 +54,21 @@ export function journal(list: Devis[]): Entree[] {
       return entrees;
     })
     .sort((a, b) => b.tri.localeCompare(a.tri));
+}
+
+const STATUTS_CSV = { envoi: "Envoyée", echec: "Non partie", arret: "Relances arrêtées" };
+
+// Point-virgule et marque d'encodage : le fichier s'ouvre directement dans Excel en français.
+export function journalCsv(entrees: Entree[]) {
+  // L'apostrophe empêche un tableur d'exécuter un texte saisi qui commence comme une formule.
+  const cellule = (v: string) => `"${v.replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
+  const lignes = entrees.map((e) => [
+    e.date ?? "",
+    nomClient(e.devis),
+    e.devis.numero,
+    e.mode ?? "",
+    STATUTS_CSV[e.type],
+    `${e.type === "envoi" ? `${e.titre}. ` : ""}${e.detail}${e.devis.supprimeLe ? " (devis supprimé)" : ""}`,
+  ]);
+  return "\ufeff" + [["Date", "Client", "Devis", "Type", "Statut", "Détail"], ...lignes].map((l) => l.map(cellule).join(";")).join("\r\n");
 }

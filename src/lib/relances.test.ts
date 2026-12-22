@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aTraiter, echeances } from "./relances.js";
+import { aTraiter, echeances, departAutomatique } from "./relances.js";
 import { Devis } from "./types.js";
 
 const base: Devis = {
@@ -107,4 +107,10 @@ describe("une relance par jour et par client", () => {
 
 it("respecte l'arrêt décidé par l'artisan", () => {
   expect(aTraiter([{ ...base, nePasRelancer: true }], "2026-03-05")).toEqual([]);
+});
+
+it("annonce le prochain départ du matin", () => {
+  const heure = new Date("2026-03-10T07:00:00Z").getHours();
+  expect(departAutomatique(new Date("2026-03-10T05:00:00Z"))).toBe(`aujourd'hui entre ${heure} h et ${heure + 1} h`);
+  expect(departAutomatique(new Date("2026-03-10T09:00:00Z"))).toMatch(/^demain/);
 });

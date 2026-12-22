@@ -1,5 +1,7 @@
+import { PLAFOND_JOUR } from "../lib/relances";
+
 const INTEGRATIONS: [string, string, string][] = [
-  ["Envoi des e-mails", "Le brouillon s'ouvre dans la messagerie de l'artisan. Dans l'application connectée, envoi automatique chaque matin, réponses renvoyées vers sa boîte.", "Lecture des réponses via les API Gmail et Microsoft Graph, pour arrêter la séquence sans clic."],
+  ["Envoi des e-mails", "Rien ne part de la démo. Dans l'application connectée, envoi après validation ou automatique chaque matin, réponses renvoyées vers sa boîte.", "Lecture des réponses via les API Gmail et Microsoft Graph, pour arrêter la séquence sans clic."],
   ["Logiciels de devis (Obat, Tolteck, Axonaut)", "Saisie à la main ou import d'un fichier CSV.", "Import direct, sans passer par un fichier."],
   ["CRM (HubSpot, Pipedrive)", "Non branché.", "Mise à jour du statut de l'affaire quand le devis est signé."],
   ["Rédaction (API Claude)", "En place, côté serveur. Sans clé API, l'outil utilise ses propres modèles de message.", ""],
@@ -57,10 +59,10 @@ export default function Cadre() {
       <article>
         <h2>Limites actuelles</h2>
         <ul>
-          <li>Les réponses des clients ne sont pas lues automatiquement : l'artisan indique lui-même qu'un client a répondu, ce qui arrête la séquence. Une désinscription, elle, l'arrête toute seule.</li>
+          <li>Les réponses des clients ne sont pas lues automatiquement : l'artisan indique lui-même qu'un client a répondu, ce qui arrête la séquence. Une désinscription, elle, l'arrête toute seule et l'artisan reçoit une alerte par e-mail.</li>
           <li>Le journal montre les envois refusés par le service d'envoi, pas encore les adresses qui rejettent le message ensuite.</li>
-          <li>L'envoi automatique demande un domaine d'envoi vérifié. Les relances par SMS ne sont pas prévues dans cette version.</li>
-          <li>Un compte correspond à une entreprise : pas encore de gestion d'équipe ni d'espace agence regroupant plusieurs clients.</li>
+          <li>L'envoi par ÉchoDevis demande un domaine vérifié et s'arrête à {PLAFOND_JOUR} relances par jour et par entreprise. Les relances par SMS ne sont pas prévues dans cette version.</li>
+          <li>Un compte correspond à une entreprise, sauf pour les agences pilotes. Pas encore de gestion d'équipe, ni d'accès séparé pour les clients d'une agence.</li>
           <li>Les chiffres du tableau de bord viennent de données fictives : ils montrent le calcul, pas un résultat mesuré chez un client.</li>
         </ul>
       </article>

@@ -1,6 +1,6 @@
 import { Artisan, Devis } from "./types.js";
 import { addDays, daysBetween } from "./dates.js";
-import { CALENDRIER, CLOTURE_APRES } from "./relances.js";
+import { CALENDRIER, CLOTURE_APRES, aTraiter } from "./relances.js";
 import { relanceModele } from "./modeles.js";
 import { Marque, texteSur } from "./marque.js";
 
@@ -50,6 +50,8 @@ function mulberry32(seed: number) {
   };
 }
 
+export const SANS_ACCORD = { prenom: "Paul", nom: "Vidal", email: "paul.vidal@exemple.fr", ville: "Lyon" };
+
 // Probabilité de répondre dans chaque fenêtre : avant toute relance, puis après la 1re, la 2e et la 3e.
 const CHANCES = [0.2, 0.22, 0.2, 0.14];
 
@@ -84,7 +86,7 @@ export function genererDemo(today: string, nombre = 70, seed = 7): Devis[] {
     for (let k = 0; k < CHANCES.length && bornes[k] < age; k++) {
       // Les relances des trois derniers jours ne sont pas encore faites : elles apparaissent dans la file.
       if (k > 0 && (!relance || age - bornes[k] < 3)) break;
-      if (k > 0) devis.relances.push({ date: addDays(dateEnvoi, bornes[k]), ...relanceModele(devis, k, ARTISAN_DEMO) });
+      if (k > 0) devis.relances.push({ date: addDays(dateEnvoi, bornes[k]), ...relanceModele(devis, k, ARTISAN_DEMO), envoi_auto: i % 2 === 0 });
       if (rand() < CHANCES[k]) {
         const fin = Math.min(bornes[k + 1] ?? age, age);
         devis.dateReponse = addDays(dateEnvoi, Math.min(bornes[k] + 1 + Math.floor(rand() * (fin - bornes[k])), age));
@@ -99,6 +101,13 @@ export function genererDemo(today: string, nombre = 70, seed = 7): Devis[] {
     }
     list.push(devis);
   }
+
+  // Deux cas à montrer : un devis sans accord, et un second devis pour un client déjà relancé aujourd'hui.
+  const hier = addDays(today, -1);
+  const relance = aTraiter(list, today).find((x) => x.action.type === "relance");
+  const ajout = { numero: "", dateEnvoi: hier, statut: "en_attente" as const, relances: [] };
+  list.unshift({ ...ajout, id: `demo-${nombre}`, client: SANS_ACCORD, travaux: "Remplacement d'un robinet thermostatique", montant: 260, consentement: false, arreteLe: hier });
+  if (relance) list.unshift({ ...ajout, id: `demo-${nombre + 1}`, client: relance.devis.client, travaux: "Pose d'un lave-mains", montant: 480 });
 
   list.sort((a, b) => a.dateEnvoi.localeCompare(b.dateEnvoi));
   list.forEach((d, i) => (d.numero = `D-${d.dateEnvoi.slice(0, 4)}-${String(i + 101).padStart(4, "0")}`));

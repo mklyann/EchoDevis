@@ -10,10 +10,13 @@ import ApercuClient from "./components/ApercuClient";
 export default function Demo() {
   const store = useDevis();
   const { fenetre, confirmer } = useConfirmation();
+  const [partie, setPartie] = useState(0);
   const [panneau, setPanneau] = useState<"sequence" | "apercu" | null>(null);
 
   return (
+    // Une nouvelle clé remonte l'application : recherche, onglet et brouillons repartent aussi à zéro.
     <App
+      key={partie}
       store={store}
       artisan={ARTISAN_DEMO}
       entete={
@@ -27,7 +30,11 @@ export default function Demo() {
                   titre: "Réinitialiser la démo ?",
                   texte: "Vos changements dans la démo seront effacés et les devis fictifs de départ reviendront.",
                   action: "Réinitialiser",
-                  onConfirmer: store.reinitialiser,
+                  onConfirmer: () => {
+                    store.reinitialiser();
+                    setPanneau(null);
+                    setPartie(partie + 1);
+                  },
                 })
               }>
               Réinitialiser

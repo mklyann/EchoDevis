@@ -389,7 +389,7 @@ figcaption {
 
 .ligne {
   display: grid;
-  grid-template-columns: 120px 1fr 28px;
+  grid-template-columns: 120px 1fr 56px;
   align-items: center;
   gap: 10px;
 }
@@ -808,11 +808,11 @@ label.case input {
 .rapport {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px 56px;
+  gap: 16px 32px;
 }
 
 .rapport span {
-  max-width: 210px;
+  max-width: 230px;
 }
 
 .rapport strong {

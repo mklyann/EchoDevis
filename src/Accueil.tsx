@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { todayIso } from "./lib/dates";
 import { genererDemo, ARTISAN_DEMO } from "./lib/demo";
 import { GUIDES } from "./lib/guides";
@@ -24,6 +24,9 @@ const ETAPES = [
 
 export default function Accueil() {
   const video = useRef<HTMLVideoElement>(null);
+  // Page écrite à la construction : la session n'est lue qu'ensuite, sans charger Supabase.
+  const [connecte, setConnecte] = useState(false);
+  useEffect(() => setConnecte(Object.keys(localStorage).some((cle) => /^sb-.+-auth-token$/.test(cle))), []);
 
   // Rien n'est téléchargé avant que la vidéo soit à moitié visible. Sans le son, sinon les navigateurs refusent la lecture.
   useEffect(() => {
@@ -46,7 +49,7 @@ export default function Accueil() {
         <Logo lien={false} />
         <nav className="actions">
           <a className="btn discret" href="/app">
-            Se connecter
+            {connecte ? "Mon espace" : "Se connecter"}
           </a>
           <a className="btn" href="/demo">
             Essayer la démo
@@ -116,7 +119,7 @@ export default function Accueil() {
       </section>
 
       <section id="video">
-        <h2>L'outil en 34 secondes</h2>
+        <h2>L'outil en 66 secondes</h2>
         <video ref={video} src="/demo.mp4" poster="/demo.jpg" controls muted playsInline preload="none" />
       </section>
 

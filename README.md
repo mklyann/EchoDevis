@@ -2,7 +2,7 @@
 
 Beaucoup de devis restent sans réponse parce que personne ne relance le client. ÉchoDevis repère les devis en attente, prépare les relances au nom de l'artisan et arrête tout quand le client répond.
 
-**[Essayer la démo, sans compte](https://relance-devis-inky.vercel.app/demo)** ou [voir la vidéo de 34 secondes](https://relance-devis-inky.vercel.app/#video)
+**[Essayer la démo, sans compte](https://relance-devis-inky.vercel.app/demo)** ou [voir la vidéo de 66 secondes](https://relance-devis-inky.vercel.app/#video)
 
 <p align="center">
   <a href="https://relance-devis-inky.vercel.app/demo"><img src="docs/sequence.gif" alt="Un clic sur Préparer la relance ouvre un message déjà rédigé" width="720"></a>
@@ -35,7 +35,7 @@ React et TypeScript pour l'interface, Supabase (PostgreSQL) pour les données et
 - La signature et le passage du devis en « accepté » se font dans une seule transaction. Ensuite, la base refuse de modifier le devis, son PDF ou la preuve.
 - Un devis sans l'accord du client n'est jamais relancé. L'adresse e-mail du client n'est jamais transmise à Claude.
 
-Les 78 tests Vitest portent surtout sur ce qui ferait du tort à un client : calendrier des relances, consentement, désinscription, signature, import, paiement.
+Les 82 tests Vitest portent surtout sur ce qui ferait du tort à un client : calendrier des relances, consentement, désinscription, signature, import, paiement.
 
 ## Où en est le projet
 

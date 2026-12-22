@@ -1603,7 +1603,7 @@ label.case input {
   }
 
   .accueil .hero {
-    padding-top: 36px;
+    padding-block: 36px 44px;
   }
 
   .hero h1 {
@@ -1631,15 +1631,27 @@ label.case input {
 
   .accueil section,
   .constat {
-    margin-top: 72px;
+    margin-top: 52px;
   }
 
   .accueil .hero {
     margin-top: 0;
   }
 
+  .accueil h2 {
+    margin-bottom: 18px;
+  }
+
+  .accueil .appel {
+    padding-block: 44px;
+  }
+
+  .garanties {
+    gap: 20px;
+  }
+
   .accueil .pied {
-    margin-top: 72px;
+    margin-top: 52px;
   }
 
   .reste li {

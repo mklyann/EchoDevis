@@ -76,10 +76,9 @@ export default function Accueil() {
         <div>
           <h2>Ce que reçoit votre client</h2>
           <p>
-            Un message court, qui reprend son devis et ses travaux. Le ton change d'une relance à l'autre : un rappel, une question, puis
-            un dernier message avant de classer le dossier.
+            Un message court, qui reprend son devis et ses travaux. Vous le relisez avant de l'envoyer, ou vous laissez partir les relances
+            chaque matin, avec votre logo et votre couleur.
           </p>
-          <p>Vous relisez et modifiez avant d'envoyer, ou vous laissez partir les relances chaque matin, avec votre logo et votre couleur.</p>
         </div>
         <article className="courrier">
           <dl>

@@ -4,6 +4,7 @@ import { todayIso } from "../lib/dates";
 import { ChampsPdf } from "../lib/lirePdf";
 import { cleDevis } from "../lib/importCsv";
 import { emailValide } from "../lib/connexion";
+import { travauxPropre } from "../lib/format";
 import Dialogue from "./Dialogue";
 
 type Props = { numero: string; existants: Devis[]; lus?: { champs: ChampsPdf; nom: string }; onValider: (d: Devis) => void; onAnnuler: () => void };
@@ -34,7 +35,7 @@ export default function FormulaireDevis({ numero, existants, lus, onValider, onA
       id: crypto.randomUUID(),
       numero: f.numero,
       client: { prenom: f.prenom, nom: f.nom, email: f.email, ville: f.ville },
-      travaux: f.travaux,
+      travaux: travauxPropre(f.travaux),
       montant: Number(f.montant),
       dateEnvoi: f.dateEnvoi,
       statut: "en_attente",

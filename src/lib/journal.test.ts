@@ -93,3 +93,29 @@ it("date le refus de tout au jour du refus sur chaque devis du client", () => {
   const lignes = journal([vise, devis({ id: "b", client: vise.client, arreteLe: "2026-03-01" }), devis({ id: "c", client: vise.client, arreteLe: "2026-03-09" })]);
   expect(lignes.map((e) => [e.devis?.id, e.date])).toEqual([["c", "2026-03-09"], ["a", "2026-03-08"], ["b", "2026-03-08"]]);
 });
+
+it("exporte chaque ligne du journal, dans le même ordre, avec ses sept colonnes", () => {
+  const client = { prenom: "léa", nom: "ROUX", email: "lea@exemple.fr", ville: "Lyon" };
+  const signature = { signataire: "Léa Roux", signeLe: "2026-12-22T19:00:00Z", ip: "", empreinte: "a1b2" };
+  const entrees = journal(
+    [
+      devis({ id: "a", numero: "D-1", client, relances: [{ ...r("2026-12-20", true), note_le: "2026-12-20T08:10:00Z" }, { ...r("2026-12-22"), validee: true, note_le: "2026-12-22T18:00:00Z" }], statut: "accepte", dateReponse: "2026-12-22", arreteA: signature.signeLe, signature, alertes: [{ type: "signature", date: "2026-12-22T19:00:05Z", echec: null }] }),
+      devis({ id: "b", numero: "D-2", client: { ...client, email: "b@exemple.fr" }, consentement: false, arreteLe: "2026-12-19" }),
+      devis({ id: "c", numero: "D-3", client: { ...client, email: "c@exemple.fr" }, echecLe: "2026-12-18", echecRaison: "Adresse refusée.", supprimeLe: "2026-12-21" }),
+    ],
+    [{ type: "test", date: "2026-12-17T09:00:00Z", echec: null }],
+  );
+  const lignes = journalCsv(entrees).slice(1).split("\r\n").map((l) => l.slice(1, -1).split('";"'));
+  expect(lignes).toEqual([
+    ["Date", "Client", "E-mail", "Devis", "Manuelle ou automatique", "Statut", "Détail"],
+    ["22/12/2026 20:00", "Léa Roux", "lea@exemple.fr", "D-1", "", "Alerte", "Alerte envoyée : devis signé. E-mail envoyé à votre adresse de connexion."],
+    ["22/12/2026 20:00", "Léa Roux", "lea@exemple.fr", "D-1", "", "Devis signé", "Par Léa Roux, le 22 décembre 2026 à 20:00. Empreinte SHA-256 du PDF : a1b2"],
+    ["22/12/2026 20:00", "Léa Roux", "lea@exemple.fr", "D-1", "", "Relances arrêtées", "Le client a répondu, devis accepté"],
+    ["22/12/2026 19:00", "Léa Roux", "lea@exemple.fr", "D-1", "manuelle", "Envoyée", "Relance 2 sur 3 envoyée (manuelle). Validée par vous, envoyée par ÉchoDevis"],
+    ["21/12/2026", "Léa Roux", "c@exemple.fr", "D-3", "", "Devis supprimé", "Aucune relance n'avait été envoyée. (devis supprimé)"],
+    ["20/12/2026 09:10", "Léa Roux", "lea@exemple.fr", "D-1", "automatique", "Envoyée", "Relance 1 sur 3 envoyée (automatique). Envoyée par ÉchoDevis"],
+    ["19/12/2026", "Léa Roux", "b@exemple.fr", "D-2", "", "Relances arrêtées", "Pas d'accord : jamais relancé"],
+    ["18/12/2026", "Léa Roux", "c@exemple.fr", "D-3", "", "Non envoyée", "Adresse refusée. Le client n'a rien reçu, la relance reste à faire. (devis supprimé)"],
+    ["17/12/2026 10:00", "", "", "", "", "Alerte", "Alerte envoyée : test. E-mail envoyé à votre adresse de connexion."],
+  ]);
+});

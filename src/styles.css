@@ -2136,3 +2136,174 @@ label.case input {
   padding: 0;
   list-style: none;
 }
+
+.compte-devis {
+  margin: 0 0 12px;
+}
+
+.courantes {
+  display: none;
+}
+
+.ancres {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin: 20px 0 0;
+  padding: 4px 0;
+  background: var(--fond);
+  border-bottom: 1px solid var(--bord);
+}
+
+.ancres a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+#identite,
+#logo,
+#envoi,
+#alertes,
+#essai,
+#danger {
+  scroll-margin-top: 116px;
+}
+
+.pile-form h2 {
+  margin: 12px 0 0;
+}
+
+.legal .garanties dt {
+  margin-top: 0;
+}
+
+/* Une fiche tient en quatre lignes : client et montant, travaux, devis et date, relances et statut. */
+@media (max-width: 960px) {
+  .liste-devis tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    padding: 14px;
+  }
+
+  .empilable.liste-devis td {
+    min-height: 0;
+    padding: 0;
+  }
+
+  .empilable.liste-devis td::before {
+    display: none;
+  }
+
+  .liste-devis td[data-label="Client"] {
+    order: 1;
+    font-weight: 650;
+  }
+
+  .liste-devis td[data-label="Client"] div {
+    font-weight: 400;
+  }
+
+  .liste-devis td[data-label="Montant"] {
+    order: 2;
+    font-weight: 650;
+  }
+
+  .liste-devis td[data-label="Travaux"] {
+    order: 3;
+    grid-column: 1 / -1;
+  }
+
+  .liste-devis td[data-label="Devis"] {
+    order: 4;
+    font-size: 14px;
+  }
+
+  .liste-devis td[data-label="Envoyé le"] {
+    order: 5;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .liste-devis td[data-label="Relances"] {
+    order: 6;
+    align-self: center;
+  }
+
+  .empilable.liste-devis td[data-label="Relances"]::before {
+    content: "Relances : ";
+    display: inline;
+    position: static;
+  }
+
+  .liste-devis td[data-label="Statut"] {
+    order: 7;
+  }
+
+  .liste-devis td:last-child {
+    order: 8;
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .courantes {
+    display: contents;
+  }
+
+  .courantes > * {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--bord);
+    border-radius: 999px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 15px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .courantes-menu {
+    display: none;
+  }
+
+  .liste-devis .menu {
+    margin: 0;
+  }
+}
+
+/* 44 px au moins pour tout ce qui se touche du doigt. */
+@media (max-width: 960px) {
+  .btn,
+  .onglet,
+  select,
+  input:not([type="checkbox"], [type="radio"], [type="range"]) {
+    min-height: 44px;
+  }
+
+  .liste-devis td[data-label="Montant"],
+  .liste-devis td[data-label="Envoyé le"] {
+    text-align: right;
+  }
+
+  .pied nav {
+    gap: 0 18px;
+  }
+
+  .pied nav a,
+  .modes button.lien {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

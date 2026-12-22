@@ -27,7 +27,8 @@ export function avecLiens(texte: string, devis: Pick<Devis, "id" | "signable">) 
 }
 
 export function relanceModele(devis: Devis, numero: number, artisan: Artisan): Brouillon {
-  const travaux = devis.travaux.charAt(0).toLowerCase() + devis.travaux.slice(1);
+  // « VMC » reste en capitales.
+  const travaux = devis.travaux.replace(/^\p{Lu}(?!\p{Lu})/u, (l) => l.toLowerCase());
   const envoi = formatDate(devis.dateEnvoi);
   const montant = formatEuros(devis.montant);
 

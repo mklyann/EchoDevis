@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Devis, Reglages, STATUT_LABELS, STATUTS, Statut } from "../lib/types";
 import { formatDate } from "../lib/dates";
-import { formatEuros, nomClient, nomPropre, villePropre } from "../lib/format";
+import { formatEuros, nomClient, nomPropre, pluriel, villePropre } from "../lib/format";
 import { Echeance, cleClient, clientsDesinscrits } from "../lib/relances";
 import { arret } from "../lib/journal";
 import { lienSignature } from "../lib/modeles";
@@ -26,11 +26,12 @@ type Props = {
   onStatut: (id: string, statut: Statut) => void;
   onRegler: (id: string, reglages: Reglages) => void;
   onSupprimer: (id: string) => void;
+  onValider: (numero: string) => void;
   onJoindre?: (id: string, fichier: File) => void;
   onLirePdf?: (id: string) => Promise<string | null>;
 };
 
-export default function ListeDevis({ devis, echeances, today, recherche, onRecherche, onStatut, onRegler, onSupprimer, onJoindre, onLirePdf }: Props) {
+export default function ListeDevis({ devis, echeances, today, recherche, onRecherche, onStatut, onRegler, onSupprimer, onValider, onJoindre, onLirePdf }: Props) {
   const [filtre, setFiltre] = useState<Statut | "tous">("tous");
   const { fenetre, confirmer } = useConfirmation();
   const [erreur, setErreur] = useState("");
@@ -60,6 +61,23 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
   const desinscrits = clientsDesinscrits(devis);
 
   const prochaines = new Map(echeances.map((e) => [e.devis.id, e]));
+  const dues = echeances.filter((e) => e.prevue <= today).length;
+  const suivante = echeances.map((e) => e.prevue).filter((p) => p > today).sort()[0];
+
+  // Les gestes courants : à portée de doigt sur les fiches du mobile, dans « Gérer » sur grand écran.
+  const courantes = (d: Devis) => (
+    <>
+      {prochaines.has(d.id) && prochaines.get(d.id)!.prevue <= today && <button onClick={() => onValider(d.numero)}>Relire la relance</button>}
+      {d.signable && (
+        <a href={lienSignature(d.id)} target="_blank" rel="noreferrer">
+          Page de signature
+        </a>
+      )}
+      {d.statut === "en_attente" && !d.desinscrit && !desinscrits.has(cleClient(d)) && (
+        <button onClick={() => onRegler(d.id, { nePasRelancer: !d.nePasRelancer })}>{d.nePasRelancer ? "Reprendre les relances" : "Ne pas relancer"}</button>
+      )}
+    </>
+  );
 
   return (
     <section>
@@ -71,9 +89,12 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
         </select>
       </div>
 
+      <p className="muted petit compte-devis">
+        {visibles.length} devis affiché{visibles.length > 1 ? "s" : ""}. {pluriel(dues, "relance")} à faire aujourd'hui{suivante && `, prochaine échéance le ${formatDate(suivante)}`}.
+      </p>
       <div role="alert">{erreur && <p className="erreur">{erreur}</p>}</div>
       <div className="table-conteneur">
-        <table className="empilable">
+        <table className="empilable liste-devis">
           <thead>
             <tr>
               <th>Devis</th>
@@ -111,6 +132,7 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
                       {prochaines.get(d.id)!.decalee && ", décalée : une relance par jour et par client"}
                     </div>
                   )}
+                  {!prochaines.has(d.id) && <div className="petit muted">Aucune relance prévue</div>}
                 </td>
                 <td data-label="Statut">
                   <select aria-label={`Statut du devis ${d.numero}`} className={`statut ${d.statut}`} value={d.statut} onChange={(e) => onStatut(d.id, e.target.value as Statut)}>
@@ -119,22 +141,14 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
                   {d.signature && <div className="petit muted">Signé en ligne par {nomPropre(d.signature.signataire)}</div>}
                 </td>
                 <td data-label="">
+                  <div className="courantes">{courantes(d)}</div>
                   <Menu titre="Gérer">
-                    {d.statut === "en_attente" && !d.desinscrit && !desinscrits.has(cleClient(d)) && (
-                      <button onClick={() => onRegler(d.id, { nePasRelancer: !d.nePasRelancer })}>
-                        {d.nePasRelancer ? "Reprendre les relances" : "Ne pas relancer"}
-                      </button>
-                    )}
+                    <div className="courantes-menu">{courantes(d)}</div>
                     <button onClick={() => onRegler(d.id, { consentement: d.consentement === false })}>
                       {d.consentement === false ? "Le client a donné son accord" : "Retirer l'accord du client"}
                     </button>
                     {d.document && onLirePdf && <button onClick={() => lire(d.id)}>Voir le PDF</button>}
                     {onJoindre && !d.signature && <button onClick={() => joindre(d.id)}>{d.document ? "Remplacer le PDF" : "Joindre le PDF"}</button>}
-                    {d.signable && (
-                      <a href={lienSignature(d.id)} target="_blank" rel="noreferrer">
-                        Ouvrir la page de signature
-                      </a>
-                    )}
                     <button
                       className="danger"
                       onClick={() =>

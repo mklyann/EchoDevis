@@ -4,7 +4,7 @@ import { envoyerCourriel } from "./_courriel.js";
 import { EtapeSignature, Marque, courrielHtml, pageSignature } from "../src/lib/marque.js";
 import { lienSignature } from "../src/lib/modeles.js";
 import type { Entreprise } from "../src/lib/db.js";
-import { nomPropre } from "../src/lib/format.js";
+import { nomPropre, travauxPropre } from "../src/lib/format.js";
 import { tamponner } from "./_tampon.js";
 import { SIGNATURE_EN_TEST, formatHeure, signatureOuverte } from "../src/lib/signature.js";
 
@@ -25,7 +25,7 @@ type Ligne = {
   client_email: string;
   entreprises: Entreprise;
   documents: { nom: string; empreinte: string } | null;
-  signatures: { signataire: string; signe_le: string; numero: string } | null;
+  signatures: { signataire: string; signe_le: string; numero: string; empreinte: string } | null;
 };
 
 async function charger(request: Request) {
@@ -39,7 +39,7 @@ async function charger(request: Request) {
   const { data, error } = await db
     .from("devis")
     .select(
-      "numero, travaux, montant, statut, supprime_le, client_email, entreprises(*), documents(nom, empreinte), signatures(signataire, signe_le, numero)",
+      "numero, travaux, montant, statut, supprime_le, client_email, entreprises(*), documents(nom, empreinte), signatures(signataire, signe_le, numero, empreinte)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -59,12 +59,19 @@ async function charger(request: Request) {
 const lienPdf = (id: string) => `/api/signature?d=${id}&pdf=1`;
 
 const signe = (id: string, s: NonNullable<Ligne["signatures"]>, copie?: string): EtapeSignature => ({
-  etape: "signe", numero: s.numero, signataire: nomPropre(s.signataire), signeLe: formatHeure(s.signe_le), lienPdf: lienPdf(id), test: SIGNATURE_EN_TEST, copie,
+  etape: "signe", numero: s.numero, signataire: nomPropre(s.signataire), signeLe: formatHeure(s.signe_le), lienPdf: lienPdf(id), empreinte: s.empreinte, test: SIGNATURE_EN_TEST, copie,
 });
 
 const signer = (id: string, devis: Ligne, empreinte: string, erreur?: string): EtapeSignature => ({
-  etape: "signer", numero: devis.numero, travaux: devis.travaux, montant: euros(Number(devis.montant)), lienPdf: lienPdf(id), empreinte, test: SIGNATURE_EN_TEST, erreur,
+  etape: "signer", numero: devis.numero, travaux: travauxPropre(devis.travaux), montant: euros(Number(devis.montant)), lienPdf: lienPdf(id), empreinte, test: SIGNATURE_EN_TEST, erreur,
 });
+
+// Le PDF avec la mention de signature sous chaque page. Un PDF protégé ne se modifie pas : on donne alors l'original.
+const pdfSigne = (contenu: string, s: NonNullable<Ligne["signatures"]>) =>
+  tamponner(contenu, [
+    `Bon pour accord. Signé par ${nomPropre(s.signataire)}, le ${formatHeure(s.signe_le)}${SIGNATURE_EN_TEST ? ". Essai, sans valeur." : ""}`,
+    `Signature électronique simple. Empreinte SHA-256 du PDF d'origine : ${s.empreinte}`,
+  ]).then(Buffer.from, (erreur) => (console.error(erreur), Buffer.from(contenu, "base64")));
 
 // Ouvrir la page ou le PDF ne signe rien : les antivirus de messagerie ouvrent les liens tout seuls.
 export async function GET(request: Request) {
@@ -75,15 +82,7 @@ export async function GET(request: Request) {
   const { data, error } = await c.db.from("documents").select("contenu").eq("devis_id", c.id).single();
   if (error) return panne();
   const { signatures: s } = c.devis;
-  const signeLe =
-    s && !c.original
-      ? await tamponner(data.contenu, [
-          `Signé par ${nomPropre(s.signataire)}, le ${formatHeure(s.signe_le)}${SIGNATURE_EN_TEST ? ". Essai, sans valeur." : ""}`,
-          `Signature électronique simple. Empreinte SHA-256 du PDF d'origine : ${c.document.empreinte}`,
-        ]).catch((erreur) => console.error(erreur))
-      : null;
-  // Un PDF protégé ne se modifie pas : on sert alors l'original.
-  return new Response(signeLe ? Buffer.from(signeLe) : Buffer.from(data.contenu, "base64"), {
+  return new Response(s && !c.original ? await pdfSigne(data.contenu, s) : Buffer.from(data.contenu, "base64"), {
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": `inline; filename="devis.pdf"; filename*=UTF-8''${encodeURIComponent(c.document.nom)}`,
@@ -134,17 +133,17 @@ export async function POST(request: Request) {
       if (error) throw error;
       const texte = [
         ...(SIGNATURE_EN_TEST ? ["Ceci est un essai : cette signature n'engage personne.", ""] : []),
-        `Le devis ${preuve!.numero} (${preuve!.travaux}, ${euros(Number(preuve!.montant))} TTC) a été signé en ligne par ${nomPropre(preuve!.signataire)} le ${formatHeure(preuve!.signe_le)}.`,
+        `Le devis ${preuve!.numero} (${travauxPropre(preuve!.travaux)}, ${euros(Number(preuve!.montant))} TTC) a été signé en ligne par ${nomPropre(preuve!.signataire)} le ${formatHeure(preuve!.signe_le)}.`,
         "",
         "Le devis signé est joint à ce message. Gardez-le.",
         "",
         "Si vous n'êtes pas à l'origine de cette signature, répondez à cet e-mail.",
         "",
-        `Empreinte SHA-256 du PDF : ${preuve!.empreinte}`,
+        `Empreinte SHA-256 du PDF d'origine : ${preuve!.empreinte}`,
       ].join("\n");
       await envoyerCourriel({
         nom: e.nom, a: preuve!.email, objet: `Devis ${preuve!.numero} signé`, texte, html: courrielHtml(marque, texte, lienSignature(id)), reponse: e.email_reponse,
-        pdf: { nom: document.nom, contenu: data.contenu },
+        pdf: { nom: document.nom, contenu: (await pdfSigne(data.contenu, preuve!)).toString("base64") },
       });
       return `Une copie vous a été envoyée à ${preuve!.email}.`;
     } catch (erreur) {

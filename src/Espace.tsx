@@ -343,7 +343,7 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
   if (!entreprises) return <Cadre>{erreur || "Chargement..."}</Cadre>;
 
   const suppression = (
-    <p style={{ marginTop: 32 }}>
+    <p>
       <button
         className="lien sans-accord"
         onClick={() =>
@@ -387,7 +387,17 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
     <Cadre entreprise={entreprise}>
       <h1>{entreprise ? "Réglages" : agence ? "Nouvelle entreprise cliente" : "Votre entreprise"}</h1>
       <p className="muted">Ces informations signent les relances et habillent l'espace, les e-mails automatiques et la page de désinscription.</p>
+      {entreprise && (
+        <nav className="ancres" aria-label="Sections des réglages">
+          {SECTIONS.filter(([id]) => (id !== "alertes" || avecAlertes) && (id !== "danger" || !agence)).map(([id, titre]) => (
+            <a key={id} href={`#${id}`}>
+              {titre}
+            </a>
+          ))}
+        </nav>
+      )}
       <form className="pile-form" onSubmit={enregistrer}>
+        <h2 id="identite">Identité</h2>
         <label>
           Nom de l'entreprise, affiché comme expéditeur
           <input name="nom" required defaultValue={entreprise?.nom} />
@@ -404,12 +414,13 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
           Adresse qui reçoit les réponses des clients
           <input name="email_reponse" type="email" required defaultValue={entreprise?.email_reponse ?? (agence ? "" : session.user.email)} />
         </label>
+        <h2 id="logo">Logo et couleur</h2>
         <ChampLogo choix={logo ?? { url: entreprise?.logo_url ?? "" }} onChoix={setLogo} />
         <label>
           Couleur
           <input name="couleur" type="color" defaultValue={entreprise?.couleur ?? "#1f5f4a"} />
         </label>
-        <fieldset className="modes">
+        <fieldset className="modes" id="envoi">
           <legend>Envoi des relances</legend>
           <label>
             <input type="radio" name="envoi_auto" value="non" defaultChecked={!entreprise?.envoi_auto} />
@@ -431,7 +442,7 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
         </fieldset>
         {entreprise && <Plafond key={test?.texte} db={db} entreprise={entreprise.id} />}
         {avecAlertes && (
-          <fieldset className="modes">
+          <fieldset className="modes" id="alertes">
             <legend>Alertes par e-mail</legend>
             {ALERTES.map(([cle, texte]) => (
               <label key={cle}>
@@ -454,7 +465,7 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
         {erreur && <p className="erreur">{erreur}</p>}
       </form>
       {entreprise && (
-        <section style={{ marginTop: 32 }}>
+        <section id="essai" style={{ marginTop: 32 }}>
           <h2>Essayer comme un client</h2>
           <p className="muted">
             Recevez à {entreprise.email_reponse} un devis d'essai tel que votre client le verrait : signez-le, ou désinscrivez-vous. Les relances
@@ -495,11 +506,25 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
           </form>
         </section>
       )}
-      {!agence && suppression}
+      {!agence && (
+        <section id="danger" style={{ marginTop: 32 }}>
+          <h2>Supprimer le compte</h2>
+          {suppression}
+        </section>
+      )}
       {fenetre}
     </Cadre>
   );
 }
+
+const SECTIONS = [
+  ["identite", "Identité"],
+  ["logo", "Logo"],
+  ["envoi", "Envoi"],
+  ["alertes", "Alertes"],
+  ["essai", "Essai"],
+  ["danger", "Suppression"],
+];
 
 function Plafond({ db, entreprise }: { db: SupabaseClient; entreprise: string }) {
   const [envois, setEnvois] = useState<number | null>(null);

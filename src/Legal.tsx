@@ -1,4 +1,5 @@
 import Cadre from "./components/Cadre";
+import Limites from "./components/Limites";
 import Logo from "./components/Logo";
 import { CONTACT } from "./lib/contact";
 import PiedDePage from "./components/PiedDePage";
@@ -101,7 +102,7 @@ const CONFIANCE = (
     </p>
     <p>
       Sont gardés : le nom, l'adresse e-mail du client, la date et l'heure, l'adresse IP, le PDF signé et son empreinte. Une copie est adressée au
-      client. Le PDF ouvert depuis la page de signature porte la mention « Signé par », avec la date et l'heure. Personne ne peut signer en ouvrant simplement le lien.
+      client. Cette copie et le PDF ouvert depuis la page de signature portent la mention « Signé par », avec la date, l'heure et l'empreinte. Personne ne peut signer en ouvrant simplement le lien.
     </p>
     <p>
       Pendant l'essai, le bouton « Lire et signer le devis » apparaît dans une relance à deux conditions : le PDF du devis est joint, et l'e-mail
@@ -110,6 +111,8 @@ const CONFIANCE = (
       notamment sur l'information due aux particuliers, qui ont en principe{" "}
       <a href="https://www.dev-ix.fr/guides/droit-de-retractation-travaux">14 jours pour changer d'avis</a>.
     </p>
+    <h2>Les limites à connaître avant de commencer</h2>
+    <Limites />
     <h2>Ce qui est gardé, et combien de temps</h2>
     <p>
       Vos devis et vos relances sont gardés tant que votre compte existe. Un devis supprimé quitte vos listes mais reste dans le journal, comme

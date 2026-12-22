@@ -180,6 +180,11 @@ export default function App({ store, artisan, entete, actions, depart, children 
             onRecherche={setRecherche}
             onStatut={changerStatut}
             onRegler={regler}
+            onValider={(numero) => {
+              setRecherche(numero);
+              setVue("relances");
+              scrollTo(0, 0);
+            }}
             onJoindre={store.joindre && joindre}
             onLirePdf={store.lirePdf}
             onSupprimer={(id) => faire(store.supprimer(id), id, "devis supprimé")}

@@ -14,7 +14,8 @@ const EXEMPLE: Etape[] = [
 export default function Sequence({ etapes }: { etapes?: Etape[] }) {
   return (
     <figure className={etapes ? "sequence" : "sequence semaine"}>
-      <ol>
+      {/* La frise défile sur mobile : elle doit se parcourir aussi au clavier. */}
+      <ol tabIndex={etapes ? undefined : 0}>
         {(etapes ?? EXEMPLE).map((e) => (
           <li key={e.jour} className={e.etat}>
             <span className="jour">{e.jour}</span>

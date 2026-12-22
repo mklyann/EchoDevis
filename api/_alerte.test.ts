@@ -9,7 +9,7 @@ const db = {
   auth: { admin: { getUserById: async () => ({ data: { user: { email: "compte@exemple.fr" } }, error: null }) } },
   from: () => ({ insert: async (v: unknown[]) => (notes.push(...v), { error: null }) }),
 } as unknown as ReturnType<typeof admin>;
-const e = { id: "e1", nom: "Morel", proprietaire: "u1", alerte_signature: false };
+const e = { id: "e1", nom: "Morel", logo_url: null, proprietaire: "u1", alerte_signature: false };
 const alerte = [{ devisId: "d1", numero: "D-1", texte: "Signé" }];
 
 beforeEach(() => {

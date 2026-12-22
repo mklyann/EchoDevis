@@ -1,3 +1,5 @@
+import { CONTACT } from "./contact.js";
+
 // Ce que voit le client de l'artisan, aux couleurs de l'entreprise : l'e-mail de relance et la page de désinscription.
 export type Marque = { nom: string; couleur: string; logoUrl?: string | null };
 
@@ -15,7 +17,7 @@ export function texteSur(couleur: string) {
   return 0.2126 * r + 0.7152 * v + 0.0722 * b > 0.179 ? "#111111" : "#ffffff";
 }
 
-function entete({ nom, logoUrl }: Marque) {
+export function entete({ nom, logoUrl }: Marque) {
   const logo = logoUrl && /^(https?:\/\/|data:image\/)/i.test(logoUrl) ? `<img src="${echapper(logoUrl)}" alt="" height="44" style="display:block;height:44px;margin-bottom:10px">` : "";
   return `${logo}<strong style="font-size:18px">${echapper(nom)}</strong>`;
 }
@@ -42,11 +44,14 @@ ${entete(marque)}
 </html>`;
 }
 
-export type EtapeArret = { etape: "confirmer" | "devis" | "tout"; numero: string; dejaArrete?: boolean } | { etape: "message"; texte: string };
+export type EtapeArret = { etape: "confirmer" | "devis" | "tout"; numero: string; dejaArrete?: boolean } | { etape: "message"; texte: string } | { etape: "invalide" };
 
 function contenuArret(marque: Marque, e: EtapeArret) {
   const nom = echapper(marque.nom);
   if (e.etape === "message") return `<p>${echapper(e.texte)}</p>`;
+  if (e.etape === "invalide")
+    return `<h1>Ce lien n'est pas valide</h1><p>Il est peut-être incomplet : certaines messageries coupent les adresses longues. Rien n'a été modifié.</p>
+<p>Rouvrez l'e-mail et utilisez le lien « Se désinscrire ». S'il ne fonctionne toujours pas, répondez à cet e-mail pour demander l'arrêt : votre réponse arrive directement à l'entreprise. Vous pouvez aussi nous écrire à <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>`;
   const numero = echapper(e.numero);
   if (e.etape === "devis") return `<h1>Relances arrêtées pour ce devis</h1><p>Vous ne recevrez plus de relance au sujet du devis ${numero}. Vos autres devis chez ${nom} ne sont pas concernés.</p>`;
   if (e.etape === "tout") return `<h1>Toutes les relances sont arrêtées</h1><p>Vous ne recevrez plus aucune relance de ${nom}, pour le devis ${numero} comme pour tous vos autres devis.</p>`;
@@ -77,6 +82,8 @@ function corpsClient(marque: Marque, contenu: string) {
 .arret dt { color: #555555; font-size: 15px; }
 .arret dd { margin: 0 0 12px; font-weight: 600; }
 .arret .avertissement { border: 2px solid #8a4b00; border-radius: 6px; padding: 12px 14px; }
+.arret .empreinte { overflow-wrap: anywhere; }
+.arret dd.empreinte { font-size: 15px; font-weight: 400; }
 .arret .petit { font-size: 15px; color: #444444; }
 .arret button:focus-visible, .arret input:focus-visible, .arret a:focus-visible { outline: 3px solid #1c1c1c; outline-offset: 2px; }
 </style>
@@ -87,7 +94,7 @@ export const pageArret = (marque: Marque, etape: EtapeArret) => pageClient(marqu
 
 export type EtapeSignature =
   | { etape: "signer"; numero: string; travaux: string; montant: string; lienPdf: string; empreinte: string; test: boolean; erreur?: string }
-  | { etape: "signe"; numero: string; signataire: string; signeLe: string; lienPdf: string; test: boolean; copie?: string }
+  | { etape: "signe"; numero: string; signataire: string; signeLe: string; lienPdf: string; empreinte: string; test: boolean; copie?: string }
   | { etape: "message"; texte: string };
 
 const ESSAI = `<p class="avertissement"><strong>Page d'essai.</strong> Cette signature sert à tester le service. Elle n'engage personne.</p>`;
@@ -97,9 +104,11 @@ function contenuSignature(marque: Marque, e: EtapeSignature) {
   const nom = echapper(marque.nom);
   const pdf = (texte: string) => `<p><a href="${echapper(e.lienPdf)}" target="_blank" rel="noreferrer">${texte}</a></p>`;
   if (e.etape === "signe")
-    return `<h1>Devis signé</h1>${e.test ? ESSAI : ""}<p>Le devis ${echapper(e.numero)} de ${nom} a été signé par ${echapper(e.signataire)} le ${echapper(e.signeLe)}.</p>
+    return `<h1>Devis signé</h1>${e.test ? ESSAI : ""}<p>Le devis ${echapper(e.numero)} de ${nom} a été signé en ligne.</p>
+<dl><dt>Bon pour accord, signé par</dt><dd>${echapper(e.signataire)}</dd><dt>Date et heure</dt><dd>${echapper(e.signeLe)}</dd><dt>Empreinte SHA-256 du PDF d'origine</dt><dd class="empreinte">${echapper(e.empreinte)}</dd></dl>
 ${e.copie ? `<p>${echapper(e.copie)}</p>` : ""}${pdf("Voir le devis signé (PDF)")}<p class="petit"><a href="${echapper(e.lienPdf)}&amp;original=1" target="_blank" rel="noreferrer">PDF d'origine</a>, celui dont l'empreinte a été enregistrée.</p><p>Pour toute question, répondez à l'e-mail de ${nom}.</p>`;
   return `<h1>Lire et signer votre devis</h1>${e.test ? ESSAI : ""}
+<p>${nom} vous a relancé au sujet du devis ci-dessous. Lisez-le en entier, puis signez-le s'il vous convient.</p>
 <dl><dt>Devis</dt><dd>${echapper(e.numero)}, ${nom}</dd><dt>Travaux</dt><dd>${echapper(e.travaux)}</dd><dt>Montant TTC</dt><dd>${echapper(e.montant)}</dd></dl>
 ${pdf("Lire le devis complet (PDF)")}
 ${e.erreur ? `<p class="avertissement" role="alert">${echapper(e.erreur)}</p>` : ""}
@@ -107,9 +116,11 @@ ${e.erreur ? `<p class="avertissement" role="alert">${echapper(e.erreur)}</p>` :
 <input type="hidden" name="empreinte" value="${echapper(e.empreinte)}">
 <label>Vos prénom et nom<input type="text" name="signataire" required maxlength="100" autocomplete="name"></label>
 <label class="coche"><input type="checkbox" name="accord" value="oui" required><span>J'ai lu le devis complet, je l'accepte. Bon pour accord.</span></label>
+<p class="petit">Écrire votre nom et cocher la case suffit pour signer : aucun tracé à la main n'est demandé. La date et l'heure s'ajoutent au moment où vous signez.</p>
 <button class="principal">Signer le devis</button>
 </form>
-<p class="petit" style="margin-top:24px">Il s'agit d'une signature électronique simple. Votre nom, votre adresse e-mail, la date, votre adresse IP et l'empreinte du PDF sont enregistrés comme preuve et transmis à ${nom}.</p>
+<p class="petit empreinte" style="margin-top:24px">Empreinte SHA-256 du PDF que vous signez : ${echapper(e.empreinte)}</p>
+<p class="petit">Il s'agit d'une signature électronique simple. Votre nom, votre adresse e-mail, la date, votre adresse IP et l'empreinte du PDF sont enregistrés comme preuve et transmis à ${nom}.</p>
 <p class="petit">Si vous êtes un particulier et signez à distance, vous avez en principe 14 jours pour changer d'avis, sauf exceptions. Les conditions doivent figurer dans le devis. En cas de doute, demandez-les à ${nom} avant de signer.</p>`;
 }
 

@@ -8,6 +8,7 @@ import { Rapport } from "./components/TableauDeBord";
 import Logo from "./components/Logo";
 import { DEMANDE_ACCES } from "./lib/contact";
 import PiedDePage from "./components/PiedDePage";
+import Limites from "./components/Limites";
 import Preuves from "./components/Preuves";
 import Sequence from "./components/Sequence";
 
@@ -134,6 +135,11 @@ export default function Accueil() {
 
       <Preuves />
 
+      <section>
+        <h2>Ce qu'il faut savoir avant de commencer</h2>
+        <Limites />
+      </section>
+
       <section className="deux">
         <div>
           <h2>Vous gardez la main</h2>
@@ -147,7 +153,7 @@ export default function Accueil() {
         </div>
         <div>
           <h2>Vous êtes une agence ?</h2>
-          <p>Proposez la relance de devis à vos clients artisans, sous leur marque et à votre prix.</p>
+          <p>Proposez la relance de devis à vos clients artisans, avec leur nom, leur logo et leur couleur, à votre prix.</p>
           <p>
             <a href="/agences">Voir l'offre pour les agences</a>
           </p>

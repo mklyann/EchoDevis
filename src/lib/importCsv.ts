@@ -1,3 +1,4 @@
+import { travauxPropre } from "./format.js";
 import { Devis } from "./types.js";
 import { cleClient } from "./relances.js";
 import { sansAccent } from "./recherche.js";
@@ -124,7 +125,7 @@ export function analyserCsv(texte: string, existants: Devis[], today: string): L
       id: crypto.randomUUID(),
       numero: v("numero") || numeroSuivant(numeros, today),
       client: { prenom: v("prenom"), nom: v("nom"), email: v("email"), ville: v("ville") },
-      travaux: v("travaux"),
+      travaux: travauxPropre(v("travaux")),
       montant: montant!,
       dateEnvoi: dateEnvoi!,
       statut: "en_attente",

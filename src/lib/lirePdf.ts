@@ -1,3 +1,4 @@
+import type { PDFDocumentProxy } from "pdfjs-dist";
 import { lireDate, lireMontant } from "./importCsv.js";
 
 export type Mot = { str: string; x: number; y: number; largeur: number; hauteur: number; page: number };
@@ -147,6 +148,10 @@ export async function ouvrirPdf(fichier: File): Promise<Mot[]> {
   const pdf = await pdfjs.getDocument({ data }).promise.catch((e) => {
     throw new Error(e?.name === "PasswordException" ? "Ce PDF est protégé par un mot de passe." : "Ce PDF est abîmé ou illisible.");
   });
+  return motsDuPdf(pdf);
+}
+
+export async function motsDuPdf(pdf: PDFDocumentProxy): Promise<Mot[]> {
   const mots: Mot[] = [];
   // Un devis tient en quelques pages : au-delà de 10, le reste est ignoré.
   for (let page = 1; page <= Math.min(pdf.numPages, 10); page++) {

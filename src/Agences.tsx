@@ -1,5 +1,6 @@
 import { FormEvent, useState } from "react";
 import ApercuClient from "./components/ApercuClient";
+import { PLAFOND } from "./components/Limites";
 import Logo from "./components/Logo";
 import PiedDePage from "./components/PiedDePage";
 
@@ -82,6 +83,7 @@ export default function Agences() {
             L'adresse d'envoi et les liens montrent echodevis.fr ; le nom affiché, le logo et la couleur restent ceux de l'entreprise cliente. Un envoi
             100 % sous le domaine de chaque client n'est pas encore proposé.
           </li>
+          <li>Plafond d'envoi pour chaque entreprise cliente : {PLAFOND}</li>
           <li>Il n'y a pas de facturation : rien ne vous est demandé pendant le pilote.</li>
         </ul>
       </section>

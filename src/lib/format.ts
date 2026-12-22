@@ -19,3 +19,12 @@ export const prenomPropre = (brut: string) => nomPropre(brut.replace(/(\p{Ll}{2}
 export const villePropre = (brut: string) =>
   nomPropre(brut).replace(/(?<=[\s-])(?:(?:De|Du|Des|La|Le|Les|Lès|En|Et|Sur|Sous|Aux?|À)(?=[\s-])|[DL](?=['’]))/g, (mot) => mot.toLowerCase());
 export const nomClient = ({ client }: Pick<Devis, "client">) => `${prenomPropre(client.prenom)} ${nomPropre(client.nom)}`.trim();
+
+// « rénovationsalle de bain » devient « Rénovation salle de bain ».
+// shortcut: seuls ces couples de mots collés sont séparés, compléter la liste quand un artisan en signale d'autres.
+const COLLES =
+  /(?<!\p{L})(rénovation|renovation|installation|remplacement|réfection|refection|réparation|reparation|création|creation|construction|isolation|peinture|pose|entretien|dépannage|depannage)(salles?|cuisines?|toitures?|façades?|facades?|chauffe|chaudières?|combles|plafonds?|murs?|carrelages?|parquets?|fenêtres?|portes?|électrique|escaliers?|terrasses?|salons?|chambres?|robinets?|radiateurs?|douches?|baignoires?|volets?|de|du|des)(?!\p{L})/giu;
+export function travauxPropre(brut: string) {
+  const s = brut.replace(/\s+/g, " ").trim().replace(COLLES, "$1 $2");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}

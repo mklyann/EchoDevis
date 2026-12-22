@@ -1,3 +1,4 @@
+import { travauxPropre } from "./format.js";
 import { Devis, Relance, Statut, TypeAlerte } from "./types.js";
 
 export const ERREUR_BASE = "L'opération n'a pas abouti. Vérifiez votre connexion internet, puis réessayez.";
@@ -46,7 +47,7 @@ export function versDevis(l: LigneDevis): Devis {
     id: l.id,
     numero: l.numero,
     client: { prenom: l.client_prenom, nom: l.client_nom, email: l.client_email, ville: l.client_ville },
-    travaux: l.travaux,
+    travaux: travauxPropre(l.travaux),
     montant: Number(l.montant),
     dateEnvoi: l.date_envoi,
     statut: l.statut,

@@ -34,7 +34,7 @@ export const PAGES: Record<string, Page> = {
   },
   "/agences": {
     titre: "Relance de devis en marque blanche pour agences, ÉchoDevis",
-    description: "Proposez la relance de devis à vos clients artisans, sous leur nom et à votre prix. À partir de 15 € par client et par mois, pilote gratuit.",
+    description: "Proposez la relance de devis à vos clients artisans, avec leur nom et leur logo, à votre prix. À partir de 15 € par client et par mois, pilote gratuit.",
     page: <Agences />,
   },
   "/confiance": {

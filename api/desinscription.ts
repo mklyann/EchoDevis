@@ -10,8 +10,7 @@ const page = (etape: EtapeArret, marque = ANONYME, status = 200) =>
   new Response(pageArret(marque, etape), { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 const message = (texte: string, status: number) => page({ etape: "message", texte }, ANONYME, status);
 
-const invalide = (status: number) =>
-  message("Ce lien n'est pas valide. Si vous recevez encore des relances, répondez directement au message de l'artisan.", status);
+const invalide = (status: number) => page({ etape: "invalide" }, ANONYME, status);
 const panne = () => message("Une erreur est survenue, rien n'a été modifié. Réessayez plus tard.", 500);
 
 type Ligne = {

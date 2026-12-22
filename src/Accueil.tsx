@@ -119,7 +119,7 @@ export default function Accueil() {
       </section>
 
       <section id="video">
-        <h2>L'outil en 66 secondes</h2>
+        <h2>L'outil en 34 secondes</h2>
         <video ref={video} src="/demo.mp4" poster="/demo.jpg" controls muted playsInline preload="none" />
       </section>
 

@@ -143,7 +143,7 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
                 <div className="brouillon">
                   <p>
                     À {devis.client.email}.{" "}
-                    <strong>{envoiAuto ? `Départ automatique prévu ${departAutomatique(new Date())}, avec un texte rédigé à ce moment-là.` : "Part seulement quand vous validez."}</strong>
+                    <strong>{envoiAuto ? `Envoi automatique prévu ${departAutomatique(new Date())}, avec un texte rédigé à ce moment-là.` : "Envoyée uniquement après votre validation."}</strong>
                     {envoiAuto && " Pour envoyer votre version, validez-la avant."}
                   </p>
                   <label>
@@ -212,7 +212,7 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
                         onClick={() =>
                           confirmer({
                             titre: "Envoyer la relance maintenant ?",
-                            texte: `La relance ${action.numero} sur 3 du devis ${devis.numero} part tout de suite à ${nomClient(devis)}, ${devis.client.email}, avec le texte de l'envoi automatique. Un e-mail envoyé ne peut pas être annulé.`,
+                            texte: `La relance ${action.numero} sur 3 du devis ${devis.numero} sera envoyée immédiatement à ${nomClient(devis)}, ${devis.client.email}, avec le texte de l'envoi automatique. Un e-mail envoyé ne peut pas être annulé.`,
                             action: "Envoyer maintenant",
                             onConfirmer: () => envoyer(devis.id),
                           })

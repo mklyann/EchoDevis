@@ -77,7 +77,7 @@ export default function ApercuClient({ onFermer }: { onFermer?: () => void }) {
       </div>
       <p className="muted petit">
         Le bouton de signature est à l'essai : il apparaît quand le PDF du devis est joint et que l'e-mail du client est votre propre adresse de
-        réponse. Vos vrais clients ne le reçoivent pas encore. L'e-mail prend cette forme quand ÉchoDevis l'envoie. Envoyé depuis votre messagerie, il part en texte simple, à votre nom.{" "}
+        réponse. Vos vrais clients ne le reçoivent pas encore. L'e-mail prend cette forme quand ÉchoDevis l'envoie. Envoyé depuis votre messagerie, il arrive en texte simple, à votre nom.{" "}
         <a href={lienDesinscription(id)} target="_blank" rel="noreferrer">
           Essayer la page de désinscription
         </a>

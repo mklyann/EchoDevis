@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   const email = champ(corps.email, 200).toLowerCase();
   if (!agence) return reponse("Indiquez le nom de votre agence.", 400);
   if (!emailValide(email)) return reponse("Cette adresse e-mail n'est pas valable. Vérifiez-la, par exemple nom@agence.fr.", 400);
-  const panne = `Votre demande n'est pas partie. Écrivez-nous à ${CONTACT}.`;
+  const panne = `Votre demande n'a pas pu être transmise. Écrivez-nous à ${CONTACT}.`;
   if (!process.env.RESEND_API_KEY || !process.env.RESEND_FROM) return reponse(panne, 503);
 
   const { data: attente, error } = await admin().rpc("demander_connexion", { p_email: `agence:${email}`, p_ip: request.headers.get("x-real-ip") ?? "" });

@@ -149,7 +149,7 @@ export async function POST(request: Request) {
       return `Une copie vous a été envoyée à ${preuve!.email}.`;
     } catch (erreur) {
       console.error(erreur);
-      return "La copie par e-mail n'est pas partie : téléchargez le devis ci-dessous et gardez-le.";
+      return "La copie par e-mail n'a pas pu être envoyée : téléchargez le devis ci-dessous et gardez-le.";
     }
   }
 }

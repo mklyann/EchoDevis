@@ -56,7 +56,7 @@ it("montre les alertes reçues par l'artisan, à l'heure de Paris", () => {
   const d = devis({ alertes: [{ type: "signature", date: "2026-03-05T23:30:00Z", echec: null }, { type: "echec", date: "2026-03-04T08:00:00Z", echec: "Refusée." }] });
   expect(journal([d])).toMatchObject([
     { type: "alerte", date: "2026-03-06", titre: "Alerte envoyée : devis signé" },
-    { type: "alerte", date: "2026-03-04", titre: "Alerte non partie : relance non partie", detail: "Refusée." },
+    { type: "alerte", date: "2026-03-04", titre: "Alerte non envoyée : relance non envoyée", detail: "Refusée." },
   ]);
 });
 

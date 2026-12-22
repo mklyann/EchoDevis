@@ -1973,7 +1973,7 @@ label.case input {
   gap: 10px 20px;
 }
 
-/* Annule l'encadré des choix « Départ des relances ». */
+/* Annule l'encadré des choix « Envoi des relances ». */
 .modes .recadrage label,
 .modes label.fichier,
 .modes label.adresse-logo {

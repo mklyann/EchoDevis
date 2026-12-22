@@ -68,7 +68,7 @@ export default function ImportDevis({ existants, today, onImporter, onPdf, onFer
               <p className="muted petit">
                 {sansAccord > 0 && `${sansAccord} sans accord, jamais relancé${sansAccord > 1 ? "s" : ""}. `}
                 {aRelancer > 0 &&
-                  `${aRelancer} à relancer dès aujourd'hui. Si l'envoi automatique est activé, ces relances partiront au prochain envoi du matin.`}
+                  `${aRelancer} à relancer dès aujourd'hui. Si l'envoi automatique est activé, ces relances rejoindront le prochain envoi du matin.`}
               </p>
             )}
           </>

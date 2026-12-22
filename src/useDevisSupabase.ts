@@ -15,7 +15,7 @@ export async function demanderEnvoi(db: SupabaseClient, entreprise: string, dema
     body: JSON.stringify({ entreprise, ...demande }),
   }).catch(() => null);
   const corps = await res?.json().catch(() => null);
-  return { ok: !!res?.ok, attente: corps?.attente, texte: corps?.texte ?? "Le serveur ne répond pas. Vérifiez dans le journal si l'e-mail est parti avant de réessayer." };
+  return { ok: !!res?.ok, attente: corps?.attente, texte: corps?.texte ?? "Le serveur ne répond pas. Vérifiez dans le journal si l'e-mail a été envoyé avant de réessayer." };
 }
 
 const enBase64 = (fichier: File) =>

@@ -14,7 +14,7 @@ export function arret(d: Devis, desinscrits: Set<string>) {
   return "";
 }
 
-const ALERTES: Record<AlerteEnvoyee["type"], string> = { desinscription: "désinscription d'un client", echec: "relance non partie", signature: "devis signé", test: "test" };
+const ALERTES: Record<AlerteEnvoyee["type"], string> = { desinscription: "désinscription d'un client", echec: "relance non envoyée", signature: "devis signé", test: "test" };
 // Date de Paris, comme le reste du journal.
 const jourParis = (iso: string) => new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
 
@@ -27,7 +27,7 @@ const versAlerte = (a: AlerteEnvoyee, cle: string, devis?: Devis): Entree => ({
   cle,
   type: "alerte",
   ...quand(undefined, a.date),
-  titre: `Alerte ${a.echec ? "non partie" : "envoyée"} : ${ALERTES[a.type]}`,
+  titre: `Alerte ${a.echec ? "non envoyée" : "envoyée"} : ${ALERTES[a.type]}`,
   detail: a.echec ?? "E-mail envoyé à votre adresse de connexion.",
   devis,
 });
@@ -58,7 +58,7 @@ export function journal(list: Devis[], alertesTest: AlerteEnvoyee[] = []): Entre
           cle: `${id}-echec`,
           type: "echec",
           ...quand(echecLe, echecA),
-          titre: "Relance non partie",
+          titre: "Relance non envoyée",
           detail: `${echecRaison ?? "L'envoi a échoué."} Le client n'a rien reçu, la relance reste à faire.`,
           devis,
         });
@@ -103,7 +103,7 @@ export function journal(list: Devis[], alertesTest: AlerteEnvoyee[] = []): Entre
     .sort(recentDAbord);
 }
 
-const STATUTS_JOURNAL = { envoi: "Envoyée", echec: "Non partie", arret: "Relances arrêtées", signature: "Devis signé", alerte: "Alerte", suppression: "Devis supprimé" };
+const STATUTS_JOURNAL = { envoi: "Envoyée", echec: "Non envoyée", arret: "Relances arrêtées", signature: "Devis signé", alerte: "Alerte", suppression: "Devis supprimé" };
 
 export const dateHeure = ({ date, heure }: Pick<Entree, "date" | "heure">) =>
   heure ? new Date(heure).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Paris" }) : (date?.split("-").reverse().join("/") ?? "");

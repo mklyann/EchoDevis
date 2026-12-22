@@ -22,7 +22,7 @@ export default function Agences() {
       body: JSON.stringify(Object.fromEntries(new FormData(formulaire))),
     }).catch(() => null);
     const corps = await res?.json().catch(() => null);
-    setEnvoi({ ok: !!res?.ok, texte: corps?.texte ?? "Votre demande n'est pas partie. Vérifiez votre connexion internet, puis réessayez." });
+    setEnvoi({ ok: !!res?.ok, texte: corps?.texte ?? "Votre demande n'a pas pu être transmise. Vérifiez votre connexion internet, puis réessayez." });
     if (res?.ok) formulaire.reset();
   }
 

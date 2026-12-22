@@ -42,7 +42,7 @@ export function erreurConnexion({ code, message = "", status, attente = Number(m
     case "validation_failed":
       return dire("Cette adresse e-mail n'est pas valable. Vérifiez qu'elle ressemble à nom@exemple.fr, sans espace ni faute de frappe.");
     case "envoi_impossible":
-      return dire("L'e-mail n'a pas pu partir vers cette adresse. Vérifiez-la, ou écrivez-nous pour obtenir un accès.");
+      return dire("L'e-mail n'a pas pu être envoyé à cette adresse. Vérifiez-la, ou écrivez-nous pour obtenir un accès.");
     case "email_address_not_authorized":
     case "signup_disabled":
     case "otp_disabled":

@@ -11,7 +11,7 @@ const PREUVES = [
   ["Pas d'accord, pas de relance", "Un devis enregistré sans l'accord du client n'est jamais relancé, même s'il vient d'un import.", "Voir un devis sans accord", lienDemo("devis", nomClient({ client: SANS_ACCORD }))],
   ["Le client arrête quand il veut", "Pour ce devis ou pour tous, sur une page au nom de votre entreprise. Il confirme lui-même : un antivirus qui ouvre le lien n'arrête rien.", "Essayer la désinscription", lienDesinscription(ID_SIMULATION)],
   ["Une relance par jour au plus", "Un client qui a deux devis reçoit la seconde relance le lendemain. La prochaine date est toujours affichée.", "Voir une relance décalée", lienDemo("relances", decalee && nomClient(decalee.devis))],
-  ["Un journal de tout ce qui part", "Manuel ou automatique, envoyé, refusé ou arrêté. Il survit à la suppression d'un devis et s'exporte en CSV.", "Ouvrir le journal", lienDemo("journal")],
+  ["Un journal de chaque envoi", "Manuel ou automatique, envoyé, refusé ou arrêté. Il survit à la suppression d'un devis et s'exporte en CSV.", "Ouvrir le journal", lienDemo("journal")],
 ];
 
 export default function Preuves() {

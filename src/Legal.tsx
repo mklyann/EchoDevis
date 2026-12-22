@@ -55,7 +55,7 @@ const CONFIDENTIALITE = (
     <ul>
       <li>Supabase : base de données et comptes.</li>
       <li>Vercel : hébergement du site et de la tâche d'envoi du matin.</li>
-      <li>Resend : envoi des e-mails de connexion, des relances que l'artisan valide ou laisse partir automatiquement, des alertes, des copies de devis signés et des demandes de pilote.</li>
+      <li>Resend : envoi des e-mails de connexion, des relances que l'artisan valide ou dont il automatise l'envoi, des alertes, des copies de devis signés et des demandes de pilote.</li>
       <li>Anthropic (Claude) : rédaction des relances, si elle est activée. L'adresse e-mail du client ne lui est jamais transmise.</li>
     </ul>
     <h2>Durée et droits</h2>
@@ -79,7 +79,7 @@ const CONFIANCE = (
     <p>
       Pour écrire à un particulier par e-mail dans un but commercial, la CNIL demande en principe{" "}
       <a href="https://www.cnil.fr/fr/la-prospection-commerciale-par-courrier-electronique">son accord préalable</a>. Sa page ne parle pas du
-      cas d'un devis que le client a demandé. Dans le doute, ÉchoDevis retient la règle la plus prudente : sans accord noté, rien ne part.
+      cas d'un devis que le client a demandé. Dans le doute, ÉchoDevis retient la règle la plus prudente : sans accord noté, aucun envoi.
     </p>
     <h2>Ce que l'accord change</h2>
     <p>
@@ -100,7 +100,7 @@ const CONFIANCE = (
       signataire. Pour un gros chantier, préférez une signature en personne ou un prestataire spécialisé.
     </p>
     <p>
-      Sont gardés : le nom, l'adresse e-mail du client, la date et l'heure, l'adresse IP, le PDF signé et son empreinte. Une copie part au
+      Sont gardés : le nom, l'adresse e-mail du client, la date et l'heure, l'adresse IP, le PDF signé et son empreinte. Une copie est adressée au
       client. Le PDF ouvert depuis la page de signature porte la mention « Signé par », avec la date et l'heure. Personne ne peut signer en ouvrant simplement le lien.
     </p>
     <p>
@@ -157,7 +157,7 @@ const CGU = (
     </ul>
     <h2>Disponibilité</h2>
     <p>
-      Pendant le test, le service peut évoluer, s'interrompre ou contenir des erreurs. Une relance peut ne pas partir : ne comptez pas
+      Pendant le test, le service peut évoluer, s'interrompre ou contenir des erreurs. Une relance peut ne pas être envoyée : ne comptez pas
       uniquement sur ÉchoDevis pour suivre un devis important, et gardez une copie de vos devis.
     </p>
     <h2>Données et fin du compte</h2>
@@ -173,7 +173,7 @@ const CGU = (
       <li>Renouvellement : l'abonnement se renouvelle chaque mois. Un changement de prix est annoncé par e-mail au moins 30 jours avant.</li>
       <li>Résiliation : en un clic depuis les réglages, sans frais ni préavis. L'accès reste ouvert jusqu'à la fin du mois payé.</li>
       <li>
-        Envois : ÉchoDevis transmet les messages au service d'envoi et affiche dans le journal ce qui est parti, refusé ou arrêté. La
+        Envois : ÉchoDevis transmet les messages au service d'envoi et affiche dans le journal ce qui a été envoyé, refusé ou arrêté. La
         réception par le client ne peut pas être garantie. Vous répondez du contenu des messages et de l'accord de vos clients.
       </li>
       <li>Données : vous en restez propriétaire. Supprimer le compte arrête l'abonnement et efface vos devis et vos relances ; les factures sont conservées le temps exigé par la loi.</li>

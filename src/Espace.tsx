@@ -28,7 +28,7 @@ const NOUVELLE = "nouvelle";
 const ALERTES: [`alerte_${TypeAlerte}`, string][] = [
   ["alerte_desinscription", "Un client se désinscrit"],
   ["alerte_signature", "Un devis est signé en ligne"],
-  ["alerte_echec", "Une relance du matin n'est pas partie"],
+  ["alerte_echec", "Une relance du matin n'a pas pu être envoyée"],
 ];
 
 export default function Espace() {
@@ -409,13 +409,13 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
           <input name="couleur" type="color" defaultValue={entreprise?.couleur ?? "#1f5f4a"} />
         </label>
         <fieldset className="modes">
-          <legend>Départ des relances</legend>
+          <legend>Envoi des relances</legend>
           <label>
             <input type="radio" name="envoi_auto" value="non" defaultChecked={!entreprise?.envoi_auto} />
             <span>
               <strong>Je valide chaque relance</strong>
               <br />
-              ÉchoDevis prépare le message, vous le relisez et rien ne part sans votre clic.
+              ÉchoDevis prépare le message, vous le relisez, et seul votre clic déclenche l'envoi.
             </span>
           </label>
           <label>
@@ -423,7 +423,7 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
             <span>
               <strong>Envoi automatique</strong>
               <br />
-              Les relances dues partent chaque matin entre 8 h et 10 h (heure de Paris), seulement aux clients qui ont donné leur accord.
+              Les relances dues sont envoyées chaque matin entre 8 h et 10 h (heure de Paris), seulement aux clients qui ont donné leur accord.
             </span>
           </label>
           <p className="muted petit">Vous pouvez changer à tout moment : devis, relances et journal sont conservés.</p>
@@ -439,7 +439,7 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
               </label>
             ))}
             <p className="muted petit">
-              Envoyées à {session.user.email}, toutes activées au départ, et notées dans le journal. La réponse d'un client ne déclenche pas d'alerte :
+              Envoyées à {session.user.email}, toutes activées par défaut, et notées dans le journal. La réponse d'un client ne déclenche pas d'alerte :
               elle arrive directement à {entreprise!.email_reponse}.
             </p>
           </fieldset>
@@ -457,7 +457,7 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
           <h2>Essayer comme un client</h2>
           <p className="muted">
             Recevez à {entreprise.email_reponse} un devis d'essai tel que votre client le verrait : signez-le, ou désinscrivez-vous. Les relances
-            s'arrêtent, l'alerte part et le journal garde la preuve, comme pour un vrai devis. Aucun client ne reçoit rien. Enregistrez d'abord vos
+            s'arrêtent, l'alerte vous parvient et le journal garde la preuve, comme pour un vrai devis. Aucun client ne reçoit rien. Enregistrez d'abord vos
             changements.
           </p>
           <p className="muted petit">
@@ -536,7 +536,7 @@ function Tableau({ db, entreprise, depart, onReglages, onListe }: TableauProps) 
             <LogoClient url={entreprise.logo_url} sinon={<Logo lien={false} />} />
             <h1>{entreprise.nom}</h1>
             <p className="muted">
-              {entreprise.envoi_auto ? "Envoi automatique : les relances dues partent chaque matin." : "Vous validez chaque relance : rien ne part sans votre clic."}
+              {entreprise.envoi_auto ? "Envoi automatique : les relances dues sont expédiées chaque matin." : "Vous gardez la main : chaque relance attend votre validation."}
             </p>
           </>
         }

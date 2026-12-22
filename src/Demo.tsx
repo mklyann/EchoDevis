@@ -33,7 +33,7 @@ export default function Demo() {
             <button className="lien" onClick={() =>
                 confirmer({
                   titre: "Réinitialiser la démo ?",
-                  texte: "Vos changements dans la démo seront effacés et les devis fictifs de départ reviendront.",
+                  texte: "Vos changements dans la démo seront effacés et les devis fictifs d'origine reviendront.",
                   action: "Réinitialiser",
                   onConfirmer: () => {
                     store.reinitialiser();

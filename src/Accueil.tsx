@@ -94,8 +94,8 @@ export default function Accueil() {
         <div>
           <h2>Ce que reçoit votre client</h2>
           <p>
-            Un message court, qui reprend son devis et ses travaux. Vous le relisez avant de l'envoyer, ou vous laissez partir les relances
-            chaque matin, avec votre logo et votre couleur.
+            Un message court, qui reprend son devis et ses travaux. Vous le relisez avant l'envoi, ou vous confiez les relances du matin à
+            ÉchoDevis, avec votre logo et votre couleur.
           </p>
         </div>
         <article className="courrier">
@@ -138,7 +138,7 @@ export default function Accueil() {
         <div>
           <h2>Vous gardez la main</h2>
           <p>
-            Par défaut, vous validez chaque relance : le message complet s'affiche, vous le modifiez, et rien ne part sans votre clic. L'envoi
+            Par défaut, vous validez chaque relance : le message complet s'affiche, vous le modifiez, et votre client ne reçoit rien sans votre clic. L'envoi
             automatique est un choix, que vous pouvez annuler à tout moment.
           </p>
           <p>

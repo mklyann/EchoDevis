@@ -14,7 +14,7 @@ Beaucoup de devis restent sans réponse parce que personne ne relance le client.
 - Claude rédige le message. Sans clé API, ou si l'API ne répond pas, des modèles intégrés prennent le relais.
 - Un devis en PDF est lu dans le navigateur : le client, les travaux, le montant et la date se remplissent, et l'artisan vérifie avant d'enregistrer.
 - Les devis s'importent aussi en CSV : l'aperçu montre les lignes rejetées avec leur raison, et les doublons.
-- Par défaut, l'artisan valide chaque message avant son départ. L'envoi automatique du matin est un choix.
+- Par défaut, l'artisan valide chaque message avant l'envoi. L'envoi automatique du matin est un choix.
 - Un journal exportable en CSV montre chaque relance envoyée, refusée ou arrêtée, avec sa raison.
 - À l'essai : le client lit et signe son devis en ligne, sans compte. La signature arrête les relances et reste dans le journal avec sa date et l'empreinte du PDF.
 - L'artisan choisit ses alertes : un e-mail quand un client signe, se désinscrit ou quand une relance automatique échoue.

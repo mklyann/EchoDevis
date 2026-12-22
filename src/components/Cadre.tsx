@@ -1,7 +1,7 @@
 import { PLAFOND_JOUR } from "../lib/relances";
 
 const INTEGRATIONS: [string, string, string][] = [
-  ["Envoi des e-mails", "Rien ne part de la démo. Dans l'application connectée, envoi après validation ou automatique chaque matin, réponses renvoyées vers sa boîte.", "Lecture des réponses via les API Gmail et Microsoft Graph, pour arrêter la séquence sans clic."],
+  ["Envoi des e-mails", "La démo n'envoie aucun e-mail. Dans l'application connectée, envoi après validation ou automatique chaque matin, réponses renvoyées vers sa boîte.", "Lecture des réponses via les API Gmail et Microsoft Graph, pour arrêter la séquence sans clic."],
   ["Logiciels de devis (Obat, Tolteck, Axonaut)", "Saisie à la main, import d'un devis en PDF ou d'un fichier CSV.", "Import direct, sans passer par un fichier."],
   ["CRM (HubSpot, Pipedrive)", "Non branché.", "Mise à jour du statut de l'affaire quand le devis est signé."],
   ["Rédaction (API Claude)", "En place, côté serveur. Sans clé API, l'outil utilise ses propres modèles de message.", ""],

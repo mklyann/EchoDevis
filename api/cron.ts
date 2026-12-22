@@ -21,7 +21,7 @@ export async function GET(request: Request) {
     const { envoyees, erreurs, echecs } = await envoyerRelances(db, e, aujourdhui());
     total.envoyees += envoyees;
     total.erreurs += erreurs;
-    if (echecs.length) await alerter(db, e, "echec", echecs.length > 1 ? `${echecs.length} relances ne sont pas parties` : "une relance n'est pas partie", echecs);
+    if (echecs.length) await alerter(db, e, "echec", echecs.length > 1 ? `${echecs.length} relances n'ont pas pu être envoyées` : "une relance n'a pas pu être envoyée", echecs);
   }
   return Response.json(total);
 }

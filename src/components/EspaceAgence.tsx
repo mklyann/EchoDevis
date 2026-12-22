@@ -74,7 +74,7 @@ export default function EspaceAgence({ db, agence, entreprises, onOuvrir, onCree
           <thead>
             <tr>
               <th>Entreprise</th>
-              <th>Départ des relances</th>
+              <th>Envoi des relances</th>
               <th>À relancer aujourd'hui</th>
               <th>Envois du jour</th>
               <th>Relances envoyées en tout</th>
@@ -91,7 +91,7 @@ export default function EspaceAgence({ db, agence, entreprises, onOuvrir, onCree
                     <LogoClient url={e.logo_url} sinon={<span className="pastille" style={{ background: e.couleur }} />} />
                     <strong>{e.nom}</strong>
                   </td>
-                  <td data-label="Départ des relances">{e.envoi_auto ? "Automatique" : "Après validation"}</td>
+                  <td data-label="Envoi des relances">{e.envoi_auto ? "Automatique" : "Après validation"}</td>
                   <td data-label="À relancer aujourd'hui">{b?.aRelancer ?? "..."}</td>
                   <td data-label="Envois du jour">{b ? `${b.aujourdhui} sur ${PLAFOND_JOUR}` : "..."}</td>
                   <td data-label="Relances envoyées en tout">{b?.envoyees ?? "..."}</td>

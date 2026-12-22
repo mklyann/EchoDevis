@@ -46,7 +46,7 @@ export function useDevis() {
     // Rien ne part de la démo : la relance est seulement notée, comme le ferait le serveur.
     envoyer: async (id: string, message?: Message): Promise<Envoi> => {
       if (message) modifier(id, (d) => ({ ...d, relances: [...d.relances, { ...message, date: todayIso(), validee: true, note_le: maintenant() }] }));
-      return { ok: true, texte: "relance validée. Dans la démo, aucun e-mail ne part." };
+      return { ok: true, texte: "relance validée. Dans la démo, aucun e-mail n'est envoyé." };
     },
     relancer: (id: string, relance: Relance) => modifier(id, (d) => ({ ...d, relances: [...d.relances, { ...relance, note_le: maintenant() }] })),
     annulerRelance: (id: string, date: string) => modifier(id, (d) => ({ ...d, relances: d.relances.filter((r) => r.date !== date) })),

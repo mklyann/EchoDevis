@@ -33,7 +33,7 @@ export default function Journal({ devis, alertesTest, recherche, onRecherche }: 
           </a>
         )}
       </div>
-      <p className="muted">Du plus récent au plus ancien. Rien ne part à un client qui a répondu, qui s'est désinscrit ou qui n'a pas donné son accord.</p>
+      <p className="muted">Du plus récent au plus ancien. Aucune relance n'est adressée à un client qui a répondu, qui s'est désinscrit ou qui n'a pas donné son accord.</p>
       {entrees.length === 0 ? (
         <p className="vide">{devis.length ? "Rien à afficher pour ce choix." : "Le journal se remplit dès la première relance."}</p>
       ) : (

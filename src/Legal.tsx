@@ -1,4 +1,6 @@
 import Cadre from "./components/Cadre";
+import Logo from "./components/Logo";
+import { CONTACT } from "./lib/contact";
 import PiedDePage from "./components/PiedDePage";
 
 const MENTIONS = (
@@ -7,7 +9,7 @@ const MENTIONS = (
     <h2>Éditeur</h2>
     <p>
       ÉchoDevis est un projet personnel de Yann Moukoulou, édité à titre non professionnel. Contact :{" "}
-      <a href="mailto:yannmoukoulou@yahoo.com">yannmoukoulou@yahoo.com</a>.
+      <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
     </p>
     <h2>Hébergement</h2>
     <p>Site hébergé par Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.</p>
@@ -38,7 +40,7 @@ const CONFIDENTIALITE = (
     </p>
     <h2>Prestataires</h2>
     <ul>
-      <li>Supabase : base de données et connexion par lien e-mail.</li>
+      <li>Supabase : base de données et connexion par e-mail, avec un lien ou un code.</li>
       <li>Vercel : hébergement du site et de la tâche d'envoi du matin.</li>
       <li>Resend : envoi des relances, si l'artisan active l'envoi automatique.</li>
       <li>Anthropic (Claude) : rédaction des relances, si elle est activée. L'adresse e-mail du client ne lui est jamais transmise.</li>
@@ -46,7 +48,7 @@ const CONFIDENTIALITE = (
     <h2>Durée et droits</h2>
     <p>
       Les données sont gardées tant que le compte existe. Supprimer le compte supprime toutes ses données. Vous pouvez demander l'accès,
-      la correction ou la suppression de vos données en écrivant à <a href="mailto:yannmoukoulou@yahoo.com">yannmoukoulou@yahoo.com</a>,
+      la correction ou la suppression de vos données en écrivant à <a href={`mailto:${CONTACT}`}>{CONTACT}</a>,
       et saisir la CNIL si la réponse ne vous convient pas.
     </p>
   </>
@@ -84,10 +86,22 @@ const CGU = (
       <a href="/confidentialite">Confidentialité</a>. Vous pouvez supprimer votre compte à tout moment depuis les réglages, ce qui efface
       vos devis et vos relances. Un compte qui sert à envoyer des messages non sollicités peut être fermé.
     </p>
+    <h2>Projet de conditions pour l'offre payante</h2>
+    <p>Ces points ne s'appliquent pas encore. Vous devrez les accepter avant tout paiement, dans leur version définitive.</p>
+    <ul>
+      <li>Prix : 19 € par mois et par entreprise, payés par carte au début de chaque mois. Une facture est émise à chaque paiement.</li>
+      <li>Renouvellement : l'abonnement se renouvelle chaque mois. Un changement de prix est annoncé par e-mail au moins 30 jours avant.</li>
+      <li>Résiliation : en un clic depuis les réglages, sans frais ni préavis. L'accès reste ouvert jusqu'à la fin du mois payé.</li>
+      <li>
+        Envois : ÉchoDevis transmet les messages au service d'envoi et affiche dans le journal ce qui est parti, refusé ou arrêté. La
+        réception par le client ne peut pas être garantie. Vous répondez du contenu des messages et de l'accord de vos clients.
+      </li>
+      <li>Données : vous en restez propriétaire. Supprimer le compte arrête l'abonnement et efface vos devis et vos relances ; les factures sont conservées le temps exigé par la loi.</li>
+    </ul>
     <h2>Droit applicable et contact</h2>
     <p>
       Ces conditions suivent le droit français. Si elles changent, la date en haut de cette page est mise à jour. Une question :{" "}
-      <a href="mailto:yannmoukoulou@yahoo.com">yannmoukoulou@yahoo.com</a>.
+      <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
     </p>
   </>
 );
@@ -119,9 +133,7 @@ export default function Legal({ page }: { page: keyof typeof PAGES }) {
   return (
     <div className="app accueil legal">
       <header className="entete">
-        <a href="/">
-          <img className="logo" src="/logo.png" alt="ÉchoDevis, retour à l'accueil" />
-        </a>
+        <Logo />
       </header>
       <article>{PAGES[page]}</article>
       <PiedDePage />

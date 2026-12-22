@@ -1,4 +1,4 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useDevis } from "./useDevis";
 import { marqueDemo } from "./lib/demo";
 import { corpsArret } from "./lib/marque";
@@ -11,6 +11,13 @@ export default function DemoDesinscription() {
   const [fait, setFait] = useState<"devis" | "tout" | null>(null);
   const id = new URLSearchParams(location.search).get("d") ?? "";
   const vise = id === ID_SIMULATION ? DEVIS_EXEMPLE : devis.find((d) => d.id === id);
+
+  // Le client ne voit que l'entreprise, y compris dans l'onglet.
+  useEffect(() => {
+    const { nom, logoUrl } = marqueDemo();
+    document.title = `Arrêt des relances, ${nom}`;
+    document.querySelector<HTMLLinkElement>("link[rel=icon]")!.href = logoUrl!;
+  }, []);
 
   function confirmer(e: FormEvent) {
     e.preventDefault();

@@ -2,7 +2,7 @@ import { Artisan, Devis } from "./types.js";
 import { addDays, daysBetween } from "./dates.js";
 import { CALENDRIER, CLOTURE_APRES } from "./relances.js";
 import { relanceModele } from "./modeles.js";
-import { Marque } from "./marque.js";
+import { Marque, texteSur } from "./marque.js";
 
 export const ARTISAN_DEMO: Artisan = {
   entreprise: "Morel Plomberie Chauffage",
@@ -13,11 +13,15 @@ export const ARTISAN_DEMO: Artisan = {
 const COULEUR = "relance-devis:couleur";
 export const COULEURS_DEMO = ["#14708a", "#a8431c", "#2f6b3c", "#f2b632"];
 export const choisirCouleur = (couleur: string) => localStorage.setItem(COULEUR, couleur);
-export const marqueDemo = (): Marque => ({
-  nom: ARTISAN_DEMO.entreprise,
-  couleur: localStorage.getItem(COULEUR) ?? COULEURS_DEMO[0],
-  logoUrl: `${location.origin}/logo-morel.svg`,
-});
+// La goutte d'eau de Morel Plomberie, dessinée dans la couleur choisie.
+const logoDemo = (couleur: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88" width="88" height="88"><rect width="88" height="88" rx="14" fill="${couleur}"/><path d="M44 14c11 14 19 23 19 34a19 19 0 0 1-38 0c0-11 8-20 19-34z" fill="${texteSur(couleur)}"/><path d="M35 58V40l9 10 9-10v18" fill="none" stroke="${couleur}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  )}`;
+export function marqueDemo(): Marque {
+  const couleur = localStorage.getItem(COULEUR) ?? COULEURS_DEMO[0];
+  return { nom: ARTISAN_DEMO.entreprise, couleur, logoUrl: logoDemo(couleur) };
+}
 
 const PRENOMS = ["Camille", "Nicolas", "Sophie", "Thomas", "Laura", "Mehdi", "Claire", "Antoine", "Inès", "Julie", "Karim", "Élodie", "Hugo", "Sarah", "Olivier", "Fatou", "Pierre", "Manon", "Romain", "Léa"];
 const NOMS = ["Martin", "Bernard", "Dubois", "Lefèvre", "Garnier", "Benali", "Roux", "Fontaine", "Mercier", "Chevalier", "Diallo", "Lambert", "Faure", "Girard", "Moreau", "Nguyen", "Perrin", "Rousseau", "Blanc", "Henry"];
@@ -91,6 +95,7 @@ export function genererDemo(today: string, nombre = 70, seed = 7): Devis[] {
 
     if (devis.statut === "en_attente" && daysBetween(dateEnvoi, today) > CLOTURE_APRES + 14) {
       devis.statut = "perdu";
+      devis.arreteLe = addDays(dateEnvoi, CLOTURE_APRES + 14);
     }
     list.push(devis);
   }

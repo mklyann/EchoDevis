@@ -58,6 +58,7 @@ export default function Cadre() {
         <h2>Limites actuelles</h2>
         <ul>
           <li>Les réponses des clients ne sont pas lues automatiquement : l'artisan indique lui-même qu'un client a répondu, ce qui arrête la séquence. Une désinscription, elle, l'arrête toute seule.</li>
+          <li>Le journal montre les envois refusés par le service d'envoi, pas encore les adresses qui rejettent le message ensuite.</li>
           <li>L'envoi automatique demande un domaine d'envoi vérifié. Les relances par SMS ne sont pas prévues dans cette version.</li>
           <li>Un compte correspond à une entreprise : pas encore de gestion d'équipe ni d'espace agence regroupant plusieurs clients.</li>
           <li>Les chiffres du tableau de bord viennent de données fictives : ils montrent le calcul, pas un résultat mesuré chez un client.</li>

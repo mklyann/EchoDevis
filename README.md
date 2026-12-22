@@ -13,6 +13,7 @@ Beaucoup de devis restent sans réponse parce que personne ne relance le client.
 - Il relance un devis à J+1, J+3 et J+7, avec un ton différent à chaque message. Un client ne reçoit jamais deux relances le même jour, même s'il a plusieurs devis.
 - Claude rédige le message. Sans clé API, ou si l'API ne répond pas, des modèles intégrés prennent le relais.
 - Les devis s'importent en CSV : l'aperçu montre les lignes rejetées avec leur raison, et les doublons.
+- Un journal montre chaque relance envoyée, refusée ou arrêtée, avec sa raison.
 - Dans l'espace connecté, chaque entreprise a son logo et sa couleur, et peut activer l'envoi automatique du matin.
 
 ![Tableau de bord de la démo](docs/tableau-de-bord.png)
@@ -27,11 +28,11 @@ React et TypeScript pour l'interface, Supabase (PostgreSQL) pour les données et
 - Ouvrir le lien de désinscription ne change rien, le client doit confirmer. Les antivirus de messagerie ouvrent les liens à sa place et l'auraient désinscrit sans lui.
 - Un devis sans l'accord du client n'est jamais relancé. L'adresse e-mail du client n'est jamais transmise à Claude.
 
-Les 35 tests Vitest portent surtout sur ce qui ferait du tort à un client : calendrier des relances, consentement, désinscription, import.
+Les 44 tests Vitest portent surtout sur ce qui ferait du tort à un client : calendrier des relances, consentement, désinscription, import, paiement.
 
 ## Où en est le projet
 
-ÉchoDevis est en phase de test, et la démo tourne sur des données fictives. L'espace connecté a été essayé sur un vrai projet Supabase, mais l'envoi automatique et la désinscription n'ont pas encore servi avec de vrais clients. L'outil ne lit pas encore les réponses : l'artisan les signale d'un clic.
+ÉchoDevis est en phase de test, et la démo tourne sur des données fictives. L'espace connecté a été essayé sur un vrai projet Supabase, mais l'envoi automatique et la désinscription n'ont pas encore servi avec de vrais clients. Le paiement est prêt mais désactivé. L'outil ne lit pas encore les réponses : l'artisan les signale d'un clic.
 
 ## Lancer le projet
 

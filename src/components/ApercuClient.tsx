@@ -13,7 +13,7 @@ export default function ApercuClient({ onFermer }: { onFermer: () => void }) {
 
   function choisir(couleur: string) {
     choisirCouleur(couleur);
-    setMarque({ ...marque, couleur });
+    setMarque(marqueDemo());
   }
 
   return (

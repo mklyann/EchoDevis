@@ -27,7 +27,7 @@ it("calcule les taux et la part des réponses obtenues après relance", () => {
   expect(s.tauxReponse).toBe(0.75);
   expect(s.tauxSignature).toBe(0.5);
   expect(s.partApresRelance).toBeCloseTo(2 / 3);
-  expect(s).toMatchObject({ relances: 2, reponsesApresRelance: 2, signesApresRelance: 1, montantApresRelance: 1000 });
+  expect(s).toMatchObject({ total: 4, reponses: 3, signes: 2, relances: 2, reponsesApresRelance: 2, signesApresRelance: 1, montantApresRelance: 1000 });
   expect(s.parRelance.map((x) => x.reponses)).toEqual([1, 2, 0, 0]);
   expect(s.montantSigne).toBe(3000);
   expect(s.montantEnAttente).toBe(500);

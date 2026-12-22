@@ -7,7 +7,7 @@ const echapper = (s: string) => s.replace(/[&<>"']/g, (c) => ENTITES[c]);
 const couleurSure = (c: string) => (/^#[0-9a-f]{6}$/i.test(c) ? c : "#0b1b3a");
 
 // Texte noir sur une couleur claire, blanc sur une couleur foncée.
-function texteSur(couleur: string) {
+export function texteSur(couleur: string) {
   const [r, v, b] = [1, 3, 5].map((i) => {
     const c = parseInt(couleur.slice(i, i + 2), 16) / 255;
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
@@ -16,7 +16,7 @@ function texteSur(couleur: string) {
 }
 
 function entete({ nom, logoUrl }: Marque) {
-  const logo = logoUrl && /^https?:\/\//i.test(logoUrl) ? `<img src="${echapper(logoUrl)}" alt="" height="44" style="display:block;height:44px;margin-bottom:10px">` : "";
+  const logo = logoUrl && /^(https?:\/\/|data:image\/)/i.test(logoUrl) ? `<img src="${echapper(logoUrl)}" alt="" height="44" style="display:block;height:44px;margin-bottom:10px">` : "";
   return `${logo}<strong style="font-size:18px">${echapper(nom)}</strong>`;
 }
 
@@ -72,7 +72,7 @@ export const pageArret = (marque: Marque, etape: EtapeArret) => `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Arrêt des relances</title>
+<title>Arrêt des relances${marque.nom && `, ${echapper(marque.nom)}`}</title>
 </head>
 <body style="margin:0">
 ${corpsArret(marque, etape)}

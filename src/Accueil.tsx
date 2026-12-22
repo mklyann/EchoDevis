@@ -1,9 +1,10 @@
 import { todayIso } from "./lib/dates";
-import { formatPercent } from "./lib/format";
 import { genererDemo, ARTISAN_DEMO } from "./lib/demo";
 import { statistiques } from "./lib/stats";
 import { desinscription, lienDesinscription, relanceModele } from "./lib/modeles";
 import { Rapport } from "./components/TableauDeBord";
+import Logo from "./components/Logo";
+import { DEMANDE_ACCES } from "./lib/contact";
 import PiedDePage from "./components/PiedDePage";
 import Sequence from "./components/Sequence";
 
@@ -28,7 +29,7 @@ export default function Accueil() {
   return (
     <div className="app accueil">
       <header className="entete">
-        <img className="logo" src="/logo.png" alt="ÉchoDevis" />
+        <Logo lien={false} />
         <nav className="actions">
           <a className="btn discret" href="/app">
             Se connecter
@@ -109,7 +110,7 @@ export default function Accueil() {
         <h2>Ce que les relances rapportent</h2>
         <Rapport s={s} />
         <p className="muted petit">
-          Sur les {s.total} devis fictifs de la démo : {formatPercent(s.partApresRelance)} des réponses arrivent après au moins une relance.
+          Sur les {s.total} devis fictifs de la démo : {s.reponsesApresRelance} des {s.reponses} réponses arrivent après au moins une relance.
           Ce sont des données de démonstration, pas un résultat mesuré chez un client.
         </p>
       </section>
@@ -133,7 +134,7 @@ export default function Accueil() {
         <h2>Gratuit pendant la phase de test</h2>
         <p>Puis 19 € par mois, sans engagement.</p>
         <div className="actions">
-          <a className="btn clair" href="mailto:yannmoukoulou@yahoo.com?subject=Tester%20%C3%89choDevis">
+          <a className="btn clair" href={DEMANDE_ACCES}>
             Demander un accès
           </a>
           <a className="btn contour" href="/demo">

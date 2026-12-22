@@ -7,16 +7,16 @@ export function Rapport({ s }: { s: ReturnType<typeof statistiques> }) {
   return (
     <div className="rapport">
       <span>
-        <strong>{s.relances}</strong> devis relancés
+        <strong>{s.relances}</strong> devis relancés sur {s.total}
       </span>
       <span>
-        <strong>{s.reponsesApresRelance}</strong> réponses obtenues grâce à une relance
+        <strong>{s.reponsesApresRelance}</strong> réponses sur {s.relances} devis relancés
       </span>
       <span>
-        <strong>{s.signesApresRelance}</strong> devis signés après relance
+        <strong>{s.signesApresRelance}</strong> signés sur {s.relances} devis relancés
       </span>
       <span>
-        <strong>{formatEuros(s.montantApresRelance)}</strong> pour ces devis signés
+        <strong>{formatEuros(s.montantApresRelance)}</strong> pour ces {s.signesApresRelance} devis signés
       </span>
     </div>
   );
@@ -27,9 +27,9 @@ export default function TableauDeBord({ devis }: { devis: Devis[] }) {
   const maxRelance = Math.max(...s.parRelance.map((x) => x.reponses), 1);
 
   const chiffres: [string, string, string][] = [
-    ["Taux de réponse", formatPercent(s.tauxReponse), `sur ${s.total} devis`],
-    ["Taux de signature", formatPercent(s.tauxSignature), `${formatEuros(s.montantSigne)} signés`],
-    ["Encore en attente", formatEuros(s.montantEnAttente), `sur ${s.enAttente} devis`],
+    ["Taux de réponse", formatPercent(s.tauxReponse), `${pluriel(s.reponses, "réponse")} sur ${s.total} devis envoyés`],
+    ["Taux de signature", formatPercent(s.tauxSignature), `${s.signes} signés sur ${s.total} devis envoyés, soit ${formatEuros(s.montantSigne)}`],
+    ["Encore en attente", formatEuros(s.montantEnAttente), `pour ${s.enAttente} devis sans réponse`],
   ];
 
   return (
@@ -49,16 +49,19 @@ export default function TableauDeBord({ devis }: { devis: Devis[] }) {
 
       <div className="graphiques">
         <figure className="graphique">
-          <figcaption>Taux de réponse par mois d'envoi</figcaption>
+          <figcaption>Taux de réponse par mois d'envoi, réponses sur devis envoyés</figcaption>
           <div className="colonnes">
             {s.parMois.map((m) => {
               const taux = m.envoyes ? m.reponses / m.envoyes : 0;
               return (
-                <div key={m.mois} className="colonne" title={`${m.reponses} réponses sur ${m.envoyes} devis`}>
+                <div key={m.mois} className="colonne">
                   <span className="petit">{formatPercent(taux)}</span>
                   <div className="piste">
                     <div className="barre-v" style={{ height: `${taux * 100}%` }} />
                   </div>
+                  <span className="muted petit">
+                    {m.reponses} sur {m.envoyes}
+                  </span>
                   <span className="muted petit">{formatMonth(m.mois)}</span>
                 </div>
               );
@@ -68,7 +71,7 @@ export default function TableauDeBord({ devis }: { devis: Devis[] }) {
         </figure>
 
         <figure className="graphique">
-          <figcaption>Nombre de relances avant la réponse</figcaption>
+          <figcaption>Relances reçues avant la réponse, sur {pluriel(s.reponses, "réponse")}</figcaption>
           <div className="lignes">
             {s.parRelance.map((x) => (
               <div key={x.relances} className="ligne">

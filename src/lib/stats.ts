@@ -28,6 +28,8 @@ export function statistiques(list: Devis[]) {
 
   return {
     total: list.length,
+    reponses: reponses.length,
+    signes: acceptes.length,
     relances: list.filter((d) => d.relances.length > 0).length,
     reponsesApresRelance: apresRelance.length,
     signesApresRelance: signesApresRelance.length,

@@ -2,6 +2,7 @@ import { useState } from "react";
 import App from "./App";
 import { useDevis } from "./useDevis";
 import { ARTISAN_DEMO } from "./lib/demo";
+import Logo from "./components/Logo";
 import Simulation from "./components/Simulation";
 import ApercuClient from "./components/ApercuClient";
 
@@ -15,9 +16,7 @@ export default function Demo() {
       artisan={ARTISAN_DEMO}
       entete={
         <>
-          <a href="/">
-            <img className="logo" src="/logo.png" alt="ÉchoDevis, retour à l'accueil" />
-          </a>
+          <Logo />
           <h1>Démo : {ARTISAN_DEMO.entreprise}</h1>
           <p className="muted">
             Données fictives, sans compte.{" "}

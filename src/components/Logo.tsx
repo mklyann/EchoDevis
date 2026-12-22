@@ -1,4 +1,4 @@
-import logo from "../logo.png?inline";
+import logo from "../logo.png";
 
 // Intégré au code et avec ses dimensions : il s'affiche en même temps que la page, sans la décaler.
 export default function Logo({ lien = true }: { lien?: boolean }) {

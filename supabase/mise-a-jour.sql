@@ -8,6 +8,13 @@ alter table devis alter column arrete_le set default current_date;
 alter table devis add column if not exists echec_le date;
 alter table devis add column if not exists echec_raison text;
 alter table devis add column if not exists supprime_le date;
+-- L'heure n'est connue qu'à partir de maintenant : la valeur par défaut est posée après, pour ne pas dater les anciennes lignes d'aujourd'hui.
+alter table devis add column if not exists arrete_a timestamptz;
+alter table devis alter column arrete_a set default now();
+alter table devis add column if not exists echec_a timestamptz;
+alter table devis add column if not exists supprime_a timestamptz;
+alter table relances add column if not exists note_le timestamptz;
+alter table relances alter column note_le set default now();
 alter table relances add column if not exists validee boolean not null default false;
 alter table entreprises drop constraint if exists entreprises_proprietaire_key;
 create index if not exists entreprises_proprietaire on entreprises (proprietaire);
@@ -15,6 +22,7 @@ create index if not exists entreprises_proprietaire on entreprises (proprietaire
 create or replace function noter_arret() returns trigger language plpgsql set search_path = '' as $$
 begin
   new.arrete_le := current_date;
+  new.arrete_a := now();
   return new;
 end $$;
 
@@ -22,6 +30,20 @@ create or replace trigger devis_arret before update on devis for each row
   when ((old.statut, old.consentement, old.desinscrit, old.desinscrit_tout, old.ne_pas_relancer)
     is distinct from (new.statut, new.consentement, new.desinscrit, new.desinscrit_tout, new.ne_pas_relancer))
   execute function noter_arret();
+
+-- Heure exacte de l'échec et de la suppression, pour l'ordre du journal.
+create or replace function noter_echec() returns trigger language plpgsql set search_path = '' as $$
+begin
+  new.echec_a := now();
+  return new;
+end $$;
+create or replace trigger devis_echec before update of echec_le on devis for each row execute function noter_echec();
+create or replace function noter_suppression() returns trigger language plpgsql set search_path = '' as $$
+begin
+  new.supprime_a := now();
+  return new;
+end $$;
+create or replace trigger devis_suppression before update of supprime_le on devis for each row execute function noter_suppression();
 
 -- Lien avec le client Stripe. Réservé au serveur : aucune règle d'accès, donc invisible pour les comptes connectés.
 create table if not exists abonnements (
@@ -217,8 +239,25 @@ alter table alertes enable row level security;
 revoke all on alertes from anon, authenticated;
 grant select on alertes to authenticated;
 grant select, insert on alertes to service_role;
+alter table alertes alter column devis_id drop not null;
+alter table alertes add column if not exists entreprise_id uuid references entreprises on delete cascade;
+alter table alertes drop constraint if exists alertes_type_check;
+alter table alertes add constraint alertes_type_check check (type in ('desinscription', 'echec', 'signature', 'test'));
 drop policy if exists "ses alertes" on alertes;
-create policy "ses alertes" on alertes for select to authenticated using (devis_id in (select id from devis));
+create policy "ses alertes" on alertes for select to authenticated using (devis_id in (select id from devis) or entreprise_id in (select id from entreprises));
+
+-- Logo déposé depuis un fichier, réduit en PNG par le navigateur. Servi par api/logo.ts, car les messageries bloquent une image collée dans l'e-mail.
+create table if not exists logos (
+  entreprise_id uuid primary key references entreprises on delete cascade,
+  contenu text not null check (contenu like 'iVBORw0KGgo%' and length(contenu) <= 700000)
+);
+alter table logos enable row level security;
+revoke all on logos from anon, authenticated;
+grant select, insert, update, delete on logos to authenticated, service_role;
+drop policy if exists "son logo" on logos;
+create policy "son logo" on logos for all to authenticated
+  using (entreprise_id in (select id from entreprises)) with check (entreprise_id in (select id from entreprises));
+
 
 -- Un compte ouvre lui-même son espace agence, limité à 5 entreprises. Seul l'éditeur SQL peut relever cette limite.
 grant insert (proprietaire, nom) on agences to authenticated;

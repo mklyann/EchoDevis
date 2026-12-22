@@ -67,7 +67,7 @@ export default function EspaceAgence({ db, agence, entreprises, onOuvrir, onCree
       {entreprises.length === 0 ? (
         <p className="vide">Aucune entreprise pour l'instant. Créez la première avec son nom, son logo et sa couleur.</p>
       ) : (
-        <table className="empilable">
+        <table className="empilable fiches">
           <thead>
             <tr>
               <th>Entreprise</th>
@@ -83,8 +83,9 @@ export default function EspaceAgence({ db, agence, entreprises, onOuvrir, onCree
               const b = bilans[e.id];
               return (
                 <tr key={e.id}>
-                  <td data-label="Entreprise">
-                    <span className="pastille" style={{ background: e.couleur }} /> <strong>{e.nom}</strong>
+                  <td className="titre">
+                    {e.logo_url ? <img src={e.logo_url} alt="" /> : <span className="pastille" style={{ background: e.couleur }} />}
+                    <strong>{e.nom}</strong>
                   </td>
                   <td data-label="Départ des relances">{e.envoi_auto ? "Automatique" : "Après validation"}</td>
                   <td data-label="À relancer aujourd'hui">{b?.aRelancer ?? "..."}</td>

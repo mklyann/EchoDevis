@@ -1,19 +1,19 @@
 import { useState } from "react";
-import { Devis } from "../lib/types";
-import { formatDate, todayIso } from "../lib/dates";
+import { AlerteEnvoyee, Devis } from "../lib/types";
+import { todayIso } from "../lib/dates";
 import { nomClient } from "../lib/format";
-import { journal, journalCsv } from "../lib/journal";
+import { dateHeure, journal, journalCsv } from "../lib/journal";
 import { correspond } from "../lib/recherche";
 import Recherche from "./Recherche";
 
 const PAGE = 30;
 
-type Props = { devis: Devis[]; recherche: string; onRecherche: (recherche: string) => void };
+type Props = { devis: Devis[]; alertesTest?: AlerteEnvoyee[]; recherche: string; onRecherche: (recherche: string) => void };
 
-export default function Journal({ devis, recherche, onRecherche }: Props) {
+export default function Journal({ devis, alertesTest, recherche, onRecherche }: Props) {
   const [type, setType] = useState("tous");
   const [nombre, setNombre] = useState(PAGE);
-  const entrees = journal(devis).filter((e) => (type === "tous" || e.type === type) && correspond(e.devis, recherche));
+  const entrees = journal(devis, alertesTest).filter((e) => (type === "tous" || e.type === type) && (e.devis ? correspond(e.devis, recherche) : !recherche.trim()));
 
   return (
     <section>
@@ -41,16 +41,18 @@ export default function Journal({ devis, recherche, onRecherche }: Props) {
         <ol className="journal">
           {entrees.slice(0, nombre).map((e) => (
             <li key={e.cle} className={e.type}>
-              <span className="muted petit">{e.date ? formatDate(e.date) : "Date non connue"}</span>
+              <span className="muted petit">{dateHeure(e) || "Date non connue"}</span>
               <div>
                 <strong>{e.titre}</strong>
                 <p>{e.detail}</p>
               </div>
-              <div className="petit">
-                {nomClient(e.devis)}, {e.devis.numero}
-                {e.devis.supprimeLe && " (devis supprimé)"}
-                <p className="muted">{e.devis.client.email}</p>
-              </div>
+              {e.devis && (
+                <div className="petit">
+                  {nomClient(e.devis)}, {e.devis.numero}
+                  {e.devis.supprimeLe && " (devis supprimé)"}
+                  <p className="muted">{e.devis.client.email}</p>
+                </div>
+              )}
             </li>
           ))}
         </ol>

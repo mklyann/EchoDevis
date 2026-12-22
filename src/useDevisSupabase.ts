@@ -15,7 +15,7 @@ export async function demanderEnvoi(db: SupabaseClient, entreprise: string, dema
     body: JSON.stringify({ entreprise, ...demande }),
   }).catch(() => null);
   const corps = await res?.json().catch(() => null);
-  return { ok: !!res?.ok, texte: corps?.texte ?? "Le serveur ne répond pas. Vérifiez dans le journal si l'e-mail est parti avant de réessayer." };
+  return { ok: !!res?.ok, attente: corps?.attente, texte: corps?.texte ?? "Le serveur ne répond pas. Vérifiez dans le journal si l'e-mail est parti avant de réessayer." };
 }
 
 const enBase64 = (fichier: File) =>
@@ -30,17 +30,20 @@ const enBase64 = (fichier: File) =>
 export function useDevisSupabase(db: SupabaseClient, { id: entrepriseId, envoi_auto, email_reponse }: Entreprise): Store & { erreur: string } {
   const [devis, setDevis] = useState<Devis[]>([]);
   const [erreur, setErreur] = useState("");
+  const [alertesTest, setAlertesTest] = useState<AlerteEnvoyee[]>([]);
 
   // shortcut: l'API renvoie 1000 lignes au plus, paginer quand une entreprise approche ce nombre de devis.
   const recharger = useCallback(async () => {
-    const [{ data, error }, documents, signatures, alertes] = await Promise.all([
+    const [{ data, error }, documents, signatures, alertes, tests] = await Promise.all([
       db.from("devis").select("*, relances(*)").eq("entreprise_id", entrepriseId).order("date_envoi", { ascending: false }),
       db.from("documents").select("devis_id, nom, devis!inner()").eq("devis.entreprise_id", entrepriseId),
       db.from("signatures").select("devis_id, signataire, signe_le, ip, empreinte, devis!inner()").eq("devis.entreprise_id", entrepriseId),
       db.from("alertes").select("devis_id, type, envoyee_le, echec, devis!inner()").eq("devis.entreprise_id", entrepriseId),
+      db.from("alertes").select("type, envoyee_le, echec").eq("entreprise_id", entrepriseId),
     ]);
     setErreur(error ? ERREUR_BASE : "");
     if (!data) return;
+    setAlertesTest((tests.data ?? []).map((a) => ({ type: a.type, date: a.envoyee_le, echec: a.echec })));
     const parDevis = new Map<string, AlerteEnvoyee[]>();
     for (const a of alertes.data ?? []) parDevis.set(a.devis_id, [...(parDevis.get(a.devis_id) ?? []), { type: a.type, date: a.envoyee_le, echec: a.echec }]);
     const lus = (data as LigneDevis[]).map((l) => ({ ...versDevis(l), alertes: parDevis.get(l.id) }));
@@ -60,6 +63,7 @@ export function useDevisSupabase(db: SupabaseClient, { id: entrepriseId, envoi_a
 
   return {
     devis,
+    alertesTest,
     erreur,
     ajouter: (devis: Devis[]) => ecrire(db.from("devis").insert(devis.map((d) => versLigne(d, entrepriseId)))),
     relancer: (id: string, r: Relance) => ecrire(db.from("relances").insert({ devis_id: id, ...r })),

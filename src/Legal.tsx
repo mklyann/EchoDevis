@@ -101,10 +101,12 @@ const CONFIANCE = (
     </p>
     <p>
       Sont gardés : le nom, l'adresse e-mail du client, la date et l'heure, l'adresse IP, le PDF signé et son empreinte. Une copie part au
-      client. Personne ne peut signer en ouvrant simplement le lien.
+      client. Le PDF ouvert depuis la page de signature porte la mention « Signé par », avec la date et l'heure. Personne ne peut signer en ouvrant simplement le lien.
     </p>
     <p>
-      Pendant l'essai, seul un devis que vous vous adressez à vous-même peut être signé. Elle s'ouvrira à vos clients après l'avis d'un juriste,
+      Pendant l'essai, le bouton « Lire et signer le devis » apparaît dans une relance à deux conditions : le PDF du devis est joint, et l'e-mail
+      du client est votre propre adresse de réponse. Un vrai client ne le reçoit donc pas encore, et l'outil vous le dit avant chaque envoi. La
+      signature s'ouvrira à vos clients après l'avis d'un juriste,
       notamment sur l'information due aux particuliers, qui ont en principe{" "}
       <a href="https://www.dev-ix.fr/guides/droit-de-retractation-travaux">14 jours pour changer d'avis</a>.
     </p>

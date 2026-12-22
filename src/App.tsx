@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useState } from "react";
-import { Artisan, Devis, Reglages, Relance, STATUT_LABELS, Statut } from "./lib/types";
+import { AlerteEnvoyee, Artisan, Devis, Reglages, Relance, STATUT_LABELS, Statut } from "./lib/types";
 import { PLAFOND_JOUR, aTraiter, echeances, envoisDuJour } from "./lib/relances";
 import { todayIso } from "./lib/dates";
 import TableauDeBord from "./components/TableauDeBord";
@@ -23,6 +23,8 @@ type Ecriture = void | Promise<boolean>;
 
 export type Store = {
   devis: Devis[];
+  // Sans devis : elles n'apparaissent que dans le journal.
+  alertesTest?: AlerteEnvoyee[];
   ajouter: (devis: Devis[]) => Ecriture;
   relancer: (id: string, relance: Relance) => Ecriture;
   annulerRelance: (id: string, date: string) => Ecriture;
@@ -41,7 +43,8 @@ export type Store = {
 };
 
 export type Message = Pick<Relance, "objet" | "texte">;
-export type Envoi = { ok: boolean; texte: string };
+// attente : secondes avant de pouvoir réessayer.
+export type Envoi = { ok: boolean; texte: string; attente?: number };
 
 type Avis = { texte: string; annuler?: () => Ecriture };
 
@@ -167,7 +170,7 @@ export default function App({ store, artisan, entete, actions, depart, children 
           />
         )}
         {vue === "tableau" && <TableauDeBord devis={presents.filter((d) => !estEssai(d))} />}
-        {vue === "journal" && <Journal devis={store.devis} recherche={recherche} onRecherche={setRecherche} />}
+        {vue === "journal" && <Journal devis={store.devis} alertesTest={store.alertesTest} recherche={recherche} onRecherche={setRecherche} />}
         {vue === "devis" && (
           <ListeDevis
             devis={store.devis}

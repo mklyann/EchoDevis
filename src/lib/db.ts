@@ -20,9 +20,13 @@ export type LigneDevis = {
   desinscrit_tout?: boolean;
   ne_pas_relancer?: boolean;
   arrete_le?: string | null;
+  arrete_a?: string | null;
   echec_le?: string | null;
+  echec_a?: string | null;
   echec_raison?: string | null;
   supprime_le?: string | null;
+  supprime_a?: string | null;
+  created_at?: string;
   relances?: Relance[];
 };
 export type Entreprise = {
@@ -52,9 +56,13 @@ export function versDevis(l: LigneDevis): Devis {
     desinscritTout: l.desinscrit_tout,
     nePasRelancer: l.ne_pas_relancer,
     arreteLe: l.arrete_le ?? undefined,
+    arreteA: l.arrete_a ?? undefined,
     echecLe: l.echec_le ?? undefined,
+    echecA: l.echec_a ?? undefined,
     echecRaison: l.echec_raison ?? undefined,
     supprimeLe: l.supprime_le ?? undefined,
+    supprimeA: l.supprime_a ?? undefined,
+    creeA: l.created_at,
     relances: [...(l.relances ?? [])].sort((a, b) => a.date.localeCompare(b.date)),
   };
 }

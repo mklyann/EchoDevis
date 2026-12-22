@@ -11,6 +11,7 @@ import { PLAFOND_JOUR } from "./lib/relances";
 import App, { Depart } from "./App";
 import EspaceAgence, { Agence } from "./components/EspaceAgence";
 import { useConfirmation } from "./components/Confirmation";
+import ChampLogo, { ChoixLogo } from "./components/ChampLogo";
 import Abonnement from "./components/Abonnement";
 import Logo from "./components/Logo";
 import PiedDePage from "./components/PiedDePage";
@@ -49,14 +50,25 @@ export default function Espace() {
   return <AvecEntreprise db={supabase} session={session} />;
 }
 
-function Cadre({ children }: { children: React.ReactNode }) {
+function Cadre({ children, entreprise }: { children: React.ReactNode; entreprise?: Entreprise }) {
   return (
     <div className="app etroit">
-      <Logo />
+      {entreprise?.logo_url ? <img className="logo-client" src={entreprise.logo_url} alt={entreprise.nom} /> : <Logo />}
       <div style={{ marginTop: 24 }}>{children}</div>
       <PiedDePage />
     </div>
   );
+}
+
+// Secondes restantes avant de pouvoir réessayer, telles que le serveur les donne.
+function useDecompte() {
+  const [attente, setAttente] = useState(0);
+  useEffect(() => {
+    if (!attente) return;
+    const t = setTimeout(() => setAttente(attente - 1), 1000);
+    return () => clearTimeout(t);
+  }, [attente]);
+  return [attente, setAttente] as const;
 }
 
 function Connexion({ db }: { db: SupabaseClient }) {
@@ -70,7 +82,7 @@ function Connexion({ db }: { db: SupabaseClient }) {
   });
   const [occupe, setOccupe] = useState(false);
   const [erreur, setErreur] = useState(LIEN.has("error_code") ? LIEN_PERIME : "");
-  const [attente, setAttente] = useState(0);
+  const [attente, setAttente] = useDecompte();
   const [envois, setEnvois] = useState(0);
 
   useEffect(() => {
@@ -84,12 +96,6 @@ function Connexion({ db }: { db: SupabaseClient }) {
       setEtape("email");
     });
   }, [db]);
-
-  useEffect(() => {
-    if (!attente) return;
-    const t = setTimeout(() => setAttente(attente - 1), 1000);
-    return () => clearTimeout(t);
-  }, [attente]);
 
   // Le nombre de chiffres du code envoyé, ou rien si l'e-mail n'en contient pas.
   async function envoyer(): Promise<{ chiffres?: number; probleme?: Parameters<typeof erreurConnexion>[0] | null }> {
@@ -114,7 +120,8 @@ function Connexion({ db }: { db: SupabaseClient }) {
     const { chiffres, probleme } = await envoyer();
     setOccupe(false);
     const traduit = probleme && erreurConnexion(probleme);
-    setErreur(traduit ? traduit.texte : "");
+    // Le délai s'affiche une seule fois, sur le bouton qui le décompte.
+    setErreur(traduit ? (traduit.attente ? "Trop de demandes à la suite." : traduit.texte) : "");
     // L'e-mail de secours n'accepte qu'une demande par minute.
     setAttente(traduit ? traduit.attente : chiffres ? 0 : 60);
     if (probleme) return;
@@ -235,8 +242,11 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
   const [ouverte, setOuverte] = useState<string | null>(VERS.get("entreprise"));
   const [depart, setDepart] = useState<Depart | undefined>(() => (VERS.has("devis") ? { vue: "devis", recherche: VERS.get("devis") } : undefined));
   const [reglages, setReglages] = useState(false);
+  // Logo choisi dans le formulaire, tant qu'il n'est pas enregistré.
+  const [logo, setLogo] = useState<ChoixLogo | null>(null);
   // Résultat de l'essai et de l'alerte de test, affiché sous son bouton.
   const [test, setTest] = useState<{ essai: boolean; texte: string; ok?: boolean } | null>(null);
+  const [attente, setAttente] = useDecompte();
   const { fenetre, confirmer } = useConfirmation();
   const [erreur, setErreur] = useState("");
 
@@ -260,6 +270,7 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
     setDepart(undefined);
     setTest(null);
     setErreur("");
+    setLogo(null);
   }
 
   async function enregistrer(e: FormEvent<HTMLFormElement>) {
@@ -267,18 +278,29 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     const valeurs = {
       ...f,
-      logo_url: f.logo_url || null,
+      ...(logo && { logo_url: logo.url || null }),
       envoi_auto: f.envoi_auto === "oui",
       ...(avecAlertes && Object.fromEntries(ALERTES.map(([cle]) => [cle, cle in f]))),
     };
-    const table = db.from("entreprises");
-    const { data, error } = await (
-      entreprise ? table.update(valeurs).eq("id", entreprise.id) : table.insert({ ...valeurs, proprietaire: session.user.id })
+    const { data: enregistree, error } = await (
+      entreprise ? db.from("entreprises").update(valeurs).eq("id", entreprise.id) : db.from("entreprises").insert({ ...valeurs, proprietaire: session.user.id })
     )
       .select()
       .single();
     setErreur(error ? ERREUR_BASE : "");
-    if (!data) return;
+    if (!enregistree) return;
+    let data: Entreprise = enregistree;
+    if (logo?.fichier) {
+      const depot = await db.from("logos").upsert({ entreprise_id: data.id, contenu: logo.fichier.split(",")[1] });
+      const suite = depot.error ? null : await db.from("entreprises").update({ logo_url: `${location.origin}/api/logo?e=${data.id}&v=${Date.now()}` }).eq("id", data.id).select().single();
+      if (suite?.data) data = suite.data;
+      else {
+        setEntreprises([...entreprises!.filter((x) => x.id !== data.id), data]);
+        setOuverte(data.id);
+        setReglages(true);
+        return setErreur("Vos réglages sont enregistrés, mais pas le logo. Réessayez avec « Enregistrer ».");
+      }
+    } else if (logo) await db.from("logos").delete().eq("entreprise_id", data.id);
     setEntreprises([...entreprises!.filter((x) => x.id !== data.id), data].sort((a, b) => a.nom.localeCompare(b.nom)));
     aller(data.id);
   }
@@ -291,7 +313,9 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
 
   async function tester(essai: boolean) {
     setTest({ essai, texte: "Envoi en cours..." });
-    setTest({ essai, ...(await demanderEnvoi(db, entreprise!.id, essai ? { essai } : { alerte: true })) });
+    const envoi = await demanderEnvoi(db, entreprise!.id, essai ? { essai } : { alerte: true });
+    setTest({ essai, ...envoi });
+    setAttente(envoi.attente ?? 0);
   }
 
   async function ouvrirAgence(e: FormEvent<HTMLFormElement>) {
@@ -306,9 +330,10 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
   const resultat = (essai: boolean) => (
     <p role="status" className={test?.ok === false ? "erreur" : undefined}>
       {test?.essai === essai && test.texte}
+      {test?.essai === essai && attente > 0 && ` Réessayez dans ${formatAttente(attente)}.`}
     </p>
   );
-  const enCours = !!test && test.ok === undefined;
+  const enCours = (!!test && test.ok === undefined) || attente > 0;
 
   if (!entreprises) return <Cadre>{erreur || "Chargement..."}</Cadre>;
 
@@ -354,7 +379,7 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
     );
 
   return (
-    <Cadre>
+    <Cadre entreprise={entreprise}>
       <h1>{entreprise ? "Réglages" : agence ? "Nouvelle entreprise cliente" : "Votre entreprise"}</h1>
       <p className="muted">Ces informations signent les relances et habillent l'espace, les e-mails automatiques et la page de désinscription.</p>
       <form className="pile-form" onSubmit={enregistrer}>
@@ -374,10 +399,7 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
           Adresse qui reçoit les réponses des clients
           <input name="email_reponse" type="email" required defaultValue={entreprise?.email_reponse ?? (agence ? "" : session.user.email)} />
         </label>
-        <label>
-          Logo (adresse d'une image, facultatif)
-          <input name="logo_url" type="url" defaultValue={entreprise?.logo_url ?? ""} />
-        </label>
+        <ChampLogo choix={logo ?? { url: entreprise?.logo_url ?? "" }} onChoix={setLogo} />
         <label>
           Couleur
           <input name="couleur" type="color" defaultValue={entreprise?.couleur ?? "#1f5f4a"} />
@@ -420,7 +442,7 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
         )}
         <button className="btn">{entreprise ? "Enregistrer" : "Créer mon espace"}</button>
         {(entreprise || agence) && (
-          <button type="button" className="btn discret" onClick={() => (entreprise ? setReglages(false) : aller(null))}>
+          <button type="button" className="btn discret" onClick={() => (entreprise ? (setReglages(false), setLogo(null)) : aller(null))}>
             Annuler
           </button>
         )}

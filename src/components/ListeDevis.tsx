@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Devis, Reglages, STATUT_LABELS, STATUTS, Statut } from "../lib/types";
 import { formatDate } from "../lib/dates";
-import { formatEuros, nomClient } from "../lib/format";
+import { formatEuros, nomClient, nomPropre } from "../lib/format";
 import { Echeance, cleClient, clientsDesinscrits } from "../lib/relances";
 import { arret } from "../lib/journal";
 import { lienSignature } from "../lib/modeles";
@@ -116,7 +116,7 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
                   <select aria-label={`Statut du devis ${d.numero}`} className={`statut ${d.statut}`} value={d.statut} onChange={(e) => onStatut(d.id, e.target.value as Statut)}>
                     {d.signature ? options.filter((o) => o.key !== "en_attente") : options}
                   </select>
-                  {d.signature && <div className="petit muted">Signé en ligne par {d.signature.signataire}</div>}
+                  {d.signature && <div className="petit muted">Signé en ligne par {nomPropre(d.signature.signataire)}</div>}
                 </td>
                 <td data-label="">
                   <Menu titre="Gérer">

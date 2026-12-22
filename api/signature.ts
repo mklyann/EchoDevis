@@ -4,6 +4,8 @@ import { envoyerCourriel } from "./_courriel.js";
 import { EtapeSignature, Marque, courrielHtml, pageSignature } from "../src/lib/marque.js";
 import { lienSignature } from "../src/lib/modeles.js";
 import type { Entreprise } from "../src/lib/db.js";
+import { nomPropre } from "../src/lib/format.js";
+import { tamponner } from "./_tampon.js";
 import { SIGNATURE_EN_TEST, formatHeure, signatureOuverte } from "../src/lib/signature.js";
 
 const ANONYME: Marque = { nom: "", couleur: "" };
@@ -51,13 +53,13 @@ async function charger(request: Request) {
   const marque: Marque = { nom, couleur, logoUrl: logo_url };
   const ouvert = !devis.supprime_le && (devis.statut === "en_attente" || devis.statut === "repondu");
   if (!devis.signatures && !ouvert) return message(`Ce devis n'est plus ouvert à la signature. Contactez ${nom} pour en savoir plus.`, 410, marque);
-  return { db, id, devis, document: devis.documents, marque, veutPdf: params.has("pdf") };
+  return { db, id, devis, document: devis.documents, marque, veutPdf: params.has("pdf"), original: params.has("original") };
 }
 
 const lienPdf = (id: string) => `/api/signature?d=${id}&pdf=1`;
 
 const signe = (id: string, s: NonNullable<Ligne["signatures"]>, copie?: string): EtapeSignature => ({
-  etape: "signe", numero: s.numero, signataire: s.signataire, signeLe: formatHeure(s.signe_le), lienPdf: lienPdf(id), test: SIGNATURE_EN_TEST, copie,
+  etape: "signe", numero: s.numero, signataire: nomPropre(s.signataire), signeLe: formatHeure(s.signe_le), lienPdf: lienPdf(id), test: SIGNATURE_EN_TEST, copie,
 });
 
 const signer = (id: string, devis: Ligne, empreinte: string, erreur?: string): EtapeSignature => ({
@@ -72,7 +74,16 @@ export async function GET(request: Request) {
 
   const { data, error } = await c.db.from("documents").select("contenu").eq("devis_id", c.id).single();
   if (error) return panne();
-  return new Response(Buffer.from(data.contenu, "base64"), {
+  const { signatures: s } = c.devis;
+  const signeLe =
+    s && !c.original
+      ? await tamponner(data.contenu, [
+          `Signé par ${nomPropre(s.signataire)}, le ${formatHeure(s.signe_le)}${SIGNATURE_EN_TEST ? ". Essai, sans valeur." : ""}`,
+          `Signature électronique simple. Empreinte SHA-256 du PDF d'origine : ${c.document.empreinte}`,
+        ]).catch((erreur) => console.error(erreur))
+      : null;
+  // Un PDF protégé ne se modifie pas : on sert alors l'original.
+  return new Response(signeLe ? Buffer.from(signeLe) : Buffer.from(data.contenu, "base64"), {
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": `inline; filename="devis.pdf"; filename*=UTF-8''${encodeURIComponent(c.document.nom)}`,
@@ -112,7 +123,7 @@ export async function POST(request: Request) {
 
   const e = devis.entreprises;
   await alerter(db, e, "signature", "un devis est signé", [
-    { devisId: id, numero: preuve.numero, texte: `${SIGNATURE_EN_TEST ? "[Essai] " : ""}${preuve.signataire} a signé le devis ${preuve.numero} le ${formatHeure(preuve.signe_le)}. Les relances sont arrêtées.` },
+    { devisId: id, numero: preuve.numero, texte: `${SIGNATURE_EN_TEST ? "[Essai] " : ""}${nomPropre(preuve.signataire)} a signé le devis ${preuve.numero} le ${formatHeure(preuve.signe_le)}. Les relances sont arrêtées.` },
   ]);
   return page(signe(id, preuve, await envoyerCopie()), marque);
 
@@ -123,7 +134,7 @@ export async function POST(request: Request) {
       if (error) throw error;
       const texte = [
         ...(SIGNATURE_EN_TEST ? ["Ceci est un essai : cette signature n'engage personne.", ""] : []),
-        `Le devis ${preuve!.numero} (${preuve!.travaux}, ${euros(Number(preuve!.montant))} TTC) a été signé en ligne par ${preuve!.signataire} le ${formatHeure(preuve!.signe_le)}.`,
+        `Le devis ${preuve!.numero} (${preuve!.travaux}, ${euros(Number(preuve!.montant))} TTC) a été signé en ligne par ${nomPropre(preuve!.signataire)} le ${formatHeure(preuve!.signe_le)}.`,
         "",
         "Le devis signé est joint à ce message. Gardez-le.",
         "",

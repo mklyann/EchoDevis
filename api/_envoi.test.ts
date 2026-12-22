@@ -95,7 +95,7 @@ it("envoie l'essai à l'artisan seulement, avec signature et désinscription, da
   expect(etat.ecrits.map((e) => (e as string[]).slice(0, 2).join(" "))).toEqual(["devis update", "devis insert", "documents insert", "relances insert"]);
   expect((etat.ecrits[2] as unknown[])[2]).toMatchObject({ contenu: expect.stringMatching(/^JVBERi/) });
   etat.attente = 120;
-  expect(await demander({})).toEqual([429, "Trop d'essais. Réessayez dans 2 minutes."]);
+  expect(await demander({})).toEqual([429, "Trop d'essais à la suite."]);
 });
 
 it("efface l'essai qui n'est pas parti", async () => {
@@ -107,7 +107,7 @@ it("efface l'essai qui n'est pas parti", async () => {
 it("envoie une alerte de test au compte, sans toucher aux devis", async () => {
   expect(await demander({ alerte: true })).toEqual([200, expect.stringContaining("compte@exemple.fr")]);
   expect(etat.envois[0]).toMatchObject({ to: ["compte@exemple.fr"], from: expect.stringMatching(/^Morel </), text: expect.stringContaining("/app?entreprise=e1") });
-  expect(etat.ecrits).toEqual([]);
+  expect(etat.ecrits).toEqual([["alertes", "insert", { entreprise_id: "e1", type: "test", echec: null }]]);
 });
 
 it("n'ajoute le lien de signature qu'avec un PDF, et en phase de test seulement vers l'entreprise elle-même", async () => {

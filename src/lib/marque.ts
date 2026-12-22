@@ -98,7 +98,7 @@ function contenuSignature(marque: Marque, e: EtapeSignature) {
   const pdf = (texte: string) => `<p><a href="${echapper(e.lienPdf)}" target="_blank" rel="noreferrer">${texte}</a></p>`;
   if (e.etape === "signe")
     return `<h1>Devis signé</h1>${e.test ? ESSAI : ""}<p>Le devis ${echapper(e.numero)} de ${nom} a été signé par ${echapper(e.signataire)} le ${echapper(e.signeLe)}.</p>
-${e.copie ? `<p>${echapper(e.copie)}</p>` : ""}${pdf("Voir le devis signé (PDF)")}<p>Pour toute question, répondez à l'e-mail de ${nom}.</p>`;
+${e.copie ? `<p>${echapper(e.copie)}</p>` : ""}${pdf("Voir le devis signé (PDF)")}<p class="petit"><a href="${echapper(e.lienPdf)}&amp;original=1" target="_blank" rel="noreferrer">PDF d'origine</a>, celui dont l'empreinte a été enregistrée.</p><p>Pour toute question, répondez à l'e-mail de ${nom}.</p>`;
   return `<h1>Lire et signer votre devis</h1>${e.test ? ESSAI : ""}
 <dl><dt>Devis</dt><dd>${echapper(e.numero)}, ${nom}</dd><dt>Travaux</dt><dd>${echapper(e.travaux)}</dd><dt>Montant TTC</dt><dd>${echapper(e.montant)}</dd></dl>
 ${pdf("Lire le devis complet (PDF)")}

@@ -1,9 +1,9 @@
-import { Devis, STATUT_LABELS, TypeAlerte, aRepondu } from "./types.js";
-import { nomClient } from "./format.js";
+import { AlerteEnvoyee, Devis, STATUT_LABELS, aRepondu } from "./types.js";
+import { nomClient, nomPropre } from "./format.js";
 import { SIGNATURE_EN_TEST, formatHeure } from "./signature.js";
 import { CALENDRIER, cleClient, clientsDesinscrits } from "./relances.js";
 
-export type Entree = { cle: string; type: "envoi" | "echec" | "arret" | "signature" | "alerte" | "suppression"; date?: string; tri: string; titre: string; detail: string; mode?: "automatique" | "manuelle"; devis: Devis };
+export type Entree = { cle: string; type: "envoi" | "echec" | "arret" | "signature" | "alerte" | "suppression"; date?: string; heure?: string; titre: string; detail: string; mode?: "automatique" | "manuelle"; devis?: Devis };
 
 // Pourquoi plus rien ne part pour ce devis, hors réponse du client.
 export function arret(d: Devis, desinscrits: Set<string>) {
@@ -14,22 +14,41 @@ export function arret(d: Devis, desinscrits: Set<string>) {
   return "";
 }
 
-const ALERTES: Record<TypeAlerte, string> = { desinscription: "désinscription d'un client", echec: "relance non partie", signature: "devis signé" };
+const ALERTES: Record<AlerteEnvoyee["type"], string> = { desinscription: "désinscription d'un client", echec: "relance non partie", signature: "devis signé", test: "test" };
 // Date de Paris, comme le reste du journal.
 const jourParis = (iso: string) => new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
 
+// Le jour affiché et l'heure exacte viennent du même instant. Les anciennes lignes n'ont que le jour.
+const quand = (jour?: string, instant?: string | null) => (instant ? { date: jourParis(instant), heure: instant } : { date: jour });
+// Pour un jour choisi ou rétabli par l'artisan : l'heure ne compte que si elle tombe ce jour-là.
+const ceJour = (jour?: string, instant?: string | null) => (instant && jourParis(instant) === jour ? quand(jour, instant) : { date: jour });
+
+const versAlerte = (a: AlerteEnvoyee, cle: string, devis?: Devis): Entree => ({
+  cle,
+  type: "alerte",
+  ...quand(undefined, a.date),
+  titre: `Alerte ${a.echec ? "non partie" : "envoyée"} : ${ALERTES[a.type]}`,
+  detail: a.echec ?? "E-mail envoyé à votre adresse de connexion.",
+  devis,
+});
+
+// Au même instant, la conséquence passe au-dessus de sa cause : l'alerte, la signature, puis l'arrêt.
+const RANG = ["envoi", "echec", "arret", "signature", "alerte", "suppression"];
+const recentDAbord = (a: Entree, b: Entree) =>
+  (b.date ?? "").localeCompare(a.date ?? "") || (Date.parse(b.heure ?? "") || 0) - (Date.parse(a.heure ?? "") || 0) || RANG.indexOf(b.type) - RANG.indexOf(a.type);
+
 // Tout ce qui est parti, n'a pas pu partir ou ne partira plus, du plus récent au plus ancien.
-export function journal(list: Devis[]): Entree[] {
+export function journal(list: Devis[], alertesTest: AlerteEnvoyee[] = []): Entree[] {
   const desinscrits = clientsDesinscrits(list);
+  const refus = new Map(list.filter((d) => d.desinscritTout).map((d) => [cleClient(d), quand(d.arreteLe, d.arreteA)]));
   return list
     .flatMap((devis) => {
-      const { id, statut, relances, dateReponse, arreteLe, echecLe, echecRaison, supprimeLe, dateEnvoi, signature, alertes = [] } = devis;
+      const { id, statut, relances, dateReponse, arreteLe, arreteA, echecLe, echecA, echecRaison, supprimeLe, supprimeA, creeA, dateEnvoi, signature, alertes = [] } = devis;
       const entrees: Entree[] = relances.map((r, i) => ({
         mode: r.envoi_auto ? "automatique" : "manuelle",
         cle: `${id}-${r.date}`,
         type: "envoi",
-        date: r.date,
-        tri: `${r.date} 1`,
+        ...ceJour(r.date, r.note_le),
         titre: `Relance ${i + 1} sur ${CALENDRIER.length} envoyée (${r.envoi_auto ? "automatique" : "manuelle"})`,
         detail: r.envoi_auto ? "Envoyée par ÉchoDevis" : r.validee ? "Validée par vous, envoyée par ÉchoDevis" : "Depuis votre messagerie",
         devis,
@@ -38,41 +57,27 @@ export function journal(list: Devis[]): Entree[] {
         entrees.push({
           cle: `${id}-echec`,
           type: "echec",
-          date: echecLe,
-          tri: `${echecLe} 2`,
+          ...quand(echecLe, echecA),
           titre: "Relance non partie",
           detail: `${echecRaison ?? "L'envoi a échoué."} Le client n'a rien reçu, la relance reste à faire.`,
           devis,
         });
       if (signature) {
-        const date = jourParis(signature.signeLe);
         entrees.push({
           cle: `${id}-signature`,
           type: "signature",
-          date,
-          tri: `${date} 4`,
+          ...quand(undefined, signature.signeLe),
           titre: `Devis signé en ligne${SIGNATURE_EN_TEST ? " (essai)" : ""}`,
-          detail: `Par ${signature.signataire}, le ${formatHeure(signature.signeLe)}${signature.ip && `, adresse IP ${signature.ip}`}. Empreinte SHA-256 du PDF : ${signature.empreinte}`,
+          detail: `Par ${nomPropre(signature.signataire)}, le ${formatHeure(signature.signeLe)}${signature.ip && `, adresse IP ${signature.ip}`}. Empreinte SHA-256 du PDF : ${signature.empreinte}`,
           devis,
         });
       }
-      alertes.forEach((a, i) =>
-        entrees.push({
-          cle: `${id}-alerte-${i}`,
-          type: "alerte",
-          date: jourParis(a.date),
-          tri: `${jourParis(a.date)} 5`,
-          titre: `Alerte ${a.echec ? "non partie" : "envoyée"} : ${ALERTES[a.type]}`,
-          detail: a.echec ?? `E-mail envoyé à votre adresse de connexion, le ${formatHeure(a.date)}.`,
-          devis,
-        }),
-      );
+      alertes.forEach((a, i) => entrees.push(versAlerte(a, `${id}-alerte-${i}`, devis)));
       if (supprimeLe)
         entrees.push({
           cle: `${id}-suppression`,
           type: "suppression",
-          date: supprimeLe,
-          tri: `${supprimeLe} 6`,
+          ...quand(supprimeLe, supprimeA),
           titre: "Devis supprimé",
           detail: relances.length ? "Ses relances déjà envoyées restent dans ce journal." : "Aucune relance n'avait été envoyée.",
           devis,
@@ -83,27 +88,37 @@ export function journal(list: Devis[]): Entree[] {
           ? "Devis classé sans suite"
           : arret(devis, desinscrits);
       if (raison) {
-        const date = aRepondu(statut) ? dateReponse : arreteLe;
-        entrees.push({ cle: `${id}-arret`, type: "arret", date, tri: `${date ?? relances.at(-1)?.date ?? dateEnvoi} 3`, titre: "Relances arrêtées", detail: raison, devis });
+        const propre = aRepondu(statut) ? ceJour(dateReponse, arreteA) : quand(arreteLe, arreteA);
+        // Un client désinscrit de tout l'est à la date de son refus, ou de l'ajout du devis s'il est venu après.
+        const duClient = !aRepondu(statut) && statut !== "perdu" ? refus.get(cleClient(devis)) : undefined;
+        const arretee: Entree = { cle: `${id}-arret`, type: "arret", ...propre, titre: "Relances arrêtées", detail: raison, devis };
+        const parClient = { ...arretee, heure: undefined, ...duClient };
+        if (duClient && recentDAbord(arretee, parClient) > 0) entrees.push(parClient);
+        // Jamais relancé faute d'accord : la date d'ajout du devis suffit.
+        else entrees.push(!arretee.date && devis.consentement === false ? { ...arretee, ...quand(dateEnvoi, creeA) } : arretee);
       }
       return entrees;
     })
-    .sort((a, b) => b.tri.localeCompare(a.tri));
+    .concat(alertesTest.map((a) => versAlerte(a, `test-${a.date}`)))
+    .sort(recentDAbord);
 }
 
 const STATUTS_CSV = { envoi: "Envoyée", echec: "Non partie", arret: "Relances arrêtées", signature: "Devis signé", alerte: "Alerte", suppression: "Devis supprimé" };
+
+export const dateHeure = ({ date, heure }: Pick<Entree, "date" | "heure">) =>
+  heure ? new Date(heure).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Paris" }) : (date?.split("-").reverse().join("/") ?? "");
 
 // Point-virgule et marque d'encodage : le fichier s'ouvre directement dans Excel en français.
 export function journalCsv(entrees: Entree[]) {
   // L'apostrophe empêche un tableur d'exécuter un texte saisi qui commence comme une formule.
   const cellule = (v: string) => `"${v.replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
   const lignes = entrees.map((e) => [
-    e.date?.split("-").reverse().join("/") ?? "",
-    nomClient(e.devis),
-    e.devis.numero,
+    dateHeure(e),
+    e.devis ? nomClient(e.devis) : "",
+    e.devis?.numero ?? "",
     e.mode ?? "",
     STATUTS_CSV[e.type],
-    `${e.type === "envoi" ? `${e.titre}. ` : ""}${e.detail}${e.devis.supprimeLe ? " (devis supprimé)" : ""}`,
+    `${e.type === "envoi" || e.type === "alerte" ? `${e.titre}. ` : ""}${e.detail}${e.devis?.supprimeLe ? " (devis supprimé)" : ""}`,
   ]);
   return "\ufeff" + [["Date", "Client", "Devis", "Manuelle ou automatique", "Statut", "Détail"], ...lignes].map((l) => l.map(cellule).join(";")).join("\r\n");
 }

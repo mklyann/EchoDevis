@@ -8,6 +8,7 @@ import type { Envoi, Message } from "./App";
 
 const KEY = "relance-devis:v2";
 
+const maintenant = () => new Date().toISOString();
 const marquerDemo = (d: Devis): Devis => (estDemo(d.id) ? d : { ...d, id: `demo-${d.id}` });
 
 function charger(): Devis[] | null {
@@ -44,24 +45,24 @@ export function useDevis() {
     envoiAuto: false,
     // Rien ne part de la démo : la relance est seulement notée, comme le ferait le serveur.
     envoyer: async (id: string, message?: Message): Promise<Envoi> => {
-      if (message) modifier(id, (d) => ({ ...d, relances: [...d.relances, { ...message, date: todayIso(), validee: true }] }));
+      if (message) modifier(id, (d) => ({ ...d, relances: [...d.relances, { ...message, date: todayIso(), validee: true, note_le: maintenant() }] }));
       return { ok: true, texte: "relance validée. Dans la démo, aucun e-mail ne part." };
     },
-    relancer: (id: string, relance: Relance) => modifier(id, (d) => ({ ...d, relances: [...d.relances, relance] })),
+    relancer: (id: string, relance: Relance) => modifier(id, (d) => ({ ...d, relances: [...d.relances, { ...relance, note_le: maintenant() }] })),
     annulerRelance: (id: string, date: string) => modifier(id, (d) => ({ ...d, relances: d.relances.filter((r) => r.date !== date) })),
     changerStatut: (id: string, statut: Statut, dateReponse = aRepondu(statut) ? todayIso() : undefined) =>
-      modifier(id, (d) => ({ ...d, statut, dateReponse, arreteLe: todayIso() })),
-    regler: (id: string, reglages: Reglages) => modifier(id, (d) => ({ ...d, ...reglages, arreteLe: todayIso() })),
+      modifier(id, (d) => ({ ...d, statut, dateReponse, arreteLe: todayIso(), arreteA: maintenant() })),
+    regler: (id: string, reglages: Reglages) => modifier(id, (d) => ({ ...d, ...reglages, arreteLe: todayIso(), arreteA: maintenant() })),
     supprimer: (id: string) =>
-      modifier(id, (d) => ({ ...d, supprimeLe: todayIso() })),
+      modifier(id, (d) => ({ ...d, supprimeLe: todayIso(), supprimeA: maintenant() })),
     desinscrire: (id: string, tout: boolean) =>
       setDevis((list) => {
         const vise = list.find((d) => d.id === id);
         return list.map((d) =>
           tout && vise && cleClient(d) === cleClient(vise)
-            ? { ...d, desinscrit: true, desinscritTout: true, arreteLe: todayIso() }
+            ? { ...d, desinscrit: true, desinscritTout: true, arreteLe: todayIso(), arreteA: maintenant() }
             : d.id === id
-              ? { ...d, desinscrit: true, arreteLe: todayIso() }
+              ? { ...d, desinscrit: true, arreteLe: todayIso(), arreteA: maintenant() }
               : d,
         );
       }),

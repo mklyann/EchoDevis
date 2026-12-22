@@ -1042,6 +1042,36 @@ label.case input {
     display: none;
   }
 
+  /* Libellés longs : chacun sur sa ligne, la valeur en face. */
+  .fiches td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 6px 0;
+    text-align: right;
+  }
+
+  .fiches td::before {
+    position: static;
+    text-align: left;
+  }
+
+  .fiches td:not([data-label])::before {
+    display: none;
+  }
+
+  .fiches td.titre {
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+  }
+
+  .fiches td .btn {
+    flex: 1;
+  }
+
   .empilable .menu > div {
     left: 0;
     right: auto;
@@ -1826,7 +1856,7 @@ label.case input {
 
 .journal li {
   display: grid;
-  grid-template-columns: 120px 1fr 1fr;
+  grid-template-columns: 130px 1fr 1fr;
   gap: 4px 20px;
   padding: 14px 0;
 }
@@ -1917,6 +1947,60 @@ label.case input {
   height: 12px;
   margin-right: 6px;
   border-radius: 50%;
+}
+
+.fiches .titre img {
+  max-width: 96px;
+  max-height: 32px;
+  margin-right: 10px;
+  vertical-align: middle;
+}
+
+.apercu-logo {
+  display: inline-block;
+  padding: 14px 18px;
+  background: #fff;
+  border: 1px solid var(--bord);
+  border-radius: 12px;
+}
+
+.apercu-logo img {
+  display: block;
+  max-width: 100%;
+  height: 44px;
+  object-fit: contain;
+}
+
+.recadrage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 20px;
+}
+
+/* Annule l'encadré des choix « Départ des relances ». */
+.modes .recadrage label,
+.modes label.fichier,
+.modes label.adresse-logo {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.recadrage input {
+  width: 100%;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+.modes .lien {
+  justify-self: start;
+  width: auto;
+}
+
+.recadrage p {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 
 .nom-marque {

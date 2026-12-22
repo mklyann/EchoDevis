@@ -3,7 +3,6 @@ import { envoyerAlerte } from "./_alerte.js";
 import { raisonEchec } from "./_courriel.js";
 import { AVEC_DEVIS, AvecDevis, aujourdhui, envoyerEssai, envoyerRelances } from "./_envoi.js";
 import { PLAFOND_JOUR } from "../src/lib/relances.js";
-import { formatAttente } from "../src/lib/connexion.js";
 
 const reponse = (texte: string, status = 200) => Response.json({ texte }, { status });
 
@@ -41,10 +40,17 @@ export async function POST(request: Request) {
   // L'adresse de réponse est libre : la même limite que la connexion empêche d'inonder quelqu'un d'e-mails de test.
   const { data: attente, error: panne } = await db.rpc("demander_connexion", { p_email: `test:${compte.id}`, p_ip: request.headers.get("x-real-ip") ?? "" });
   if (panne) return reponse("L'envoi n'a pas abouti, rien n'est parti. Réessayez.", 500);
-  if (attente > 0) return reponse(`Trop d'essais. Réessayez dans ${formatAttente(attente)}.`, 429);
+  if (attente > 0) return Response.json({ texte: "Trop d'essais à la suite.", attente }, { status: 429 });
   try {
     if (alerte) {
-      const adresse = await envoyerAlerte(db, e, "test", [{ texte: "Ceci est une alerte de test. Vos alertes arrivent bien à cette adresse." }]);
+      let echec: string | null = null;
+      const adresse = await envoyerAlerte(db, e, "test", [{ texte: "Ceci est une alerte de test. Vos alertes arrivent bien à cette adresse." }]).catch((erreur) => {
+        echec = raisonEchec(erreur);
+        throw erreur;
+      }).finally(async () => {
+        const { error } = await db.from("alertes").insert({ entreprise_id: e.id, type: "test", echec });
+        if (error) console.error(error);
+      });
       return reponse(`Alerte de test envoyée à ${adresse}. Vérifiez aussi vos courriers indésirables.`);
     }
     await envoyerEssai(db, e, aujourdhui());

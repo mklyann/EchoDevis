@@ -162,6 +162,11 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
                       </a>
                     )}
                   </p>
+                  {(devis.signable || devis.sansSignature) && (
+                    <p className="muted petit">
+                      {devis.signable ? "L'e-mail envoyé contient le bouton « Lire et signer le devis »." : `Pas de bouton de signature dans cet e-mail : ${devis.sansSignature}.`}
+                    </p>
+                  )}
                   <p className="petit autrement">
                     Pour l'envoyer vous-même :{" "}
                     <button className="lien" onClick={() => copier(devis.id, b.texte)} aria-live="polite">

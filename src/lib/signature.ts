@@ -20,12 +20,15 @@ const versSignature = (l: LigneSignature): Signature => ({ signataire: l.signata
 export function avecSignatures(devis: Devis[], documents: LigneDocument[] | null, signatures: LigneSignature[] | null, emailEntreprise: string): Devis[] {
   const pdf = new Map((documents ?? []).map((l) => [l.devis_id, l.nom]));
   const signes = new Map((signatures ?? []).map((l) => [l.devis_id, versSignature(l)]));
-  return devis.map((d) => ({
-    ...d,
-    document: pdf.get(d.id),
-    signature: signes.get(d.id),
-    signable: pdf.has(d.id) && !signes.has(d.id) && !d.supprimeLe && (d.statut === "en_attente" || d.statut === "repondu") && signatureOuverte(d.client.email, emailEntreprise),
-  }));
+  return devis.map((d) => {
+    const ouvert = !signes.has(d.id) && !d.supprimeLe && (d.statut === "en_attente" || d.statut === "repondu");
+    const sansSignature = !signatureOuverte(d.client.email, emailEntreprise)
+      ? `la signature en ligne est à l'essai, elle ne s'ouvre que si l'e-mail du client est votre adresse de réponse, ${emailEntreprise}`
+      : !pdf.has(d.id)
+        ? "le PDF du devis n'est pas joint. Joignez-le dans l'onglet Devis, avec « Gérer »"
+        : undefined;
+    return { ...d, document: pdf.get(d.id), signature: signes.get(d.id), signable: ouvert && !sansSignature, sansSignature: ouvert ? sansSignature : undefined };
+  });
 }
 
 export const formatHeure = (iso: string) =>

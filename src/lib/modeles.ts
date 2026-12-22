@@ -1,9 +1,9 @@
 import { Artisan, Brouillon, Devis } from "./types.js";
 import { formatDate } from "./dates.js";
-import { formatEuros, prenomPropre } from "./format.js";
+import { formatEuros, nomPropre, prenomPropre } from "./format.js";
 
 function signature(artisan: Artisan) {
-  return ["Bien cordialement,", artisan.signataire, artisan.entreprise, artisan.telephone].join("\n");
+  return ["Bien cordialement,", nomPropre(artisan.signataire), artisan.entreprise, artisan.telephone].join("\n");
 }
 
 // L'identifiant du devis est un UUID aléatoire : impossible à deviner, il sert de jeton au lien.

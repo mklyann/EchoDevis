@@ -4,16 +4,18 @@ import { genererDemo } from "./lib/demo";
 import { todayIso } from "./lib/dates";
 import { estDemo } from "./lib/modeles";
 import { cleClient } from "./lib/relances";
+import { aUnHistorique } from "./lib/journal";
 
-const KEY = "relance-devis:v1";
+const KEY = "relance-devis:v2";
 
 const marquerDemo = (d: Devis): Devis => (estDemo(d.id) ? d : { ...d, id: `demo-${d.id}` });
 
 function charger(): Devis[] | null {
   try {
-    const data = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    if (!Array.isArray(data)) return null;
-    return data.filter((d) => typeof d?.id === "string" && Array.isArray(d.relances) && STATUTS.includes(d.statut)).map(marquerDemo);
+    // Une démo commencée un autre jour repart à zéro : ses relances en retard fausseraient les chiffres.
+    const { jour, devis } = JSON.parse(localStorage.getItem(KEY) ?? "null");
+    if (jour !== todayIso() || !Array.isArray(devis)) return null;
+    return devis.filter((d) => typeof d?.id === "string" && Array.isArray(d.relances) && STATUTS.includes(d.statut)).map(marquerDemo);
   } catch {
     return null;
   }
@@ -21,8 +23,10 @@ function charger(): Devis[] | null {
 
 export function useDevis() {
   const [devis, setDevis] = useState<Devis[]>(() => charger() ?? genererDemo(todayIso()));
+  // Des changements faits plus tôt sont encore là : la démo le signale.
+  const [reprise, setReprise] = useState(() => JSON.stringify(devis) !== JSON.stringify(genererDemo(todayIso())));
 
-  useEffect(() => localStorage.setItem(KEY, JSON.stringify(devis)), [devis]);
+  useEffect(() => localStorage.setItem(KEY, JSON.stringify({ jour: todayIso(), devis })), [devis]);
 
   // Une désinscription faite dans un autre onglet se voit tout de suite ici.
   useEffect(() => {
@@ -35,13 +39,15 @@ export function useDevis() {
 
   return {
     devis,
+    reprise,
     ajouter: (devis: Devis[]) => setDevis((list) => [...devis.map(marquerDemo), ...list]),
     relancer: (id: string, relance: Relance) => modifier(id, (d) => ({ ...d, relances: [...d.relances, relance] })),
     annulerRelance: (id: string, date: string) => modifier(id, (d) => ({ ...d, relances: d.relances.filter((r) => r.date !== date) })),
     changerStatut: (id: string, statut: Statut, dateReponse = aRepondu(statut) ? todayIso() : undefined) =>
       modifier(id, (d) => ({ ...d, statut, dateReponse, arreteLe: todayIso() })),
     regler: (id: string, reglages: Reglages) => modifier(id, (d) => ({ ...d, ...reglages, arreteLe: todayIso() })),
-    supprimer: (id: string) => setDevis((list) => list.filter((d) => d.id !== id)),
+    supprimer: (id: string) =>
+      setDevis((list) => list.flatMap((d) => (d.id !== id ? d : aUnHistorique(d) ? { ...d, supprimeLe: todayIso() } : []))),
     desinscrire: (id: string, tout: boolean) =>
       setDevis((list) => {
         const vise = list.find((d) => d.id === id);
@@ -53,6 +59,9 @@ export function useDevis() {
               : d,
         );
       }),
-    reinitialiser: () => setDevis(genererDemo(todayIso())),
+    reinitialiser: () => {
+      setDevis(genererDemo(todayIso()));
+      setReprise(false);
+    },
   };
 }

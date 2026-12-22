@@ -11,10 +11,12 @@ type Props = { existants: Devis[]; today: string; onImporter: (devis: Devis[]) =
 export default function ImportDevis({ existants, today, onImporter, onFermer }: Props) {
   const [lignes, setLignes] = useState<LigneImport[]>([]);
   const [erreur, setErreur] = useState("");
+  const [nom, setNom] = useState("");
 
   async function lire(fichier?: File) {
     setLignes([]);
     setErreur("");
+    setNom(fichier?.name ?? "");
     if (!fichier) return;
     try {
       setLignes(analyserCsv(decoder(await fichier.arrayBuffer()), existants, today));
@@ -39,8 +41,9 @@ export default function ImportDevis({ existants, today, onImporter, onFermer }: 
         </a>
       </p>
       <label className="fichier">
-        Fichier
-        <input type="file" accept=".csv,text/csv" onChange={(e) => lire(e.target.files?.[0])} />
+        {/* Le bouton du navigateur suit la langue de l'appareil : on affiche le nôtre. */}
+        <input type="file" className="cache" accept=".csv,text/csv" onChange={(e) => lire(e.target.files?.[0])} />
+        <span className="btn discret">Choisir un fichier</span> {nom || "Aucun fichier choisi"}
       </label>
 
       <div aria-live="polite">
@@ -69,10 +72,10 @@ export default function ImportDevis({ existants, today, onImporter, onFermer }: 
               <div>
                 <strong>{l.client || "Sans nom"}</strong>
                 {l.devis && `, ${formatEuros(l.devis.montant)}, ${formatDate(l.devis.dateEnvoi)}`}
-                {l.devis && !l.devis.consentement && <div className="sans-accord">Pas d'accord : jamais relancé</div>}
                 {l.raisons.length > 0 && (
                   <div className="sans-accord">
-                    {l.doublon ? "Doublon" : "Rejeté"} : {l.raisons.join(", ")}
+                    {!l.devis && (l.doublon ? "Doublon : " : "Rejeté : ")}
+                    {l.raisons.join(", ")}
                   </div>
                 )}
               </div>

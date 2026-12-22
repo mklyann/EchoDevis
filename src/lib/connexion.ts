@@ -1,9 +1,25 @@
 type Erreur = { code?: string; message?: string; status?: number; attente?: number };
 
+export const emailValide = (email: string) => /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email) && email.length <= 254;
+
 // Durée réglée dans Supabase : Authentication, fournisseur Email, « Email OTP expiration ».
 export const VALIDITE_MINUTES = 60;
 
 export const LIEN_PERIME = "Ce lien a expiré ou a déjà été utilisé. Demandez un nouvel e-mail de connexion.";
+
+export const CODE_PERIME = "Ce code a expiré. Demandez un nouvel e-mail de connexion.";
+
+// Dernier e-mail demandé, gardé dans le navigateur : le code reste utilisable si on quitte la page.
+export type Demande = { email: string; expire: number; chiffres: number };
+
+export function lireDemande(json: string | null): Demande | null {
+  try {
+    const d = JSON.parse(json ?? "");
+    return typeof d.email === "string" && d.chiffres > 0 ? d : null;
+  } catch {
+    return null;
+  }
+}
 
 export const formatAttente = (s: number) => (s < 60 ? `${s} seconde${s > 1 ? "s" : ""}` : `${Math.ceil(s / 60)} minute${s > 60 ? "s" : ""}`);
 
@@ -18,7 +34,7 @@ export function erreurConnexion({ code, message = "", status, attente = Number(m
     case "over_request_rate_limit":
       return dire("Trop d'essais. Réessayez dans 5 minutes.", 300);
     case "otp_expired":
-      return dire("Ce code est incorrect ou a expiré. Vérifiez-le dans le dernier e-mail reçu, ou demandez-en un nouveau.");
+      return dire("Ce code ne correspond pas. Vérifiez ses chiffres dans le dernier e-mail reçu, ou demandez un nouvel e-mail.");
     case "email_address_invalid":
     case "validation_failed":
       return dire("Cette adresse e-mail n'est pas valable. Vérifiez qu'elle ressemble à nom@exemple.fr, sans espace ni faute de frappe.");

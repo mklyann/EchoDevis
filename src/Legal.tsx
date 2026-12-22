@@ -50,7 +50,8 @@ const CONFIDENTIALITE = (
     </ul>
     <h2>Durée et droits</h2>
     <p>
-      Les données sont gardées tant que le compte existe. Supprimer le compte supprime toutes ses données. Vous pouvez demander l'accès,
+      Les données sont gardées tant que le compte existe. Un devis supprimé après une relance ou une désinscription quitte les listes, mais reste dans le journal comme preuve de ce qui a été
+      envoyé et pour ne plus écrire à un client qui a refusé. Supprimer le compte supprime toutes ses données. Vous pouvez demander l'accès,
       la correction ou la suppression de vos données en écrivant à <a href={`mailto:${CONTACT}`}>{CONTACT}</a>,
       et saisir la CNIL si la réponse ne vous convient pas.
     </p>

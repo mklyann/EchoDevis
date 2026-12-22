@@ -2,10 +2,11 @@ import { useState } from "react";
 import { Artisan, Brouillon, Devis, Relance, Statut } from "../lib/types";
 import { Action, Echeance } from "../lib/relances";
 import { formatDate } from "../lib/dates";
-import { formatEuros, pluriel } from "../lib/format";
+import { formatEuros, nomClient, pluriel } from "../lib/format";
 import { estDemo, lienDesinscription, mailto } from "../lib/modeles";
 import { redigerRelance } from "../lib/redaction";
 import { correspond } from "../lib/recherche";
+import { useConfirmation } from "./Confirmation";
 import Menu from "./Menu";
 import Recherche from "./Recherche";
 
@@ -19,14 +20,18 @@ type Props = {
   onRelance: (id: string, relance: Relance) => void;
   onStatut: (id: string, statut: Statut) => void;
   onArret: (id: string) => void;
+  // Seulement si l'envoi automatique est activé.
+  onEnvoi?: (id: string) => Promise<void>;
 };
 
-export default function FileRelances({ file: toutes, aVenir: suite, today, recherche, onRecherche, artisan, onRelance, onStatut, onArret }: Props) {
+export default function FileRelances({ file: toutes, aVenir: suite, today, recherche, onRecherche, artisan, onRelance, onStatut, onArret, onEnvoi }: Props) {
   const file = toutes.filter((x) => correspond(x.devis, recherche));
   const aVenir = suite.filter((x) => correspond(x.devis, recherche));
   // null : rédaction en cours
   const [brouillons, setBrouillons] = useState<Record<string, Brouillon | null>>({});
 
+  const [envoi, setEnvoi] = useState("");
+  const { fenetre, confirmer } = useConfirmation();
   const [copie, setCopie] = useState<{ id: string; ok: boolean } | null>(null);
 
   function preparer(items: typeof file) {
@@ -86,9 +91,7 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
             <li key={devis.id} className="carte">
               <div className="carte-tete">
                 <div>
-                  <strong>
-                    {`${devis.client.prenom} ${devis.client.nom}`}
-                  </strong>
+                  <strong>{nomClient(devis)}</strong>
                   <span className="muted"> {devis.client.ville}</span>
                   <p>
                     {devis.travaux}, {formatEuros(devis.montant)}
@@ -161,9 +164,31 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
                     </button>
                   </>
                 ) : (
-                  <button className="btn" onClick={() => preparer([{ devis, action }])} disabled={b === null}>
-                    {b === null ? "Rédaction..." : "Préparer la relance"}
-                  </button>
+                  <>
+                    {onEnvoi && (
+                      <button
+                        className="btn discret"
+                        disabled={!!envoi}
+                        onClick={() =>
+                          confirmer({
+                            titre: "Envoyer la relance maintenant ?",
+                            texte: `La relance ${action.numero} sur 3 du devis ${devis.numero} part tout de suite à ${nomClient(devis)}, ${devis.client.email}, avec le texte de l'envoi automatique. Un e-mail envoyé ne peut pas être annulé.`,
+                            action: "Envoyer maintenant",
+                            onConfirmer: async () => {
+                              setEnvoi(devis.id);
+                              await onEnvoi(devis.id);
+                              setEnvoi("");
+                            },
+                          })
+                        }
+                      >
+                        {envoi === devis.id ? "Envoi..." : "Envoyer maintenant"}
+                      </button>
+                    )}
+                    <button className="btn" onClick={() => preparer([{ devis, action }])} disabled={b === null}>
+                      {b === null ? "Rédaction..." : "Préparer la relance"}
+                    </button>
+                  </>
                 )}
               </div>
             </li>
@@ -177,13 +202,14 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
           <ul>
             {aVenir.map((e) => (
               <li key={e.devis.id}>
-                <strong>{formatDate(e.prevue)}</strong> : relance {e.numero}/3, {`${e.devis.client.prenom} ${e.devis.client.nom}`}, devis {e.devis.numero}
+                <strong>{formatDate(e.prevue)}</strong> : relance {e.numero}/3, {nomClient(e.devis)}, devis {e.devis.numero}
                 {e.decalee && <span className="muted"> (décalée : une seule relance par jour et par client)</span>}
               </li>
             ))}
           </ul>
         </div>
       )}
+      {fenetre}
     </section>
   );
 }

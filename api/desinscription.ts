@@ -1,5 +1,5 @@
 import { admin } from "./_supabase.js";
-import { EtapeArret, Marque, pageArret } from "../src/lib/marque.js";
+import { EtapeArret, Marque, NUMERO_TEST, pageArret } from "../src/lib/marque.js";
 
 const ANONYME: Marque = { nom: "", couleur: "" };
 const page = (etape: EtapeArret, marque = ANONYME, status = 200) =>
@@ -30,7 +30,11 @@ async function traiter(request: Request, portee?: "devis" | "tout") {
     .eq("id", id)
     .maybeSingle();
   if (error) return panne();
-  if (!data) return invalide(404);
+  if (!data) {
+    // Lien d'un e-mail de test : la vraie page, sans rien à arrêter.
+    const { data: e } = await db.from("entreprises").select("nom, couleur, logo_url").eq("id", id).maybeSingle();
+    return e ? page({ etape: portee ?? "confirmer", numero: NUMERO_TEST }, { nom: e.nom, couleur: e.couleur, logoUrl: e.logo_url }) : invalide(404);
+  }
   const devis = data as unknown as Ligne;
   const marque: Marque = { nom: devis.entreprises.nom, couleur: devis.entreprises.couleur, logoUrl: devis.entreprises.logo_url };
   if (!portee) return page({ etape: "confirmer", numero: devis.numero, dejaArrete: devis.desinscrit }, marque);

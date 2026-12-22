@@ -31,9 +31,11 @@ create table devis (
   -- Le client a arrêté toutes les relances de l'entreprise, devis futurs compris.
   desinscrit_tout boolean not null default false,
   ne_pas_relancer boolean not null default false,
-  -- Pour le journal : dernier arrêt ou reprise des relances, dernier envoi automatique refusé.
+  -- Pour le journal : dernier arrêt ou reprise des relances, dernier envoi automatique refusé, suppression par l'artisan.
   arrete_le date default current_date,
   echec_le date,
+  echec_raison text,
+  supprime_le date,
   created_at timestamptz not null default now()
 );
 

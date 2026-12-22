@@ -29,9 +29,13 @@ it("importe 7 lignes sur 10, rejette 2 avec raison et signale 1 doublon", () => 
   expect(devis[2].travaux).toBe("Radiateurs ; salon");
   expect(new Set(devis.map((d) => d.numero)).size).toBe(7);
 
+  expect(lignes.filter((l) => l.devis && !l.devis.consentement).map((l) => l.raisons[0].split(" :")[0])).toEqual(["Pas d'accord", "Accord absent", "Pas d'accord"]);
+
   const file = aTraiter(devis, today).map((x) => x.devis.client.nom);
   expect(file).toEqual(["Lopez", "Blanc", "Henry", "Perrin"]);
   expect(analyserCsv(DIX_LIGNES, devis, today).filter((l) => l.devis)).toEqual([]);
+  // Un devis supprimé peut être réimporté, sous un nouveau numéro.
+  expect(analyserCsv(DIX_LIGNES, [{ ...devis[0], supprimeLe: today }], today)[0].devis?.numero).toBe("D-2026-0102");
 });
 
 it("accepte son propre modèle et refuse un fichier sans les bonnes colonnes", () => {

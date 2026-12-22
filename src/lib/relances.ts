@@ -11,13 +11,12 @@ export type Echeance = { devis: Devis; numero: number; prevue: string; retard: n
 export const cleClient = (d: Devis) => d.client.email.trim().toLowerCase();
 
 // Clients qui ont arrêté toutes les relances de l'entreprise : vaut aussi pour leurs devis suivants.
-// shortcut: supprimer tous les devis d'un client efface aussi son refus, à garder dans une table à part si ça arrive.
 export const clientsDesinscrits = (list: Devis[]) => new Set(list.filter((d) => d.desinscritTout).map(cleClient));
 
 const actifs = (list: Devis[]) => {
   const desinscrits = clientsDesinscrits(list);
   return list.filter(
-    (d) => d.statut === "en_attente" && !d.desinscrit && !d.nePasRelancer && d.consentement !== false && !desinscrits.has(cleClient(d)),
+    (d) => d.statut === "en_attente" && !d.supprimeLe && !d.desinscrit && !d.nePasRelancer && d.consentement !== false && !desinscrits.has(cleClient(d)),
   );
 };
 
@@ -32,7 +31,7 @@ function dateVoulue(devis: Devis): string {
 }
 
 // Prochaine relance de chaque devis. Un client (même e-mail) en reçoit une par jour au plus : les autres glissent au lendemain.
-// La liste doit contenir tous les devis de l'entreprise, même clos : leurs relances du jour comptent aussi.
+// La liste doit contenir tous les devis de l'entreprise, même clos ou supprimés : leurs relances du jour comptent aussi.
 export function echeances(list: Devis[], today: string): Echeance[] {
   const jour = (d: Devis, date: string) => `${cleClient(d)} ${date}`;
   const pris = new Set(list.flatMap((d) => d.relances.map((r) => jour(d, r.date))));

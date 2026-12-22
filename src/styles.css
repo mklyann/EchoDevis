@@ -140,7 +140,8 @@ textarea:focus {
 
 a:focus-visible,
 button:focus-visible,
-summary:focus-visible {
+summary:focus-visible,
+.fichier input:focus-visible + .btn {
   outline: 3px solid var(--or);
   outline-offset: 2px;
 }
@@ -1080,7 +1081,12 @@ label.case input {
 }
 
 .fichier {
+  position: relative;
   margin-bottom: 14px;
+}
+
+.fichier .btn {
+  justify-self: start;
 }
 
 .apercu {

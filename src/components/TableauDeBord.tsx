@@ -79,7 +79,9 @@ export default function TableauDeBord({ devis }: { devis: Devis[] }) {
                 <div className="piste-h">
                   <div className="barre-h" style={{ width: `${(x.reponses / maxRelance) * 100}%` }} />
                 </div>
-                <span className="petit">{x.reponses}</span>
+                <span className="petit">
+                  {x.reponses} sur {s.reponses}
+                </span>
               </div>
             ))}
           </div>

@@ -98,7 +98,7 @@ export function analyserCsv(texte: string, existants: Devis[], today: string): L
   if (remplies.length > MAX_LIGNES) throw new Error(`Le fichier contient ${remplies.length} devis. Importez-en ${MAX_LIGNES} au maximum à la fois.`);
 
   const cle = (d: Devis) => `${cleClient(d)}|${d.montant}|${d.dateEnvoi}`;
-  const connus = new Set(existants.map(cle));
+  const connus = new Set(existants.filter((d) => !d.supprimeLe).map(cle));
   const numeros = existants.map((d) => d.numero);
 
   return remplies.map(({ valeurs, ligne }) => {
@@ -132,6 +132,7 @@ export function analyserCsv(texte: string, existants: Devis[], today: string): L
     if (connus.has(cle(devis))) return { ligne, client, doublon: true, raisons: ["même client, même montant, même date"] };
     connus.add(cle(devis));
     numeros.push(devis.numero);
+    if (!devis.consentement) raisons.push(`${accord ? "Pas d'accord" : "Accord absent"} : importé, mais jamais relancé`);
     return { ligne, client, devis, raisons };
   });
 }

@@ -1,6 +1,6 @@
 import { admin } from "./_supabase.js";
 import { envoyerCourriel } from "./_courriel.js";
-import { VALIDITE_MINUTES } from "../src/lib/connexion.js";
+import { VALIDITE_MINUTES, emailValide } from "../src/lib/connexion.js";
 
 const reponse = (corps: object, status = 200) => Response.json(corps, { status });
 
@@ -10,7 +10,7 @@ function message(lien: string, code: string) {
 Pour vous connecter à ÉchoDevis, ouvrez ce lien :
 ${lien}
 
-Ou recopiez ce code sur la page de connexion : ${code}
+Ou recopiez ce code à ${code.length} chiffres sur la page de connexion : ${code}
 
 Le lien et le code sont valables ${VALIDITE_MINUTES} minutes et ne servent qu'une fois. Si vous avez demandé plusieurs e-mails, utilisez le dernier.
 
@@ -22,7 +22,7 @@ Si vous n'avez pas demandé cet e-mail, ignorez-le.`;
 <strong style="font-size:18px">ÉchoDevis</strong>
 <p style="margin:20px 0">Bonjour,<br>voici de quoi vous connecter à votre espace.</p>
 <p style="margin:0 0 24px"><a href="${lien.replace("&", "&amp;")}" style="display:inline-block;padding:12px 24px;border-radius:999px;background:#d1a557;color:#0b1b3a;font-weight:bold;text-decoration:none">Se connecter</a></p>
-<p style="margin:0 0 4px">Ou recopiez ce code sur la page de connexion :</p>
+<p style="margin:0 0 4px">Ou recopiez ce code à ${code.length} chiffres sur la page de connexion :</p>
 <p style="margin:0 0 24px;font-size:30px;font-weight:bold;letter-spacing:6px">${code}</p>
 <p style="margin:0;font-size:14px;color:#55607a">Le lien et le code sont valables ${VALIDITE_MINUTES} minutes et ne servent qu'une fois. Si vous avez demandé plusieurs e-mails, utilisez le dernier.<br><br>Si vous n'avez pas demandé cet e-mail, ignorez-le.</p>
 </div>
@@ -35,7 +35,7 @@ Si vous n'avez pas demandé cet e-mail, ignorez-le.`;
 export async function POST(request: Request) {
   const { email: saisi } = (await request.json().catch(() => null)) ?? {};
   const email = typeof saisi === "string" ? saisi.trim().toLowerCase() : "";
-  if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email) || email.length > 254) return reponse({ code: "email_address_invalid" }, 400);
+  if (!emailValide(email)) return reponse({ code: "email_address_invalid" }, 400);
   if (!process.env.RESEND_API_KEY || !process.env.RESEND_FROM) return reponse({ code: "non_configure" }, 503);
 
   const db = admin();
@@ -60,5 +60,5 @@ export async function POST(request: Request) {
     console.error(e);
     return reponse({ code: "envoi_impossible" }, 502);
   }
-  return reponse({});
+  return reponse({ chiffres: data.properties.email_otp.length });
 }

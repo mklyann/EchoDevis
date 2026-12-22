@@ -28,7 +28,7 @@ React et TypeScript pour l'interface, Supabase (PostgreSQL) pour les données et
 - Ouvrir le lien de désinscription ne change rien, le client doit confirmer. Les antivirus de messagerie ouvrent les liens à sa place et l'auraient désinscrit sans lui.
 - Un devis sans l'accord du client n'est jamais relancé. L'adresse e-mail du client n'est jamais transmise à Claude.
 
-Les 47 tests Vitest portent surtout sur ce qui ferait du tort à un client : calendrier des relances, consentement, désinscription, import, paiement.
+Les 53 tests Vitest portent surtout sur ce qui ferait du tort à un client : calendrier des relances, consentement, désinscription, import, paiement.
 
 ## Où en est le projet
 

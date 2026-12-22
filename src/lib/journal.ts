@@ -12,19 +12,22 @@ export function arret(d: Devis, desinscrits: Set<string>) {
   return "";
 }
 
+// Un devis déjà relancé ou refusé par le client garde sa trace après suppression : c'est la preuve de ce qui a été envoyé, et de son refus.
+export const aUnHistorique = (d: Devis) => d.relances.length > 0 || !!d.desinscrit || !!d.echecLe;
+
 // Tout ce qui est parti, n'a pas pu partir ou ne partira plus, du plus récent au plus ancien.
 export function journal(list: Devis[]): Entree[] {
   const desinscrits = clientsDesinscrits(list);
   return list
     .flatMap((devis) => {
-      const { id, statut, relances, dateReponse, arreteLe, echecLe, dateEnvoi } = devis;
+      const { id, statut, relances, dateReponse, arreteLe, echecLe, echecRaison, supprimeLe, dateEnvoi } = devis;
       const entrees: Entree[] = relances.map((r, i) => ({
         cle: `${id}-${r.date}`,
         type: "envoi",
         date: r.date,
         tri: `${r.date} 1`,
-        titre: `Relance ${i + 1} sur ${CALENDRIER.length} envoyée`,
-        detail: r.envoi_auto ? "Envoi automatique du matin" : "Depuis votre messagerie",
+        titre: `Relance ${i + 1} sur ${CALENDRIER.length} envoyée (${r.envoi_auto ? "automatique" : "manuelle"})`,
+        detail: r.envoi_auto ? "Envoyée par ÉchoDevis" : "Depuis votre messagerie",
         devis,
       }));
       if (echecLe)
@@ -34,16 +37,16 @@ export function journal(list: Devis[]): Entree[] {
           date: echecLe,
           tri: `${echecLe} 2`,
           titre: "Relance non partie",
-          detail: "L'envoi a échoué, le client n'a rien reçu. Nouvel essai au prochain envoi du matin.",
+          detail: `${echecRaison ?? "L'envoi a échoué."} Le client n'a rien reçu. Nouvel essai au prochain envoi du matin.`,
           devis,
         });
       const raison = aRepondu(statut)
         ? `Le client a répondu${statut === "repondu" ? "" : `, devis ${STATUT_LABELS[statut].toLowerCase()}`}`
         : statut === "perdu"
           ? "Devis classé sans suite"
-          : arret(devis, desinscrits);
+          : arret(devis, desinscrits) || (supprimeLe ? "Devis supprimé par vous" : "");
       if (raison) {
-        const date = aRepondu(statut) ? dateReponse : arreteLe;
+        const date = aRepondu(statut) ? dateReponse : raison === "Devis supprimé par vous" ? supprimeLe : arreteLe;
         entrees.push({ cle: `${id}-arret`, type: "arret", date, tri: `${date ?? relances.at(-1)?.date ?? dateEnvoi} 3`, titre: "Relances arrêtées", detail: raison, devis });
       }
       return entrees;

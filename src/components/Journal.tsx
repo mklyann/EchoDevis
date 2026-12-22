@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Devis } from "../lib/types";
 import { formatDate } from "../lib/dates";
+import { nomClient } from "../lib/format";
 import { journal } from "../lib/journal";
 import { correspond } from "../lib/recherche";
 import Recherche from "./Recherche";
@@ -38,7 +39,8 @@ export default function Journal({ devis, recherche, onRecherche }: Props) {
                 <p>{e.detail}</p>
               </div>
               <div className="petit">
-                {`${e.devis.client.prenom} ${e.devis.client.nom}`}, {e.devis.numero}
+                {nomClient(e.devis)}, {e.devis.numero}
+                {e.devis.supprimeLe && " (devis supprimé)"}
                 <p className="muted">{e.devis.client.email}</p>
               </div>
             </li>

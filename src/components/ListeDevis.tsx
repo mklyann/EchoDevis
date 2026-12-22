@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Devis, Reglages, STATUT_LABELS, STATUTS, Statut } from "../lib/types";
 import { formatDate } from "../lib/dates";
-import { formatEuros } from "../lib/format";
+import { formatEuros, nomClient } from "../lib/format";
 import { Echeance, cleClient, clientsDesinscrits } from "../lib/relances";
-import { arret } from "../lib/journal";
+import { arret, aUnHistorique } from "../lib/journal";
 import { correspond } from "../lib/recherche";
+import { useConfirmation } from "./Confirmation";
 import Menu from "./Menu";
 import Recherche from "./Recherche";
 
@@ -27,7 +28,9 @@ type Props = {
 
 export default function ListeDevis({ devis, echeances, today, recherche, onRecherche, onStatut, onRegler, onSupprimer }: Props) {
   const [filtre, setFiltre] = useState<Statut | "tous">("tous");
-  const visibles = devis.filter((d) => (filtre === "tous" || d.statut === filtre) && correspond(d, recherche));
+  const { fenetre, confirmer } = useConfirmation();
+  // Les devis supprimés ne comptent plus que pour les refus : un client désinscrit le reste.
+  const visibles = devis.filter((d) => !d.supprimeLe && (filtre === "tous" || d.statut === filtre) && correspond(d, recherche));
   const desinscrits = clientsDesinscrits(devis);
 
   const prochaines = new Map(echeances.map((e) => [e.devis.id, e]));
@@ -63,7 +66,7 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
               <tr key={d.id}>
                 <td className="muted nombre" data-label="Devis">{d.numero}</td>
                 <td data-label="Client">
-                  {`${d.client.prenom} ${d.client.nom}`}
+                  {nomClient(d)}
                   <div className="muted petit">{d.client.ville}</div>
                   {arret(d, desinscrits) && <div className="sans-accord petit">{arret(d, desinscrits)}</div>}
                 </td>
@@ -96,7 +99,16 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
                     </button>
                     <button
                       className="danger"
-                      onClick={() => confirm(`Supprimer définitivement le devis ${d.numero} et ses relances ?`) && onSupprimer(d.id)}
+                      onClick={() =>
+                        confirmer({
+                          titre: `Supprimer le devis ${d.numero} ?`,
+                          texte: `Le devis de ${nomClient(d)} disparaît de vos listes et du tableau de bord, et ses prochaines relances sont annulées. ${
+                            aUnHistorique(d) ? "Ce qui a déjà été envoyé reste dans le journal." : "Rien n'a encore été envoyé : il est effacé en entier."
+                          } Cette action est définitive.`,
+                          action: "Supprimer le devis",
+                          onConfirmer: () => onSupprimer(d.id),
+                        })
+                      }
                     >
                       Supprimer le devis
                     </button>
@@ -106,8 +118,9 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
             ))}
           </tbody>
         </table>
-        {visibles.length === 0 && <p className="vide">{devis.length ? "Aucun devis ne correspond à cette recherche." : "Aucun devis. Ajoutez le premier avec « Nouveau devis », ou importez un fichier CSV."}</p>}
+        {visibles.length === 0 && <p className="vide">{devis.some((d) => !d.supprimeLe) ? "Aucun devis ne correspond à cette recherche." : "Aucun devis. Ajoutez le premier avec « Nouveau devis », ou importez un fichier CSV."}</p>}
       </div>
+      {fenetre}
     </section>
   );
 }

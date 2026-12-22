@@ -1,12 +1,25 @@
 import { useCallback, useEffect, useState } from "react";
 import { SupabaseClient } from "@supabase/supabase-js";
 import { Devis, Reglages, Relance, Statut, aRepondu } from "./lib/types";
-import { ERREUR_BASE, LigneDevis, versDevis, versLigne } from "./lib/db";
+import { ERREUR_BASE, Entreprise, LigneDevis, versDevis, versLigne } from "./lib/db";
 import { todayIso } from "./lib/dates";
+import { aUnHistorique } from "./lib/journal";
 import { Store } from "./App";
 
+// Demande au serveur d'envoyer la relance due de ce devis, ou un e-mail de test sans devis.
+export async function demanderEnvoi(db: SupabaseClient, devis?: string): Promise<{ ok: boolean; texte: string }> {
+  const { data } = await db.auth.getSession();
+  const res = await fetch("/api/envoi", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token}` },
+    body: JSON.stringify({ devis }),
+  }).catch(() => null);
+  const corps = await res?.json().catch(() => null);
+  return { ok: !!res?.ok, texte: corps?.texte ?? "Le serveur ne répond pas. Vérifiez dans le journal si l'e-mail est parti avant de réessayer." };
+}
+
 // Chaque modification est écrite puis la liste est relue : plus simple qu'une mise à jour locale, et toujours juste.
-export function useDevisSupabase(db: SupabaseClient, entrepriseId: string): Store & { erreur: string } {
+export function useDevisSupabase(db: SupabaseClient, { id: entrepriseId, envoi_auto }: Entreprise): Store & { erreur: string } {
   const [devis, setDevis] = useState<Devis[]>([]);
   const [erreur, setErreur] = useState("");
 
@@ -42,6 +55,19 @@ export function useDevisSupabase(db: SupabaseClient, entrepriseId: string): Stor
       ecrire(db.from("devis").update({ statut, date_reponse: dateReponse ?? null }).eq("id", id)),
     regler: (id: string, { consentement, nePasRelancer }: Reglages) =>
       ecrire(db.from("devis").update({ consentement, ne_pas_relancer: nePasRelancer }).eq("id", id)),
-    supprimer: (id: string) => ecrire(db.from("devis").delete().eq("id", id)),
+    supprimer: (id: string) =>
+      ecrire(
+        aUnHistorique(devis.find((d) => d.id === id)!)
+          ? db.from("devis").update({ supprime_le: todayIso() }).eq("id", id)
+          : db.from("devis").delete().eq("id", id),
+      ),
+    envoyer: envoi_auto
+      ? async (id: string) => {
+          const { ok, texte } = await demanderEnvoi(db, id);
+          await recharger();
+          if (!ok) setErreur(texte);
+          return ok;
+        }
+      : undefined,
   };
 }

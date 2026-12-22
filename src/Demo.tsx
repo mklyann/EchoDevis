@@ -2,12 +2,14 @@ import { useState } from "react";
 import App from "./App";
 import { useDevis } from "./useDevis";
 import { ARTISAN_DEMO } from "./lib/demo";
+import { useConfirmation } from "./components/Confirmation";
 import Logo from "./components/Logo";
 import Simulation from "./components/Simulation";
 import ApercuClient from "./components/ApercuClient";
 
 export default function Demo() {
   const store = useDevis();
+  const { fenetre, confirmer } = useConfirmation();
   const [panneau, setPanneau] = useState<"sequence" | "apercu" | null>(null);
 
   return (
@@ -19,8 +21,15 @@ export default function Demo() {
           <Logo />
           <h1>Démo : {ARTISAN_DEMO.entreprise}</h1>
           <p className="muted">
-            Données fictives, sans compte.{" "}
-            <button className="lien" onClick={() => confirm("Remettre les données de démonstration ?") && store.reinitialiser()}>
+            Données fictives, sans compte.{store.reprise && " Vos changements d'aujourd'hui ont été gardés."}{" "}
+            <button className="lien" onClick={() =>
+                confirmer({
+                  titre: "Réinitialiser la démo ?",
+                  texte: "Vos changements dans la démo seront effacés et les devis fictifs de départ reviendront.",
+                  action: "Réinitialiser",
+                  onConfirmer: store.reinitialiser,
+                })
+              }>
               Réinitialiser
             </button>
           </p>
@@ -37,6 +46,7 @@ export default function Demo() {
         </>
       }
     >
+      {fenetre}
       {panneau === "sequence" && <Simulation onFermer={() => setPanneau(null)} />}
       {panneau === "apercu" && <ApercuClient onFermer={() => setPanneau(null)} />}
     </App>

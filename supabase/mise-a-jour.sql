@@ -6,6 +6,8 @@ alter table devis add column if not exists desinscrit_tout boolean not null defa
 alter table devis add column if not exists arrete_le date;
 alter table devis alter column arrete_le set default current_date;
 alter table devis add column if not exists echec_le date;
+alter table devis add column if not exists echec_raison text;
+alter table devis add column if not exists supprime_le date;
 
 create or replace function noter_arret() returns trigger language plpgsql set search_path = '' as $$
 begin

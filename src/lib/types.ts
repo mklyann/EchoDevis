@@ -37,6 +37,9 @@ export type Devis = {
   // Dernier changement qui arrête ou reprend les relances, et dernier envoi automatique qui a échoué.
   arreteLe?: string;
   echecLe?: string;
+  echecRaison?: string;
+  // Supprimé par l'artisan : ne reste que dans le journal.
+  supprimeLe?: string;
 };
 
 export type Reglages = Partial<Pick<Devis, "consentement" | "nePasRelancer">>;

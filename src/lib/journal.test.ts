@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { genererDemo } from "./demo.js";
-import { journal } from "./journal.js";
+import { aUnHistorique, journal } from "./journal.js";
 import { CALENDRIER, echeances } from "./relances.js";
 import { Devis } from "./types.js";
 
@@ -16,8 +16,8 @@ it("liste les envois, les échecs et les arrêts, du plus récent au plus ancien
   ]);
   expect(lignes.map((e) => [e.devis.id, e.type, e.date, e.detail.split(".")[0]])).toEqual([
     ["a", "arret", "2026-03-05", "Le client a répondu, devis accepté"],
-    ["b", "echec", "2026-03-04", "L'envoi a échoué, le client n'a rien reçu"],
-    ["a", "envoi", "2026-03-02", "Envoi automatique du matin"],
+    ["b", "echec", "2026-03-04", "L'envoi a échoué"],
+    ["a", "envoi", "2026-03-02", "Envoyée par ÉchoDevis"],
     ["c", "arret", "2026-03-01", "Pas d'accord : jamais relancé"],
   ]);
 });
@@ -27,4 +27,14 @@ it("donne une raison à chaque devis qui ne sera plus relancé, et à eux seuls"
   const arretes = new Set(journal(list).filter((e) => e.type === "arret").map((e) => e.devis.id));
   const prevus = new Set(echeances(list, today).map((e) => e.devis.id));
   for (const d of list.filter((d) => d.relances.length < CALENDRIER.length)) expect(arretes.has(d.id)).toBe(!prevus.has(d.id));
+});
+
+it("garde la trace d'un devis supprimé, sans le relancer ni oublier un refus", () => {
+  const supprime = devis({ id: "a", relances: [r("2026-03-02", true)], desinscrit: true, desinscritTout: true, supprimeLe: "2026-03-05" });
+  const suivant = devis({ id: "b", client: supprime.client });
+  expect(aUnHistorique(supprime)).toBe(true);
+  expect(aUnHistorique(devis({}))).toBe(false);
+  expect(journal([supprime]).map((e) => e.titre)).toEqual(["Relances arrêtées", "Relance 1 sur 3 envoyée (automatique)"]);
+  expect(journal([{ ...supprime, desinscrit: false, desinscritTout: false }])[0]).toMatchObject({ date: "2026-03-05", detail: "Devis supprimé par vous" });
+  expect(echeances([supprime, suivant], today)).toEqual([]);
 });

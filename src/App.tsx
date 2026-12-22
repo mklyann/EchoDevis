@@ -8,6 +8,7 @@ import Journal from "./components/Journal";
 import ListeDevis from "./components/ListeDevis";
 import FormulaireDevis from "./components/FormulaireDevis";
 import ImportDevis from "./components/ImportDevis";
+import { nomClient } from "./lib/format";
 import { numeroSuivant } from "./lib/importCsv";
 
 type Vue = "relances" | "tableau" | "devis" | "journal";
@@ -23,6 +24,8 @@ export type Store = {
   changerStatut: (id: string, statut: Statut, dateReponse?: string) => Ecriture;
   regler: (id: string, reglages: Reglages) => Ecriture;
   supprimer: (id: string) => Ecriture;
+  // Envoi immédiat par le serveur, absent de la démo et quand l'envoi automatique est désactivé.
+  envoyer?: (id: string) => Promise<boolean>;
 };
 
 type Avis = { texte: string; annuler?: () => Ecriture };
@@ -35,6 +38,8 @@ export default function App({ store, artisan, entete, actions, children }: Props
   const [recherche, setRecherche] = useState("");
   const [avis, setAvis] = useState<Avis | null>(null);
   const today = todayIso();
+  // Les fonctions de relance ont besoin de tous les devis, supprimés compris, pour respecter les refus et la limite par jour.
+  const presents = store.devis.filter((d) => !d.supprimeLe);
   const file = aTraiter(store.devis, today);
   const suite = echeances(store.devis, today);
 
@@ -46,7 +51,7 @@ export default function App({ store, artisan, entete, actions, children }: Props
 
   async function faire(ecriture: Ecriture, id: string, texte: string, annuler?: () => Ecriture) {
     const d = store.devis.find((x) => x.id === id)!;
-    if ((await ecriture) !== false) setAvis({ texte: `${d.client.prenom} ${d.client.nom} : ${texte}`, annuler });
+    if ((await ecriture) !== false) setAvis({ texte: `${nomClient(d)} : ${texte}`, annuler });
   }
 
   async function ajouter(devis: Devis[], texte: string) {
@@ -120,9 +125,10 @@ export default function App({ store, artisan, entete, actions, children }: Props
             onRelance={(id, r) => faire(store.relancer(id, r), id, "relance marquée comme envoyée", () => store.annulerRelance(id, r.date))}
             onStatut={changerStatut}
             onArret={(id) => regler(id, { nePasRelancer: true })}
+            onEnvoi={store.envoyer && ((id) => faire(store.envoyer!(id), id, "relance envoyée"))}
           />
         )}
-        {vue === "tableau" && <TableauDeBord devis={store.devis} />}
+        {vue === "tableau" && <TableauDeBord devis={presents} />}
         {vue === "journal" && <Journal devis={store.devis} recherche={recherche} onRecherche={setRecherche} />}
         {vue === "devis" && (
           <ListeDevis

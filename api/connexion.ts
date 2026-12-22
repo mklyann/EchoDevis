@@ -1,6 +1,7 @@
 import { admin } from "./_supabase.js";
 import { envoyerCourriel } from "./_courriel.js";
 import { VALIDITE_MINUTES, emailValide } from "../src/lib/connexion.js";
+import { SITE } from "../src/lib/site.js";
 
 const reponse = (corps: object, status = 200) => Response.json(corps, { status });
 
@@ -53,7 +54,7 @@ export async function POST(request: Request) {
     return reponse({ code: refus.code }, 400);
   }
   // Après le # : le jeton n'est jamais envoyé au serveur, donc jamais écrit dans ses journaux.
-  const lien = `${process.env.APP_URL}/app#${new URLSearchParams({ jeton: data.properties.hashed_token, email })}`;
+  const lien = `${SITE}/app#${new URLSearchParams({ jeton: data.properties.hashed_token, email })}`;
   try {
     await envoyerCourriel({ nom: "ÉchoDevis", a: email, ...message(lien, data.properties.email_otp) });
   } catch (e) {

@@ -2,10 +2,9 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { INTROUVABLE, PAGES } from "./pages";
 import { echapper } from "./lib/marque";
+import { SITE } from "./lib/site";
 
 // Après vite build : écrit chaque page publique en HTML, avec son titre et ses données structurées, pour qu'elle se lise sans JavaScript.
-const SITE = "https://relance-devis-inky.vercel.app";
-process.env.APP_URL ??= SITE;
 const modele = readFileSync("dist/index.html", "utf8");
 
 const ORGANISATION = {

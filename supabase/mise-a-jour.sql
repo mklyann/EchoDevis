@@ -261,3 +261,7 @@ create policy "son logo" on logos for all to authenticated
 grant insert (proprietaire, nom) on agences to authenticated;
 drop policy if exists "ouvrir son agence" on agences;
 create policy "ouvrir son agence" on agences for insert to authenticated with check (proprietaire = auth.uid() and length(trim(nom)) between 1 and 100);
+
+-- Les logos déposés avant le passage sur echodevis.fr gardaient l'ancienne adresse du site.
+update entreprises set logo_url = 'https://echodevis.fr' || substring(logo_url from '/api/logo[?].*$')
+where logo_url ~ '^https://[^/]+/api/logo[?]e=' and logo_url not like 'https://echodevis.fr/%';

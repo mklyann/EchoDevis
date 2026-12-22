@@ -16,6 +16,7 @@ import Abonnement from "./components/Abonnement";
 import Logo from "./components/Logo";
 import LogoClient from "./components/LogoClient";
 import { verifierAdresse } from "./lib/logo";
+import { SITE } from "./lib/site";
 import PiedDePage from "./components/PiedDePage";
 
 // Lu avant que Supabase ne nettoie l'adresse. Après le # : notre jeton et l'adresse e-mail, ou l'erreur d'un lien envoyé par Supabase.
@@ -109,7 +110,7 @@ function Connexion({ db }: { db: SupabaseClient }) {
     if (res?.ok) return res.json();
     // Notre envoi n'est pas configuré : on se rabat sur l'e-mail de Supabase, qui ne contient qu'un lien.
     if (res?.status === 503) {
-      const { error } = await db.auth.signInWithOtp({ email, options: { emailRedirectTo: `${location.origin}/app` } });
+      const { error } = await db.auth.signInWithOtp({ email, options: { emailRedirectTo: `${SITE}/app` } });
       return { probleme: error };
     }
     return { probleme: { ...(await res?.json().catch(() => null)), status: res?.status } };
@@ -296,7 +297,7 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
     let data: Entreprise = enregistree;
     if (logo?.fichier) {
       const depot = await db.from("logos").upsert({ entreprise_id: data.id, contenu: logo.fichier.split(",")[1] });
-      const suite = depot.error ? null : await db.from("entreprises").update({ logo_url: `${location.origin}/api/logo?e=${data.id}&v=${Date.now()}` }).eq("id", data.id).select().single();
+      const suite = depot.error ? null : await db.from("entreprises").update({ logo_url: `${SITE}/api/logo?e=${data.id}&v=${Date.now()}` }).eq("id", data.id).select().single();
       if (suite?.data) data = suite.data;
       else {
         setEntreprises([...entreprises!.filter((x) => x.id !== data.id), data]);

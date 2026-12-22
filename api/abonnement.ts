@@ -1,6 +1,7 @@
 import { admin, compteConnecte } from "./_supabase.js";
 import { paiementOuvert, stripe } from "./_stripe.js";
 import { AbonnementStripe, enCours, resumer } from "../src/lib/abonnement.js";
+import { SITE } from "../src/lib/site.js";
 
 const echec = (status: number) => Response.json({ erreur: true }, { status });
 
@@ -19,7 +20,7 @@ async function traiter(request: Request, action?: string) {
   const lire = async () =>
     client ? (await stripe<{ data: AbonnementStripe[] }>("GET", "subscriptions", { customer: client, status: "all", limit: "100" })).data : [];
   const liste = await lire();
-  const retour = `${process.env.APP_URL}/app`;
+  const retour = `${SITE}/app`;
 
   if (!action) return Response.json(resumer(liste));
 

@@ -18,7 +18,6 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.stubEnv("RESEND_API_KEY", "cle");
   vi.stubEnv("RESEND_FROM", "connexion@exemple.fr");
-  vi.stubEnv("APP_URL", "https://exemple.fr");
   vi.stubGlobal("fetch", async (_: string, init: RequestInit) => {
     envois.push(JSON.parse(String(init.body)));
     return new Response("{}", { status: statutResend });
@@ -33,7 +32,7 @@ const demander = async (email: unknown) => {
 it("envoie un lien et un code, en français", async () => {
   expect(await demander(" Yann+devis@Exemple.fr ")).toEqual({ status: 200, chiffres: 6 });
   expect(envois[0]).toMatchObject({ to: ["yann+devis@exemple.fr"], subject: "Votre lien de connexion ÉchoDevis" });
-  expect(envois[0].text).toContain("https://exemple.fr/app#jeton=h4sh&email=yann%2Bdevis%40exemple.fr");
+  expect(envois[0].text).toContain("https://echodevis.fr/app#jeton=h4sh&email=yann%2Bdevis%40exemple.fr");
   for (const corps of [envois[0].text, envois[0].html]) expect(corps).toMatch(/6 chiffres[^]*123456[^]*60 minutes[^]*pas demandé cet e-mail/);
 });
 

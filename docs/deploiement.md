@@ -9,7 +9,7 @@
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | connexion du navigateur à Supabase (clés publiques) |
 | `SUPABASE_SERVICE_ROLE_KEY` | accès serveur pour la connexion, la tâche du matin et la désinscription (secrète) |
 | `CRON_SECRET` | protège la tâche planifiée |
-| `APP_URL` | adresse du site, pour construire les liens de désinscription |
+| `VITE_SITE_URL` | adresse du site, sans barre finale (facultative : `https://echodevis.fr` par défaut, dans `src/lib/site.ts`). Elle sert aux métadonnées, au sitemap et aux liens des e-mails |
 | `RESEND_API_KEY`, `RESEND_FROM` | envoi des e-mails depuis un domaine vérifié chez Resend |
 | `STRIPE_SECRET_KEY`, `STRIPE_PRICE` | paiement (facultatives, voir plus bas) |
 | `ANTHROPIC_API_KEY` | rédaction par Claude (facultative) |

@@ -1,22 +1,23 @@
 import { Artisan, Brouillon, Devis } from "./types.js";
 import { formatDate } from "./dates.js";
 import { formatEuros, nomPropre, prenomPropre } from "./format.js";
+import { SITE } from "./site.js";
 
 function signature(artisan: Artisan) {
   return ["Bien cordialement,", nomPropre(artisan.signataire), artisan.entreprise, artisan.telephone].join("\n");
 }
 
 // L'identifiant du devis est un UUID aléatoire : impossible à deviner, il sert de jeton au lien.
-const origine = () => (typeof location !== "undefined" ? location.origin : process.env.APP_URL);
-// Les devis de la démo n'existent que dans le navigateur : leur lien ouvre une page qui agit sur ces données-là.
+// Les devis de la démo n'existent que dans le navigateur : leur lien reste sur l'adresse ouverte, pour agir sur ces données-là.
+const origine = () => (typeof location !== "undefined" ? location.origin : SITE);
 export const ID_SIMULATION = "demo-simulation";
 export const estDemo = (devisId: string) => devisId.startsWith("demo-");
 export const lienDesinscription = (devisId: string) =>
-  `${origine()}${estDemo(devisId) ? "/demo/desinscription" : "/api/desinscription"}?d=${devisId}`;
+  estDemo(devisId) ? `${origine()}/demo/desinscription?d=${devisId}` : `${SITE}/api/desinscription?d=${devisId}`;
 export const desinscription = (devisId: string) => `Ne plus recevoir de relance pour ce devis : ${lienDesinscription(devisId)}`;
 
 const SIGNER = "Lire et signer votre devis en ligne : ";
-export const lienSignature = (devisId: string) => `${origine()}/api/signature?d=${devisId}`;
+export const lienSignature = (devisId: string) => `${SITE}/api/signature?d=${devisId}`;
 
 // Les liens sont à nous : on retire ceux du message, modifiés ou non, puis on remet les bons à la fin.
 export function avecLiens(texte: string, devis: Pick<Devis, "id" | "signable">) {

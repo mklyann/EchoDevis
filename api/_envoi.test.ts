@@ -67,7 +67,8 @@ it("envoie le message validé tel quel, avec notre lien de désinscription, mêm
   const texte = "Bonjour Léa,\n\nToujours partante ?\n\nLien effacé par erreur";
   expect((await demander({ devis: "du", objet: "Votre fuite\r\nBcc: x@y.fr", texte }))[0]).toBe(200);
   expect(etat.envois[0]).toMatchObject({ subject: "Votre fuite Bcc: x@y.fr", text: expect.stringMatching(/^Bonjour Léa,[^]*\/api\/desinscription\?d=du$/) });
-  expect(JSON.stringify(etat.envois[0])).not.toMatch(/chodevis/i);
+  // Le nom du produit ne figure que dans l'adresse des liens.
+  expect(JSON.stringify(etat.envois[0]).replace(/https:\/\/echodevis\.fr\//g, "")).not.toMatch(/chodevis/i);
   expect(etat.ecrits).toMatchObject([["relances", "insert", { devis_id: "du", validee: true }]]);
   expect(etat.ecrits[0]).not.toMatchObject([, , { envoi_auto: true }]);
   expect((await demander({ devis: "du", objet: " ", texte }))[0]).toBe(400);

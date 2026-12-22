@@ -3,6 +3,7 @@ import { envoyerCourriel, raisonEchec } from "./_courriel.js";
 import type { Entreprise } from "../src/lib/db.js";
 import type { TypeAlerte } from "../src/lib/types.js";
 import { echapper } from "../src/lib/marque.js";
+import { SITE } from "../src/lib/site.js";
 
 export type Alerte = { devisId: string; numero: string; texte: string };
 export type Destinataire = Pick<Entreprise, "id" | "nom" | "proprietaire" | `alerte_${TypeAlerte}`>;
@@ -14,7 +15,7 @@ export async function envoyerAlerte(db: ReturnType<typeof admin>, e: Destinatair
   const liens = alertes.map((a) => ({
     texte: a.texte,
     action: a.numero ? "Voir le devis" : "Ouvrir mon espace",
-    lien: `${process.env.APP_URL}/app?${new URLSearchParams({ entreprise: e.id, ...(a.numero && { devis: a.numero }) })}`,
+    lien: `${SITE}/app?${new URLSearchParams({ entreprise: e.id, ...(a.numero && { devis: a.numero }) })}`,
   }));
   await envoyerCourriel({
     nom: e.nom,

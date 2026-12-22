@@ -2,7 +2,7 @@ import { PLAFOND_JOUR } from "../lib/relances";
 
 const INTEGRATIONS: [string, string, string][] = [
   ["Envoi des e-mails", "Rien ne part de la démo. Dans l'application connectée, envoi après validation ou automatique chaque matin, réponses renvoyées vers sa boîte.", "Lecture des réponses via les API Gmail et Microsoft Graph, pour arrêter la séquence sans clic."],
-  ["Logiciels de devis (Obat, Tolteck, Axonaut)", "Saisie à la main ou import d'un fichier CSV.", "Import direct, sans passer par un fichier."],
+  ["Logiciels de devis (Obat, Tolteck, Axonaut)", "Saisie à la main, import d'un devis en PDF ou d'un fichier CSV.", "Import direct, sans passer par un fichier."],
   ["CRM (HubSpot, Pipedrive)", "Non branché.", "Mise à jour du statut de l'affaire quand le devis est signé."],
   ["Rédaction (API Claude)", "En place, côté serveur. Sans clé API, l'outil utilise ses propres modèles de message.", ""],
 ];
@@ -62,6 +62,8 @@ export default function Cadre() {
           <li>Les réponses des clients ne sont pas lues automatiquement : l'artisan indique lui-même qu'un client a répondu, ce qui arrête la séquence. Une désinscription, elle, l'arrête toute seule et l'artisan reçoit une alerte par e-mail.</li>
           <li>Le journal montre les envois refusés par le service d'envoi, pas encore les adresses qui rejettent le message ensuite.</li>
           <li>L'envoi par ÉchoDevis demande un domaine vérifié et s'arrête à {PLAFOND_JOUR} relances par jour et par entreprise. Les relances par SMS ne sont pas prévues dans cette version.</li>
+          <li>L'import PDF lit le texte du fichier, pas une photo ni un scan. L'artisan vérifie chaque information avant d'enregistrer.</li>
+          <li>La signature en ligne est à l'essai : elle ne s'ouvre que pour un devis que l'entreprise s'adresse à elle-même, en attendant l'avis d'un juriste.</li>
           <li>Un compte correspond à une entreprise, sauf pour les agences pilotes. Pas encore de gestion d'équipe, ni d'accès séparé pour les clients d'une agence.</li>
           <li>Les chiffres du tableau de bord viennent de données fictives : ils montrent le calcul, pas un résultat mesuré chez un client.</li>
         </ul>

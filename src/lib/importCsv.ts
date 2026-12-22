@@ -86,6 +86,9 @@ export function numeroSuivant(numeros: string[], today: string) {
   return `D-${today.slice(0, 4)}-${String(max + 1).padStart(4, "0")}`;
 }
 
+// Même client, même montant, même date : le même devis.
+export const cleDevis = (d: Devis) => `${cleClient(d)}|${d.montant}|${d.dateEnvoi}`;
+
 // Lève une erreur lisible si le fichier entier est inutilisable, sinon juge chaque ligne.
 export function analyserCsv(texte: string, existants: Devis[], today: string): LigneImport[] {
   const [titres, ...lignes] = cellules(texte.replace(/^\uFEFF/, ""));
@@ -97,8 +100,7 @@ export function analyserCsv(texte: string, existants: Devis[], today: string): L
   if (!remplies.length) throw new Error("Le fichier ne contient aucun devis.");
   if (remplies.length > MAX_LIGNES) throw new Error(`Le fichier contient ${remplies.length} devis. Importez-en ${MAX_LIGNES} au maximum à la fois.`);
 
-  const cle = (d: Devis) => `${cleClient(d)}|${d.montant}|${d.dateEnvoi}`;
-  const connus = new Set(existants.filter((d) => !d.supprimeLe).map(cle));
+  const connus = new Set(existants.filter((d) => !d.supprimeLe).map(cleDevis));
   const numeros = existants.map((d) => d.numero);
 
   return remplies.map(({ valeurs, ligne }) => {
@@ -129,8 +131,8 @@ export function analyserCsv(texte: string, existants: Devis[], today: string): L
       relances: [],
       consentement: accord.startsWith("o"),
     };
-    if (connus.has(cle(devis))) return { ligne, client, doublon: true, raisons: ["même client, même montant, même date"] };
-    connus.add(cle(devis));
+    if (connus.has(cleDevis(devis))) return { ligne, client, doublon: true, raisons: ["même client, même montant, même date"] };
+    connus.add(cleDevis(devis));
     numeros.push(devis.numero);
     if (!devis.consentement) raisons.push(`${accord ? "Pas d'accord" : "Accord absent"} : importé, mais jamais relancé`);
     return { ligne, client, devis, raisons };

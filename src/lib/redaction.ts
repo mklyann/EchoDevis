@@ -1,5 +1,5 @@
 import { Artisan, Brouillon, Devis } from "./types.js";
-import { desinscription, relanceModele } from "./modeles.js";
+import { avecLiens, relanceModele } from "./modeles.js";
 
 // Demande la relance à la fonction serveur (Claude). Sans clé API ou hors ligne, on garde le modèle local.
 export async function redigerRelance(devis: Devis, numero: number, artisan: Artisan): Promise<Brouillon> {
@@ -18,7 +18,7 @@ export async function redigerRelance(devis: Devis, numero: number, artisan: Arti
     if (res.ok) {
       const data = await res.json();
       if (typeof data.objet === "string" && typeof data.texte === "string") {
-        return { objet: data.objet, texte: `${data.texte}\n\n${desinscription(devis.id)}`, source: "claude" };
+        return { objet: data.objet, texte: avecLiens(data.texte, devis), source: "claude" };
       }
     }
   } catch {

@@ -28,15 +28,20 @@ const CONFIDENTIALITE = (
     <h2>La démo</h2>
     <p>La démo ne demande aucun compte. Les devis que vous y ajoutez restent dans votre navigateur et ne sont envoyés nulle part.</p>
     <h2>L'application connectée</h2>
-    <p>Elle conserve deux types de données :</p>
+    <p>Elle conserve trois types de données :</p>
     <ul>
       <li>le compte de l'artisan : son adresse e-mail, le nom, le logo et la couleur de son entreprise ;</li>
-      <li>les devis qu'il saisit : prénom, nom, e-mail et ville du client, travaux, montant, dates, relances et statut.</li>
+      <li>les devis qu'il saisit : prénom, nom, e-mail et ville du client, travaux, montant, dates, relances et statut ;</li>
+      <li>s'il les joint, les devis en PDF, et pour un devis signé en ligne : le nom du signataire, l'adresse e-mail du client, la date, l'adresse IP et l'empreinte du PDF.</li>
     </ul>
     <p>
       L'artisan est responsable des données de ses clients. ÉchoDevis les traite pour son compte, dans le seul but de relancer un devis
       que le client a lui-même demandé. Un devis enregistré sans l'accord du client pour être recontacté n'est jamais relancé, et
       chaque relance contient un lien qui arrête la séquence.
+    </p>
+    <p>
+      Un PDF est lu dans le navigateur de l'artisan, puis gardé avec le devis pour que le client puisse le consulter. Il n'est jamais transmis à
+      l'IA.
     </p>
     <p>
       Pour éviter les abus, l'adresse e-mail et l'adresse IP de chaque demande de connexion sont gardées un jour, puis effacées.
@@ -50,12 +55,12 @@ const CONFIDENTIALITE = (
     <ul>
       <li>Supabase : base de données et comptes.</li>
       <li>Vercel : hébergement du site et de la tâche d'envoi du matin.</li>
-      <li>Resend : envoi des e-mails de connexion, des relances que l'artisan valide ou laisse partir automatiquement, des alertes et des demandes de pilote.</li>
+      <li>Resend : envoi des e-mails de connexion, des relances que l'artisan valide ou laisse partir automatiquement, des alertes, des copies de devis signés et des demandes de pilote.</li>
       <li>Anthropic (Claude) : rédaction des relances, si elle est activée. L'adresse e-mail du client ne lui est jamais transmise.</li>
     </ul>
     <h2>Durée et droits</h2>
     <p>
-      Les données sont gardées tant que le compte existe. Un devis supprimé après une relance ou une désinscription quitte les listes, mais reste dans le journal comme preuve de ce qui a été
+      Les données sont gardées tant que le compte existe. Un devis supprimé après une relance, une désinscription ou une signature quitte les listes, mais reste dans le journal comme preuve de ce qui a été
       envoyé et pour ne plus écrire à un client qui a refusé. Supprimer le compte supprime toutes ses données. Vous pouvez demander l'accès,
       la correction ou la suppression de vos données en écrivant à <a href={`mailto:${CONTACT}`}>{CONTACT}</a>,
       et saisir la CNIL si la réponse ne vous convient pas.
@@ -86,6 +91,22 @@ const CONFIANCE = (
     <p>
       Chaque relance se termine par un lien personnel. La page s'ouvre au nom de votre entreprise et le client confirme, pour ce devis ou pour
       tous. Ouvrir le lien ne suffit pas : certains antivirus ouvrent les liens tout seuls et le désinscriraient sans lui.
+    </p>
+    <h2>La signature en ligne, encore à l'essai</h2>
+    <p>
+      Le client lit le devis en PDF, écrit son nom et confirme son accord, sans créer de compte. C'est une signature électronique simple. Elle
+      peut servir de preuve, mais elle est{" "}
+      <a href="https://youtrust.com/fr-fr/blog/signature-electronique-code-civil">contestable</a> : ÉchoDevis ne vérifie pas l'identité du
+      signataire. Pour un gros chantier, préférez une signature en personne ou un prestataire spécialisé.
+    </p>
+    <p>
+      Sont gardés : le nom, l'adresse e-mail du client, la date et l'heure, l'adresse IP, le PDF signé et son empreinte. Une copie part au
+      client. Personne ne peut signer en ouvrant simplement le lien.
+    </p>
+    <p>
+      Pendant l'essai, seul un devis que vous vous adressez à vous-même peut être signé. Elle s'ouvrira à vos clients après l'avis d'un juriste,
+      notamment sur l'information due aux particuliers, qui ont en principe{" "}
+      <a href="https://www.dev-ix.fr/guides/droit-de-retractation-travaux">14 jours pour changer d'avis</a>.
     </p>
     <h2>Ce qui est gardé, et combien de temps</h2>
     <p>

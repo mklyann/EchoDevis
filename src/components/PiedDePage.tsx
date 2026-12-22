@@ -8,6 +8,8 @@ export default function PiedDePage() {
         <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
       </p>
       <nav>
+        <a href="/tarifs">Tarifs</a>
+        <a href="/guides">Guides de relance</a>
         <a href="/agences">Pour les agences</a>
         <a href="/confiance">Confiance</a>
         <a href="/fonctionnement">Fonctionnement et données</a>

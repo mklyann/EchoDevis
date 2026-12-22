@@ -757,7 +757,8 @@ label.case input {
   padding: 6px;
 }
 
-.menu > div button {
+.menu > div button,
+.menu > div a {
   display: block;
   width: 100%;
   min-height: 44px;
@@ -773,7 +774,8 @@ label.case input {
   color: var(--alerte);
 }
 
-.menu > div button:hover {
+.menu > div button:hover,
+.menu > div a:hover {
   background: var(--fond);
 }
 
@@ -1969,8 +1971,30 @@ label.case input {
 }
 
 .deux p,
-.agences > section > p {
+.agences > section > p,
+#reputation > p {
   margin-bottom: 16px;
+}
+
+.accueil .hero .preuve a,
+.accueil .appel p a {
+  color: inherit;
+}
+
+@media (max-width: 760px) {
+  .tarifs .empilable td {
+    padding-left: 150px;
+  }
+
+  .tarifs .empilable td::before {
+    width: 140px;
+    line-height: 1.3;
+  }
+
+  .tarifs .empilable td[data-label^="Reprise"],
+  .tarifs .empilable td[data-label^="Accord"] {
+    min-height: 42px;
+  }
 }
 
 .agences h3 {

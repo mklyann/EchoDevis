@@ -23,16 +23,21 @@ function entete({ nom, logoUrl }: Marque) {
   return `${logo}<strong style="font-size:18px">${echapper(nom)}</strong>`;
 }
 
-export function courrielHtml(marque: Marque, texte: string, lien: string) {
+export function courrielHtml(marque: Marque, texte: string, lien: string, signer?: string) {
+  const couleur = couleurSure(marque.couleur);
   // La ligne qui porte l'adresse en toutes lettres devient un lien court.
   const corps = texte
     .split("\n")
-    .map((l) => (l.endsWith(lien) ? `<a href="${echapper(lien)}" style="color:#555555">Se désinscrire</a>` : echapper(l)))
+    .map((l) => {
+      if (l.endsWith(lien)) return `<a href="${echapper(lien)}" style="color:#555555">Se désinscrire</a>`;
+      if (signer && l.endsWith(signer)) return `<a href="${echapper(signer)}" style="display:inline-block;padding:12px 18px;border-radius:6px;background:${couleur};color:${texteSur(couleur)};font-weight:bold;text-decoration:none">Lire et signer le devis</a>`;
+      return echapper(l);
+    })
     .join("<br>");
   return `<!doctype html>
 <html lang="fr">
 <body style="margin:0;padding:20px;background:#f3f3f3;color:#1c1c1c;font:16px/1.5 Arial,sans-serif">
-<div style="max-width:560px;margin:0 auto;background:#ffffff;border-top:8px solid ${couleurSure(marque.couleur)};padding:24px">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-top:8px solid ${couleur};padding:24px">
 ${entete(marque)}
 <p style="margin:24px 0 0">${corps}</p>
 </div>
@@ -54,7 +59,9 @@ function contenuArret(marque: Marque, e: EtapeArret) {
 <form method="post">${un}<button name="portee" value="tout">Arrêter toutes les relances de ${nom}</button></form>`;
 }
 
-export function corpsArret(marque: Marque, etape: EtapeArret) {
+export const corpsArret = (marque: Marque, etape: EtapeArret) => corpsClient(marque, contenuArret(marque, etape));
+
+function corpsClient(marque: Marque, contenu: string) {
   const couleur = couleurSure(marque.couleur);
   return `<style>
 .arret { min-height: 100vh; box-sizing: border-box; border-top: 8px solid ${couleur}; background: #ffffff; color: #1c1c1c; font: 17px/1.5 system-ui, sans-serif; padding: 32px 20px; }
@@ -64,20 +71,62 @@ export function corpsArret(marque: Marque, etape: EtapeArret) {
 .arret form { display: grid; gap: 12px; justify-items: start; }
 .arret button { font: inherit; min-height: 48px; padding: 10px 18px; border: 1px solid #767676; border-radius: 6px; background: #ffffff; color: #1c1c1c; text-align: left; cursor: pointer; }
 .arret button.principal { background: ${couleur}; border-color: ${couleur}; color: ${texteSur(couleur)}; font-weight: 600; }
-.arret button:focus-visible { outline: 3px solid #1c1c1c; outline-offset: 2px; }
+.arret label { display: grid; gap: 6px; width: 100%; }
+.arret label.coche { display: flex; gap: 10px; align-items: start; }
+.arret input { font: inherit; }
+.arret input[type="text"] { min-height: 48px; box-sizing: border-box; width: 100%; padding: 8px 12px; border: 1px solid #767676; border-radius: 6px; }
+.arret input[type="checkbox"] { width: 22px; height: 22px; margin: 2px 0 0; flex: none; }
+.arret dl { margin: 0 0 24px; }
+.arret dt { color: #555555; font-size: 15px; }
+.arret dd { margin: 0 0 12px; font-weight: 600; }
+.arret .avertissement { border: 2px solid #8a4b00; border-radius: 6px; padding: 12px 14px; }
+.arret .petit { font-size: 15px; color: #444444; }
+.arret button:focus-visible, .arret input:focus-visible, .arret a:focus-visible { outline: 3px solid #1c1c1c; outline-offset: 2px; }
 </style>
-<main class="arret"><div>${marque.nom ? entete(marque) : ""}${contenuArret(marque, etape)}</div></main>`;
+<main class="arret"><div>${marque.nom ? entete(marque) : ""}${contenu}</div></main>`;
 }
 
-export const pageArret = (marque: Marque, etape: EtapeArret) => `<!doctype html>
+export const pageArret = (marque: Marque, etape: EtapeArret) => pageClient(marque, "Arrêt des relances", contenuArret(marque, etape));
+
+export type EtapeSignature =
+  | { etape: "signer"; numero: string; travaux: string; montant: string; lienPdf: string; empreinte: string; test: boolean; erreur?: string }
+  | { etape: "signe"; numero: string; signataire: string; signeLe: string; lienPdf: string; test: boolean; copie?: string }
+  | { etape: "message"; texte: string };
+
+const ESSAI = `<p class="avertissement"><strong>Page d'essai.</strong> Cette signature sert à tester le service. Elle n'engage personne.</p>`;
+
+function contenuSignature(marque: Marque, e: EtapeSignature) {
+  if (e.etape === "message") return `<p>${echapper(e.texte)}</p>`;
+  const nom = echapper(marque.nom);
+  const pdf = (texte: string) => `<p><a href="${echapper(e.lienPdf)}" target="_blank" rel="noreferrer">${texte}</a></p>`;
+  if (e.etape === "signe")
+    return `<h1>Devis signé</h1>${e.test ? ESSAI : ""}<p>Le devis ${echapper(e.numero)} de ${nom} a été signé par ${echapper(e.signataire)} le ${echapper(e.signeLe)}.</p>
+${e.copie ? `<p>${echapper(e.copie)}</p>` : ""}${pdf("Voir le devis signé (PDF)")}<p>Pour toute question, répondez à l'e-mail de ${nom}.</p>`;
+  return `<h1>Lire et signer votre devis</h1>${e.test ? ESSAI : ""}
+<dl><dt>Devis</dt><dd>${echapper(e.numero)}, ${nom}</dd><dt>Travaux</dt><dd>${echapper(e.travaux)}</dd><dt>Montant TTC</dt><dd>${echapper(e.montant)}</dd></dl>
+${pdf("Lire le devis complet (PDF)")}
+${e.erreur ? `<p class="avertissement" role="alert">${echapper(e.erreur)}</p>` : ""}
+<form method="post">
+<input type="hidden" name="empreinte" value="${echapper(e.empreinte)}">
+<label>Vos prénom et nom<input type="text" name="signataire" required maxlength="100" autocomplete="name"></label>
+<label class="coche"><input type="checkbox" name="accord" value="oui" required><span>J'ai lu le devis complet, je l'accepte. Bon pour accord.</span></label>
+<button class="principal">Signer le devis</button>
+</form>
+<p class="petit" style="margin-top:24px">Il s'agit d'une signature électronique simple. Votre nom, votre adresse e-mail, la date, votre adresse IP et l'empreinte du PDF sont enregistrés comme preuve et transmis à ${nom}.</p>
+<p class="petit">Si vous êtes un particulier et signez à distance, vous avez en principe 14 jours pour changer d'avis, sauf exceptions. Les conditions doivent figurer dans le devis. En cas de doute, demandez-les à ${nom} avant de signer.</p>`;
+}
+
+export const pageSignature = (marque: Marque, etape: EtapeSignature) => pageClient(marque, "Signature du devis", contenuSignature(marque, etape));
+
+const pageClient = (marque: Marque, titre: string, contenu: string) => `<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Arrêt des relances${marque.nom && `, ${echapper(marque.nom)}`}</title>
+<title>${titre}${marque.nom && `, ${echapper(marque.nom)}`}</title>
 </head>
 <body style="margin:0">
-${corpsArret(marque, etape)}
+${corpsClient(marque, contenu)}
 </body>
 </html>`;

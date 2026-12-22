@@ -115,3 +115,84 @@ revoke all on function peut_creer_entreprise() from public, anon;
 grant execute on function peut_creer_entreprise() to authenticated;
 drop policy if exists "une entreprise par compte, sauf agence" on entreprises;
 create policy "une entreprise par compte, sauf agence" on entreprises as restrictive for insert to authenticated with check (peut_creer_entreprise());
+
+-- PDF du devis, joint par l'artisan. Lisible dans les règles de la base et effacé avec le compte, contrairement à un fichier à part.
+-- shortcut: gardé en base64 dans la table, à déplacer vers Supabase Storage avant 100 devis de 3 Mo (l'offre gratuite s'arrête à 500 Mo).
+create table if not exists documents (
+  devis_id uuid primary key references devis on delete cascade,
+  nom text not null check (length(nom) <= 200),
+  contenu text not null check (contenu like 'JVBERi%' and length(contenu) <= 4200000),
+  empreinte text not null generated always as (encode(sha256(decode(contenu, 'base64')), 'hex')) stored,
+  ajoute_le timestamptz not null default now()
+);
+
+-- Signature en ligne du client. Écrite par le serveur seul, jamais modifiée : c'est la preuve.
+create table if not exists signatures (
+  devis_id uuid primary key references devis on delete cascade,
+  signataire text not null,
+  email text not null,
+  signe_le timestamptz not null default now(),
+  ip text not null default '',
+  empreinte text not null,
+  -- Le devis tel qu'il était au moment de signer.
+  numero text not null,
+  travaux text not null,
+  montant numeric(10, 2) not null
+);
+
+alter table documents enable row level security;
+alter table signatures enable row level security;
+revoke all on documents, signatures from anon, authenticated;
+grant select, insert, update, delete on documents to authenticated, service_role;
+grant select on signatures to authenticated;
+grant select, insert on signatures to service_role;
+
+drop policy if exists "ses documents" on documents;
+create policy "ses documents" on documents for all to authenticated
+  using (devis_id in (select id from devis)) with check (devis_id in (select id from devis));
+drop policy if exists "ses signatures" on signatures;
+create policy "ses signatures" on signatures for select to authenticated using (devis_id in (select id from devis));
+
+-- Un devis signé et son PDF ne s'effacent plus et ne changent plus. Seul le statut peut encore évoluer, sans revenir « en attente » : il serait relancé.
+create or replace function devis_signe(p_devis uuid) returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.signatures where devis_id = p_devis);
+$$;
+revoke all on function devis_signe(uuid) from public, anon;
+grant execute on function devis_signe(uuid) to authenticated, service_role;
+
+drop policy if exists "devis signé non effaçable" on devis;
+create policy "devis signé non effaçable" on devis as restrictive for delete to authenticated using (not devis_signe(id));
+drop policy if exists "document signé non modifiable" on documents;
+create policy "document signé non modifiable" on documents as restrictive for update to authenticated using (not devis_signe(devis_id)) with check (not devis_signe(devis_id));
+drop policy if exists "document signé non effaçable" on documents;
+create policy "document signé non effaçable" on documents as restrictive for delete to authenticated using (not devis_signe(devis_id));
+
+create or replace function proteger_devis_signe() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if public.devis_signe(old.id) and (new.statut = 'en_attente'
+    or (new.numero, new.travaux, new.montant, new.client_nom, new.client_prenom, new.client_email)
+      is distinct from (old.numero, old.travaux, old.montant, old.client_nom, old.client_prenom, old.client_email)) then
+    raise exception 'devis signé';
+  end if;
+  return new;
+end $$;
+create or replace trigger devis_signe_protege before update on devis for each row execute function proteger_devis_signe();
+
+-- Signe et passe le devis en « accepté » d'un seul bloc. Renvoie signe, deja, change (le PDF n'est plus celui que le client a lu) ou ferme.
+create or replace function signer_devis(p_devis uuid, p_signataire text, p_ip text, p_empreinte text) returns text language plpgsql set search_path = '' as $$
+declare
+  d public.devis;
+begin
+  select * into d from public.devis where id = p_devis for update;
+  if public.devis_signe(p_devis) then return 'deja'; end if;
+  if d.id is null or d.supprime_le is not null or d.statut not in ('en_attente', 'repondu') then return 'ferme'; end if;
+  -- Le verrou empêche de remplacer le PDF pendant la signature.
+  perform 1 from public.documents where devis_id = p_devis and empreinte = p_empreinte for update;
+  if not found then return 'change'; end if;
+  insert into public.signatures (devis_id, signataire, email, ip, empreinte, numero, travaux, montant)
+    values (p_devis, p_signataire, d.client_email, p_ip, p_empreinte, d.numero, d.travaux, d.montant);
+  update public.devis set statut = 'accepte', date_reponse = (now() at time zone 'Europe/Paris')::date where id = p_devis;
+  return 'signe';
+end $$;
+revoke all on function signer_devis(uuid, text, text, text) from public, anon, authenticated;
+grant execute on function signer_devis(uuid, text, text, text) to service_role;

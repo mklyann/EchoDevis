@@ -1,8 +1,9 @@
 import { Devis, STATUT_LABELS, aRepondu } from "./types.js";
 import { nomClient } from "./format.js";
+import { SIGNATURE_EN_TEST, formatHeure } from "./signature.js";
 import { CALENDRIER, cleClient, clientsDesinscrits } from "./relances.js";
 
-export type Entree = { cle: string; type: "envoi" | "echec" | "arret"; date?: string; tri: string; titre: string; detail: string; mode?: "automatique" | "manuelle"; devis: Devis };
+export type Entree = { cle: string; type: "envoi" | "echec" | "arret" | "signature"; date?: string; tri: string; titre: string; detail: string; mode?: "automatique" | "manuelle"; devis: Devis };
 
 // Pourquoi plus rien ne part pour ce devis, hors réponse du client.
 export function arret(d: Devis, desinscrits: Set<string>) {
@@ -14,14 +15,14 @@ export function arret(d: Devis, desinscrits: Set<string>) {
 }
 
 // Un devis déjà relancé ou refusé par le client garde sa trace après suppression : c'est la preuve de ce qui a été envoyé, et de son refus.
-export const aUnHistorique = (d: Devis) => d.relances.length > 0 || !!d.desinscrit || !!d.echecLe;
+export const aUnHistorique = (d: Devis) => d.relances.length > 0 || !!d.desinscrit || !!d.echecLe || !!d.signature;
 
 // Tout ce qui est parti, n'a pas pu partir ou ne partira plus, du plus récent au plus ancien.
 export function journal(list: Devis[]): Entree[] {
   const desinscrits = clientsDesinscrits(list);
   return list
     .flatMap((devis) => {
-      const { id, statut, relances, dateReponse, arreteLe, echecLe, echecRaison, supprimeLe, dateEnvoi } = devis;
+      const { id, statut, relances, dateReponse, arreteLe, echecLe, echecRaison, supprimeLe, dateEnvoi, signature } = devis;
       const entrees: Entree[] = relances.map((r, i) => ({
         mode: r.envoi_auto ? "automatique" : "manuelle",
         cle: `${id}-${r.date}`,
@@ -42,6 +43,19 @@ export function journal(list: Devis[]): Entree[] {
           detail: `${echecRaison ?? "L'envoi a échoué."} Le client n'a rien reçu, la relance reste à faire.`,
           devis,
         });
+      if (signature) {
+        // Date de Paris, comme le reste du journal.
+        const date = new Date(signature.signeLe).toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
+        entrees.push({
+          cle: `${id}-signature`,
+          type: "signature",
+          date,
+          tri: `${date} 4`,
+          titre: `Devis signé en ligne${SIGNATURE_EN_TEST ? " (essai)" : ""}`,
+          detail: `Par ${signature.signataire}, le ${formatHeure(signature.signeLe)}${signature.ip && `, adresse IP ${signature.ip}`}. Empreinte SHA-256 du PDF : ${signature.empreinte}`,
+          devis,
+        });
+      }
       const raison = aRepondu(statut)
         ? `Le client a répondu${statut === "repondu" ? "" : `, devis ${STATUT_LABELS[statut].toLowerCase()}`}`
         : statut === "perdu"
@@ -56,7 +70,7 @@ export function journal(list: Devis[]): Entree[] {
     .sort((a, b) => b.tri.localeCompare(a.tri));
 }
 
-const STATUTS_CSV = { envoi: "Envoyée", echec: "Non partie", arret: "Relances arrêtées" };
+const STATUTS_CSV = { envoi: "Envoyée", echec: "Non partie", arret: "Relances arrêtées", signature: "Devis signé" };
 
 // Point-virgule et marque d'encodage : le fichier s'ouvre directement dans Excel en français.
 export function journalCsv(entrees: Entree[]) {

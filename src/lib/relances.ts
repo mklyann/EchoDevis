@@ -28,7 +28,7 @@ export const clientsDesinscrits = (list: Devis[]) => new Set(list.filter((d) => 
 const actifs = (list: Devis[]) => {
   const desinscrits = clientsDesinscrits(list);
   return list.filter(
-    (d) => d.statut === "en_attente" && !d.supprimeLe && !d.desinscrit && !d.nePasRelancer && d.consentement !== false && !desinscrits.has(cleClient(d)),
+    (d) => d.statut === "en_attente" && !d.signature && !d.supprimeLe && !d.desinscrit && !d.nePasRelancer && d.consentement !== false && !desinscrits.has(cleClient(d)),
   );
 };
 

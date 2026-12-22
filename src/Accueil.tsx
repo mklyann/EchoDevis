@@ -1,14 +1,13 @@
 import { useEffect, useRef } from "react";
 import { todayIso } from "./lib/dates";
-import { nomClient } from "./lib/format";
-import { echeances } from "./lib/relances";
-import { genererDemo, ARTISAN_DEMO, SANS_ACCORD } from "./lib/demo";
+import { genererDemo, ARTISAN_DEMO } from "./lib/demo";
 import { statistiques } from "./lib/stats";
-import { ID_SIMULATION, desinscription, lienDesinscription, relanceModele } from "./lib/modeles";
+import { desinscription, lienDesinscription, relanceModele } from "./lib/modeles";
 import { Rapport } from "./components/TableauDeBord";
 import Logo from "./components/Logo";
 import { DEMANDE_ACCES } from "./lib/contact";
 import PiedDePage from "./components/PiedDePage";
+import Preuves from "./components/Preuves";
 import Sequence from "./components/Sequence";
 
 const demo = genererDemo(todayIso());
@@ -17,19 +16,9 @@ const devis = demo.find((d) => d.statut === "en_attente") ?? demo[0];
 const exemple = relanceModele(devis, 1, ARTISAN_DEMO);
 
 const ETAPES = [
-  ["Ajouter vos devis", "Un par un, ou tous d'un coup avec un fichier CSV."],
+  ["Ajouter vos devis", "Déposez le PDF : ses informations se remplissent, vous les vérifiez. Ou tous d'un coup avec un fichier CSV."],
   ["Relire et envoyer", "Le message du jour est déjà écrit. Vous le modifiez si besoin."],
   ["Signaler la réponse", "Un clic, et le client ne reçoit plus rien."],
-];
-
-const lienDemo = (vue: string, q = "") => `/demo?${new URLSearchParams({ vue, q })}`;
-const decalee = echeances(demo, todayIso()).find((e) => e.decalee);
-
-const PREUVES = [
-  ["Pas d'accord, pas de relance", "Un devis enregistré sans l'accord du client n'est jamais relancé, même s'il vient d'un import.", "Voir un devis sans accord", lienDemo("devis", nomClient({ client: SANS_ACCORD }))],
-  ["Le client arrête quand il veut", "Pour ce devis ou pour tous, sur une page au nom de votre entreprise. Il confirme lui-même : un antivirus qui ouvre le lien n'arrête rien.", "Essayer la désinscription", lienDesinscription(ID_SIMULATION)],
-  ["Une relance par jour au plus", "Un client qui a deux devis reçoit la seconde relance le lendemain. La prochaine date est toujours affichée.", "Voir une relance décalée", lienDemo("relances", decalee && nomClient(decalee.devis))],
-  ["Un journal de tout ce qui part", "Manuel ou automatique, envoyé, refusé ou arrêté. Il survit à la suppression d'un devis et s'exporte en CSV.", "Ouvrir le journal", lienDemo("journal")],
 ];
 
 export default function Accueil() {
@@ -77,7 +66,7 @@ export default function Accueil() {
             Voir la vidéo
           </a>
         </div>
-        <p className="preuve">Gratuit pendant la phase de test, puis 19 €/mois, sans engagement.</p>
+        <p className="preuve">Gratuit pendant la phase de test, puis 19 €/mois, sans engagement. <a href="/tarifs">Comparer les prix</a></p>
         <Sequence />
       </section>
 
@@ -139,23 +128,7 @@ export default function Accueil() {
         </p>
       </section>
 
-      <section>
-        <h2>Sans l'accord de votre client, rien ne part</h2>
-        <dl className="garanties preuves">
-          {PREUVES.map(([titre, texte, action, lien]) => (
-            <div key={titre}>
-              <dt>{titre}</dt>
-              <dd className="muted">{texte}</dd>
-              <dd>
-                <a href={lien}>{action}</a>
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <p>
-          <a href="/confiance">Accord, données et IA : comment ça marche</a>
-        </p>
-      </section>
+      <Preuves />
 
       <section className="deux">
         <div>

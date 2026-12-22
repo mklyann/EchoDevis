@@ -1,27 +1,38 @@
-import { FormEvent } from "react";
+import { FormEvent, useState } from "react";
 import { Devis } from "../lib/types";
 import { todayIso } from "../lib/dates";
+import { ChampsPdf } from "../lib/lirePdf";
+import { cleDevis } from "../lib/importCsv";
+import { emailValide } from "../lib/connexion";
 import Dialogue from "./Dialogue";
 
-type Props = { numero: string; onValider: (d: Devis) => void; onAnnuler: () => void };
+type Props = { numero: string; existants: Devis[]; lus?: { champs: ChampsPdf; nom: string }; onValider: (d: Devis) => void; onAnnuler: () => void };
 
-const CHAMPS: [string, string, string?][] = [
-  ["prenom", "Prénom"],
+const CHAMPS: [keyof ChampsPdf, string, string?][] = [
+  ["prenom", "Prénom (facultatif)"],
   ["nom", "Nom"],
   ["email", "E-mail", "email"],
-  ["ville", "Ville"],
+  ["ville", "Ville (facultatif)"],
   ["travaux", "Travaux"],
   ["montant", "Montant TTC", "number"],
   ["dateEnvoi", "Envoyé le", "date"],
+  ["numero", "Numéro du devis"],
 ];
+const FACULTATIFS = ["prenom", "ville"];
 
-export default function FormulaireDevis({ numero, onValider, onAnnuler }: Props) {
+// Saisie d'un devis, vide ou remplie d'après un PDF. Dans les deux cas, rien n'est créé sans validation.
+export default function FormulaireDevis({ numero, existants, lus, onValider, onAnnuler }: Props) {
+  const [erreur, setErreur] = useState("");
+  const defaut: ChampsPdf = lus ? { numero, ...lus.champs } : { numero, dateEnvoi: todayIso() };
+  const manquants = lus ? CHAMPS.filter(([nom]) => !FACULTATIFS.includes(nom) && !defaut[nom]) : [];
+
   function valider(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = Object.fromEntries([...new FormData(e.currentTarget)].map(([k, v]) => [k, String(v).trim()]));
-    onValider({
+    if (!emailValide(f.email)) return setErreur("Cette adresse e-mail n'est pas valable.");
+    const devis: Devis = {
       id: crypto.randomUUID(),
-      numero,
+      numero: f.numero,
       client: { prenom: f.prenom, nom: f.nom, email: f.email, ville: f.ville },
       travaux: f.travaux,
       montant: Number(f.montant),
@@ -29,12 +40,20 @@ export default function FormulaireDevis({ numero, onValider, onAnnuler }: Props)
       statut: "en_attente",
       relances: [],
       consentement: f.consentement === "on",
-    });
+    };
+    if (existants.some((d) => !d.supprimeLe && cleDevis(d) === cleDevis(devis))) return setErreur("Doublon : un devis existe déjà pour ce client, avec le même montant et la même date.");
+    onValider(devis);
   }
 
   return (
-    <Dialogue titre="Nouveau devis" onFermer={onAnnuler}>
+    <Dialogue titre={lus ? "Vérifier le devis" : "Nouveau devis"} onFermer={onAnnuler}>
       <form onSubmit={valider}>
+        {lus && (
+          <p>
+            Lu dans <strong>{lus.nom}</strong>. Comparez avec votre devis avant d'enregistrer, surtout l'e-mail et le montant.
+            {manquants.length > 0 && <span className="sans-accord"> À compléter : {manquants.map(([, label]) => label.toLowerCase()).join(", ")}.</span>}
+          </p>
+        )}
         <div className="grille">
           {CHAMPS.map(([nom, label, type = "text"]) => (
             <label key={nom} className={nom === "travaux" ? "large" : undefined}>
@@ -42,11 +61,12 @@ export default function FormulaireDevis({ numero, onValider, onAnnuler }: Props)
               <input
                 name={nom}
                 type={type}
-                required={nom !== "ville"}
-                min={type === "number" ? 1 : undefined}
+                required={!FACULTATIFS.includes(nom)}
+                maxLength={type === "text" ? 200 : undefined}
+                min={type === "number" ? 0.01 : undefined}
                 step={type === "number" ? "any" : undefined}
                 max={type === "date" ? todayIso() : undefined}
-                defaultValue={type === "date" ? todayIso() : undefined}
+                defaultValue={defaut[nom]}
               />
             </label>
           ))}
@@ -56,6 +76,7 @@ export default function FormulaireDevis({ numero, onValider, onAnnuler }: Props)
           Le client accepte d'être recontacté par e-mail au sujet de ce devis
         </label>
         <p className="muted petit">Sans cet accord, le devis est suivi mais ÉchoDevis ne le relancera jamais.</p>
+        <div role="alert">{erreur && <p className="erreur">{erreur}</p>}</div>
         <div className="boutons">
           <button type="button" className="btn discret" onClick={onAnnuler}>
             Annuler

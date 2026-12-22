@@ -46,3 +46,10 @@ it("exporte le journal en CSV, sans formule exécutable", () => {
   expect(auto).toBe(`"2026-03-04";"'=1+1 Le ""Grand""";"D-1";"automatique";"Envoyée";"Relance 2 sur 3 envoyée (automatique). Envoyée par ÉchoDevis"`);
   expect(validee).toContain('"manuelle";"Envoyée";"Relance 1 sur 3 envoyée (manuelle). Validée par vous');
 });
+
+it("garde la preuve d'un devis signé en ligne, et ne le relance plus", () => {
+  const signe = devis({ statut: "en_attente", signature: { signataire: "Léa Roux", signeLe: "2026-03-05T23:30:00Z", ip: "1.2.3.4", empreinte: "abc" } });
+  expect(journal([signe])[0]).toMatchObject({ type: "signature", date: "2026-03-06", detail: expect.stringMatching(/Léa Roux.*1\.2\.3\.4.*abc/) });
+  expect(aUnHistorique(signe)).toBe(true);
+  expect(echeances([signe], today)).toEqual([]);
+});

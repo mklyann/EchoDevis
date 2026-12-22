@@ -1,0 +1,84 @@
+import { ReactNode } from "react";
+import Logo from "./components/Logo";
+import PiedDePage from "./components/PiedDePage";
+import Preuves from "./components/Preuves";
+import { CONTACT, DEMANDE_ACCES } from "./lib/contact";
+
+const COLONNES = ["Logiciel", "Prix par mois", "Relance par", "Accord du client exigé", "Signature en ligne", "Reprise de devis existants", "Démo sans compte"];
+const NI = "Non indiqué";
+
+// Relevé le 22 décembre 2026 sur les pages publiques de chaque éditeur. À refaire avant chaque changement de date.
+const LOGICIELS: [ReactNode, ...string[]][] = [
+  ["ÉchoDevis", "Gratuit pendant le test, puis 19 €", "E-mail", "Oui", "En essai, pas encore ouverte aux clients", "PDF et CSV", "Oui"],
+  [<a href="https://artisan-relance.jercat.fr/tarifs">Artisan Relance</a>, "Gratuit au lancement, puis 9,99 € annoncés (TVA non applicable)", "E-mail", NI, NI, NI, "Démonstration sur demande"],
+  [<a href="https://www.relance-devis.fr/tarifs">Relance-Devis</a>, "Gratuit jusqu'à 5 devis actifs, puis 12,90 € ou 19,90 € (HT ou TTC non précisé)", "E-mail", NI, NI, "Détection dans la boîte mail", NI],
+  [<a href="https://holey.fr/#tarifs">Holey</a>, "29,88 € TTC (24,90 € HT)", "E-mail et SMS, 30 SMS inclus puis 0,15 € l'unité", NI, "Oui", NI, NI],
+  [<a href="https://ansonpower.io/#tarifs">Anson Power, offre Standard</a>, "118,80 € TTC (99 € HT)", "E-mail, SMS et WhatsApp, ces deux derniers facturés à l'usage", NI, NI, NI, NI],
+];
+
+export default function Tarifs() {
+  return (
+    <div className="app accueil agences tarifs">
+      <header className="entete">
+        <Logo />
+        <nav className="actions">
+          <a className="btn discret" href="/demo">
+            Essayer la démo
+          </a>
+        </nav>
+      </header>
+
+      <section>
+        <h1>Gratuit pendant le test, puis 19&nbsp;€ par mois.</h1>
+        <p className="accroche">Un seul prix par entreprise, sans engagement. Rien ne sera facturé sans votre accord.</p>
+        <div className="actions">
+          <a className="btn" href={DEMANDE_ACCES}>
+            Demander un accès
+          </a>
+        </div>
+      </section>
+
+      <section>
+        <h2>Comparer avant de choisir</h2>
+        <p>
+          Prix de l'offre mensuelle sans engagement qui comprend la relance de devis, pour une entreprise. Relevé le 22 décembre 2026 sur les
+          pages publiques de chaque éditeur : le nom de chaque logiciel mène à la source.
+        </p>
+        <div className="table-conteneur">
+          <table className="empilable">
+            <thead>
+              <tr>
+                {COLONNES.map((c) => (
+                  <th key={c}>{c}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {LOGICIELS.map((ligne, i) => (
+                <tr key={i}>
+                  {ligne.map((valeur, j) => (
+                    <td key={j} data-label={COLONNES[j]} className={valeur === NI ? "muted" : undefined}>
+                      {j ? valeur : <strong>{valeur}</strong>}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <ul className="petit muted" style={{ marginTop: 16 }}>
+          <li>« Non indiqué » veut dire que la page consultée n'en parle pas, pas que la fonction n'existe pas.</li>
+          <li>Les prix TTC sont calculés avec une TVA à 20 % quand l'éditeur ne les donne pas. La page de Relance-Devis a été lue dans une copie du 14 novembre 2026.</li>
+          <li>Holey et Anson Power font plus que la relance, dont la création de devis : comparez selon votre besoin.</li>
+          <li>
+            Une erreur ou un prix qui a changé ? Écrivez à <a href={`mailto:${CONTACT}`}>{CONTACT}</a>, nous corrigerons.
+          </li>
+        </ul>
+      </section>
+
+      <Preuves />
+
+      <PiedDePage />
+    </div>
+  );
+}

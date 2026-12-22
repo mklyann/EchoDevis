@@ -15,6 +15,16 @@ export const lienDesinscription = (devisId: string) =>
   `${origine()}${estDemo(devisId) ? "/demo/desinscription" : "/api/desinscription"}?d=${devisId}`;
 export const desinscription = (devisId: string) => `Ne plus recevoir de relance pour ce devis : ${lienDesinscription(devisId)}`;
 
+const SIGNER = "Lire et signer votre devis en ligne : ";
+export const lienSignature = (devisId: string) => `${origine()}/api/signature?d=${devisId}`;
+
+// Les liens sont à nous : on retire ceux du message, modifiés ou non, puis on remet les bons à la fin.
+export function avecLiens(texte: string, devis: Pick<Devis, "id" | "signable">) {
+  const lignes = texte.split("\n").filter((l) => !l.includes(`desinscription?d=${devis.id}`) && !l.includes(`signature?d=${devis.id}`));
+  const signer = devis.signable ? [`${SIGNER}${lienSignature(devis.id)}`, ""] : [];
+  return [lignes.join("\n").trimEnd(), "", ...signer, desinscription(devis.id)].join("\n");
+}
+
 export function relanceModele(devis: Devis, numero: number, artisan: Artisan): Brouillon {
   const travaux = devis.travaux.charAt(0).toLowerCase() + devis.travaux.slice(1);
   const envoi = formatDate(devis.dateEnvoi);
@@ -48,7 +58,7 @@ export function relanceModele(devis: Devis, numero: number, artisan: Artisan): B
   const { objet, lignes } = corps[Math.min(Math.max(numero, 1), 3) - 1];
   return {
     objet,
-    texte: [`Bonjour${devis.client.prenom && ` ${devis.client.prenom}`},`, "", ...lignes.flatMap((l) => [l, ""]), signature(artisan), "", desinscription(devis.id)].join("\n"),
+    texte: avecLiens([`Bonjour${devis.client.prenom && ` ${devis.client.prenom}`},`, "", ...lignes.flatMap((l) => [l, ""]), signature(artisan)].join("\n"), devis),
     source: "modele",
   };
 }

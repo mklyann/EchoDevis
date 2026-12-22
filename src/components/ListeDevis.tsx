@@ -4,6 +4,8 @@ import { formatDate } from "../lib/dates";
 import { formatEuros, nomClient } from "../lib/format";
 import { Echeance, cleClient, clientsDesinscrits } from "../lib/relances";
 import { arret, aUnHistorique } from "../lib/journal";
+import { lienSignature } from "../lib/modeles";
+import { verifierPdf } from "../lib/lirePdf";
 import { correspond } from "../lib/recherche";
 import { useConfirmation } from "./Confirmation";
 import Menu from "./Menu";
@@ -24,11 +26,35 @@ type Props = {
   onStatut: (id: string, statut: Statut) => void;
   onRegler: (id: string, reglages: Reglages) => void;
   onSupprimer: (id: string) => void;
+  onJoindre?: (id: string, fichier: File) => void;
+  onLirePdf?: (id: string) => Promise<string | null>;
 };
 
-export default function ListeDevis({ devis, echeances, today, recherche, onRecherche, onStatut, onRegler, onSupprimer }: Props) {
+export default function ListeDevis({ devis, echeances, today, recherche, onRecherche, onStatut, onRegler, onSupprimer, onJoindre, onLirePdf }: Props) {
   const [filtre, setFiltre] = useState<Statut | "tous">("tous");
   const { fenetre, confirmer } = useConfirmation();
+  const [erreur, setErreur] = useState("");
+
+  function joindre(id: string) {
+    const champ = Object.assign(document.createElement("input"), { type: "file", accept: ".pdf,application/pdf" });
+    champ.onchange = () => {
+      const fichier = champ.files?.[0];
+      setErreur("");
+      if (fichier) verifierPdf(fichier).then(() => onJoindre!(id, fichier), (e: Error) => setErreur(e.message));
+    };
+    champ.click();
+  }
+
+  async function lire(id: string) {
+    // La fenêtre s'ouvre avant l'attente, sinon le navigateur la bloque.
+    const onglet = open("", "_blank");
+    const url = await onLirePdf!(id);
+    if (url && onglet) onglet.location.href = url;
+    else {
+      onglet?.close();
+      setErreur("Le PDF ne s'ouvre pas. Autorisez les fenêtres de ce site, puis réessayez.");
+    }
+  }
   // Les devis supprimés ne comptent plus que pour les refus : un client désinscrit le reste.
   const visibles = devis.filter((d) => !d.supprimeLe && (filtre === "tous" || d.statut === filtre) && correspond(d, recherche));
   const desinscrits = clientsDesinscrits(devis);
@@ -45,6 +71,7 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
         </select>
       </div>
 
+      <div role="alert">{erreur && <p className="erreur">{erreur}</p>}</div>
       <div className="table-conteneur">
         <table className="empilable">
           <thead>
@@ -64,7 +91,10 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
           <tbody>
             {visibles.map((d) => (
               <tr key={d.id}>
-                <td className="muted nombre" data-label="Devis">{d.numero}</td>
+                <td className="muted nombre" data-label="Devis">
+                  {d.numero}
+                  {d.document && <div className="petit">PDF joint</div>}
+                </td>
                 <td data-label="Client">
                   {nomClient(d)}
                   <div className="muted petit">{d.client.ville}</div>
@@ -84,8 +114,9 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
                 </td>
                 <td data-label="Statut">
                   <select aria-label={`Statut du devis ${d.numero}`} className={`statut ${d.statut}`} value={d.statut} onChange={(e) => onStatut(d.id, e.target.value as Statut)}>
-                    {options}
+                    {d.signature ? options.filter((o) => o.key !== "en_attente") : options}
                   </select>
+                  {d.signature && <div className="petit muted">Signé en ligne par {d.signature.signataire}</div>}
                 </td>
                 <td data-label="">
                   <Menu titre="Gérer">
@@ -97,6 +128,13 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
                     <button onClick={() => onRegler(d.id, { consentement: d.consentement === false })}>
                       {d.consentement === false ? "Le client a donné son accord" : "Retirer l'accord du client"}
                     </button>
+                    {d.document && onLirePdf && <button onClick={() => lire(d.id)}>Voir le PDF</button>}
+                    {onJoindre && !d.signature && <button onClick={() => joindre(d.id)}>{d.document ? "Remplacer le PDF" : "Joindre le PDF"}</button>}
+                    {d.signable && (
+                      <a href={lienSignature(d.id)} target="_blank" rel="noreferrer">
+                        Ouvrir la page de signature
+                      </a>
+                    )}
                     <button
                       className="danger"
                       onClick={() =>
@@ -118,7 +156,7 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
             ))}
           </tbody>
         </table>
-        {visibles.length === 0 && <p className="vide">{devis.some((d) => !d.supprimeLe) ? "Aucun devis ne correspond à cette recherche." : "Aucun devis. Ajoutez le premier avec « Nouveau devis », ou importez un fichier CSV."}</p>}
+        {visibles.length === 0 && <p className="vide">{devis.some((d) => !d.supprimeLe) ? "Aucun devis ne correspond à cette recherche." : "Aucun devis. Ajoutez le premier avec « Nouveau devis », ou importez un PDF ou un fichier CSV."}</p>}
       </div>
       {fenetre}
     </section>

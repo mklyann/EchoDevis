@@ -9,14 +9,14 @@ const ligne = (id: string, over = {}) => ({
   id, numero: id, client_prenom: "Léa", client_nom: "Roux", client_email: `${id}@exemple.fr`, client_ville: "", travaux: "Fuite", montant: 300,
   date_envoi: hier, statut: "en_attente", date_reponse: null, consentement: true, desinscrit: false, relances: [], ...over,
 });
-const etat = vi.hoisted(() => ({ entreprise: {} as Record<string, unknown>, attente: 0, ecrits: [] as unknown[], envois: [] as Record<string, string>[], resend: 200 }));
+const etat = vi.hoisted(() => ({ entreprise: {} as Record<string, unknown>, attente: 0, documents: null as { devis_id: string; nom: string }[] | null, ecrits: [] as unknown[], envois: [] as Record<string, string>[], resend: 200 }));
 
 vi.mock("./_supabase.js", () => ({
   compteConnecte: async (r: Request) => (r.headers.get("authorization") ? { id: "u1" } : null),
   admin: () => ({
     rpc: async () => ({ data: etat.attente, error: null }),
     from: (table: string) => ({
-      select: () => ({ eq: () => ({ eq: () => ({ maybeSingle: async () => ({ data: etat.entreprise, error: null }) }) }) }),
+      select: () => ({ in: async () => ({ data: etat.documents, error: null }), eq: () => ({ eq: () => ({ maybeSingle: async () => ({ data: etat.entreprise, error: null }) }) }) }),
       insert: (v: object) => (etat.ecrits.push([table, "insert", v]), { select: () => ({ single: async () => ({ data: { id: "r1" }, error: null }) }) }),
       delete: () => ({ eq: async () => etat.ecrits.push([table, "delete"]) }),
       update: (v: object) => ({ eq: async () => etat.ecrits.push([table, "update", v]) }),
@@ -26,7 +26,7 @@ vi.mock("./_supabase.js", () => ({
 
 beforeEach(() => {
   const devis = [ligne("du"), ligne("refus", { consentement: false }), ligne("supprime", { supprime_le: hier }), ligne("fait", { relances: [{ date: aujourdhui(), objet: "", texte: "" }] })];
-  Object.assign(etat, { attente: 0, ecrits: [], envois: [], resend: 200 });
+  Object.assign(etat, { attente: 0, documents: null, ecrits: [], envois: [], resend: 200 });
   etat.entreprise = { id: "e1", nom: "Morel", signataire: "Julien", telephone: "", email_reponse: "artisan@exemple.fr", couleur: "#14708a", logo_url: null, envoi_auto: true, devis };
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.stubEnv("RESEND_API_KEY", "cle");
@@ -90,4 +90,13 @@ it("envoie le test à l'artisan seulement, dans la limite prévue", async () => 
   expect(etat.ecrits).toEqual([]);
   etat.attente = 120;
   expect(await demander({})).toEqual([429, "Trop d'e-mails de test. Réessayez dans 2 minutes."]);
+});
+
+it("n'ajoute le lien de signature qu'avec un PDF, et en phase de test seulement vers l'entreprise elle-même", async () => {
+  etat.documents = [{ devis_id: "du", nom: "devis.pdf" }];
+  await demander({ devis: "du" });
+  expect(etat.envois[0].text).not.toContain("signature?d=");
+  etat.entreprise.devis = [ligne("du", { client_email: "Artisan@exemple.fr" })];
+  await demander({ devis: "du", objet: "a", texte: "Bonjour" });
+  expect(etat.envois[1]).toMatchObject({ text: expect.stringMatching(/^Bonjour\n\nLire et signer[^\n]*signature\?d=du\n\nNe plus/), html: expect.stringContaining("Lire et signer le devis</a>") });
 });

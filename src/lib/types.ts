@@ -41,7 +41,14 @@ export type Devis = {
   echecRaison?: string;
   // Supprimé par l'artisan : ne reste que dans le journal.
   supprimeLe?: string;
+  // Nom du PDF joint, et preuve de la signature en ligne.
+  document?: string;
+  signature?: Signature;
+  // Le client peut signer en ligne : la relance contient alors le lien.
+  signable?: boolean;
 };
+
+export type Signature = { signataire: string; signeLe: string; ip: string; empreinte: string };
 
 export type Reglages = Partial<Pick<Devis, "consentement" | "nePasRelancer">>;
 

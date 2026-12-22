@@ -4,7 +4,8 @@ import { Alerte } from "./_alerte.js";
 import { redigerAvecClaude } from "./_redaction.js";
 import { Entreprise, LigneDevis, versDevis } from "../src/lib/db.js";
 import { PLAFOND_JOUR, aTraiter, envoisDuJour } from "../src/lib/relances.js";
-import { desinscription, lienDesinscription, relanceModele } from "../src/lib/modeles.js";
+import { avecLiens, lienDesinscription, lienSignature, relanceModele } from "../src/lib/modeles.js";
+import { avecSignatures, signatureOuverte } from "../src/lib/signature.js";
 import { NUMERO_TEST, courrielHtml } from "../src/lib/marque.js";
 import { nomClient } from "../src/lib/format.js";
 import { addDays } from "../src/lib/dates.js";
@@ -18,29 +19,25 @@ export const aujourdhui = () => new Date().toLocaleDateString("sv-SE", { timeZon
 
 const versArtisan = (e: Entreprise): Artisan => ({ entreprise: e.nom, signataire: e.signataire, telephone: e.telephone });
 
-const envoyer = (e: Entreprise, a: string, { objet, texte }: Message, idLien: string) =>
+const envoyer = (e: Entreprise, a: string, { objet, texte }: Message, idLien: string, signer?: string) =>
   envoyerCourriel({
     nom: e.nom,
     a,
     objet,
     texte,
-    html: courrielHtml({ nom: e.nom, couleur: e.couleur, logoUrl: e.logo_url }, texte, lienDesinscription(idLien)),
+    html: courrielHtml({ nom: e.nom, couleur: e.couleur, logoUrl: e.logo_url }, texte, lienDesinscription(idLien), signer),
     reponse: e.email_reponse,
   });
 
 type Message = Pick<Brouillon, "objet" | "texte">;
 
-// Le message relu par l'artisan part tel quel, sauf la ligne de désinscription : toujours présente, toujours la nôtre.
-function avecLien({ objet, texte }: Message, devisId: string): Message {
-  const lignes = texte.split("\n").filter((l) => !l.includes(`desinscription?d=${devisId}`));
-  return { objet, texte: `${lignes.join("\n").trimEnd()}\n\n${desinscription(devisId)}` };
-}
-
 // Envoie les relances dues aujourd'hui, ou seulement celle du devis demandé, avec le message validé s'il y en a un.
 export async function envoyerRelances(db: ReturnType<typeof admin>, e: AvecDevis, today: string, seulement?: string, valide?: Message) {
   const bilan = { envoyees: 0, erreurs: 0, raison: "", plafond: false, echecs: [] as Alerte[] };
   const artisan = versArtisan(e);
-  const tous = e.devis.map(versDevis);
+  // Le PDF ne sert qu'au lien de signature, impossible sans la nouvelle table : une erreur ici n'empêche pas la relance.
+  const { data: documents } = await db.from("documents").select("devis_id, nom").in("devis_id", e.devis.filter((d) => d.statut === "en_attente" && signatureOuverte(d.client_email, e.email_reponse)).map((d) => d.id));
+  const tous = avecSignatures(e.devis.map(versDevis), documents, null, e.email_reponse);
   // shortcut: compté avant l'envoi, deux envois simultanés peuvent dépasser le plafond d'une unité. Verrou en base si le plafond devient payant.
   const reste = PLAFOND_JOUR - envoisDuJour(tous, today);
 
@@ -54,7 +51,7 @@ export async function envoyerRelances(db: ReturnType<typeof admin>, e: AvecDevis
 
     // La ligne sert de verrou : la contrainte unique (devis, date) empêche un double envoi le même jour.
     const message = valide ?? (await redigerAvecClaude(devis, action.numero, artisan).catch(() => null));
-    const brouillon = message ? avecLien(message, devis.id) : relanceModele(devis, action.numero, artisan);
+    const brouillon = message ? { objet: message.objet, texte: avecLiens(message.texte, devis) } : relanceModele(devis, action.numero, artisan);
     const { data: relance, error: verrou } = await db
       .from("relances")
       .insert({ devis_id: devis.id, date: today, objet: brouillon.objet, texte: brouillon.texte, ...(valide ? { validee: true } : { envoi_auto: true }) })
@@ -69,7 +66,7 @@ export async function envoyerRelances(db: ReturnType<typeof admin>, e: AvecDevis
     }
 
     try {
-      await envoyer(e, devis.client.email, brouillon, devis.id);
+      await envoyer(e, devis.client.email, brouillon, devis.id, devis.signable ? lienSignature(devis.id) : undefined);
       bilan.envoyees++;
     } catch (erreur) {
       console.error(erreur);

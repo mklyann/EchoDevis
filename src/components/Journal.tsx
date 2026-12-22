@@ -23,6 +23,7 @@ export default function Journal({ devis, recherche, onRecherche }: Props) {
           <option value="tous">Tout le journal</option>
           <option value="envoi">Relances envoyées</option>
           <option value="arret">Relances arrêtées</option>
+          <option value="signature">Devis signés</option>
           <option value="echec">Envois en échec</option>
         </select>
         {entrees.length > 0 && (

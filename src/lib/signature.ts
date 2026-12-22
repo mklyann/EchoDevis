@@ -1,0 +1,28 @@
+import { Devis, Signature } from "./types.js";
+
+// Phase de test : seul un devis adressé à l'entreprise elle-même se signe, jamais celui d'un vrai client.
+// À passer à false après la validation d'un juriste, avec les textes de la page Confiance.
+export const SIGNATURE_EN_TEST = true;
+
+export type LigneDocument = { devis_id: string; nom: string };
+export type LigneSignature = { devis_id: string; signataire: string; signe_le: string; ip: string; empreinte: string };
+
+export const signatureOuverte = (emailClient: string, emailEntreprise: string) =>
+  !SIGNATURE_EN_TEST || emailClient.trim().toLowerCase() === emailEntreprise.trim().toLowerCase();
+
+const versSignature = (l: LigneSignature): Signature => ({ signataire: l.signataire, signeLe: l.signe_le, ip: l.ip, empreinte: l.empreinte });
+
+// Ajoute à chaque devis son PDF et sa signature. Les tables peuvent manquer tant que la base n'est pas à jour : rien ne change alors.
+export function avecSignatures(devis: Devis[], documents: LigneDocument[] | null, signatures: LigneSignature[] | null, emailEntreprise: string): Devis[] {
+  const pdf = new Map((documents ?? []).map((l) => [l.devis_id, l.nom]));
+  const signes = new Map((signatures ?? []).map((l) => [l.devis_id, versSignature(l)]));
+  return devis.map((d) => ({
+    ...d,
+    document: pdf.get(d.id),
+    signature: signes.get(d.id),
+    signable: pdf.has(d.id) && !signes.has(d.id) && !d.supprimeLe && (d.statut === "en_attente" || d.statut === "repondu") && signatureOuverte(d.client.email, emailEntreprise),
+  }));
+}
+
+export const formatHeure = (iso: string) =>
+  new Date(iso).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Paris" });

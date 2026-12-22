@@ -4,6 +4,7 @@ import { Devis, Reglages, Relance, Statut, aRepondu } from "./lib/types";
 import { ERREUR_BASE, Entreprise, LigneDevis, versDevis, versLigne } from "./lib/db";
 import { todayIso } from "./lib/dates";
 import { aUnHistorique } from "./lib/journal";
+import { avecSignatures } from "./lib/signature";
 import { Envoi, Message, Store } from "./App";
 
 // Demande au serveur d'envoyer la relance due de ce devis, ou un e-mail de test sans devis.
@@ -18,21 +19,29 @@ export async function demanderEnvoi(db: SupabaseClient, entreprise: string, devi
   return { ok: !!res?.ok, texte: corps?.texte ?? "Le serveur ne répond pas. Vérifiez dans le journal si l'e-mail est parti avant de réessayer." };
 }
 
+const enBase64 = (fichier: File) =>
+  new Promise<string>((ok, echec) => {
+    const lecteur = new FileReader();
+    lecteur.onload = () => ok(String(lecteur.result).split(",")[1]);
+    lecteur.onerror = echec;
+    lecteur.readAsDataURL(fichier);
+  });
+
 // Chaque modification est écrite puis la liste est relue : plus simple qu'une mise à jour locale, et toujours juste.
-export function useDevisSupabase(db: SupabaseClient, { id: entrepriseId, envoi_auto }: Entreprise): Store & { erreur: string } {
+export function useDevisSupabase(db: SupabaseClient, { id: entrepriseId, envoi_auto, email_reponse }: Entreprise): Store & { erreur: string } {
   const [devis, setDevis] = useState<Devis[]>([]);
   const [erreur, setErreur] = useState("");
 
   // shortcut: l'API renvoie 1000 lignes au plus, paginer quand une entreprise approche ce nombre de devis.
   const recharger = useCallback(async () => {
-    const { data, error } = await db
-      .from("devis")
-      .select("*, relances(*)")
-      .eq("entreprise_id", entrepriseId)
-      .order("date_envoi", { ascending: false });
+    const [{ data, error }, documents, signatures] = await Promise.all([
+      db.from("devis").select("*, relances(*)").eq("entreprise_id", entrepriseId).order("date_envoi", { ascending: false }),
+      db.from("documents").select("devis_id, nom, devis!inner()").eq("devis.entreprise_id", entrepriseId),
+      db.from("signatures").select("devis_id, signataire, signe_le, ip, empreinte, devis!inner()").eq("devis.entreprise_id", entrepriseId),
+    ]);
     setErreur(error ? ERREUR_BASE : "");
-    if (data) setDevis((data as LigneDevis[]).map(versDevis));
-  }, [db, entrepriseId]);
+    if (data) setDevis(avecSignatures((data as LigneDevis[]).map(versDevis), documents.data, signatures.data, email_reponse));
+  }, [db, entrepriseId, email_reponse]);
 
   useEffect(() => {
     recharger();
@@ -61,6 +70,15 @@ export function useDevisSupabase(db: SupabaseClient, { id: entrepriseId, envoi_a
           ? db.from("devis").update({ supprime_le: todayIso() }).eq("id", id)
           : db.from("devis").delete().eq("id", id),
       ),
+    joindre: async (id: string, fichier: File) => {
+      const { error } = await db.from("documents").upsert({ devis_id: id, nom: fichier.name.slice(0, 200), contenu: await enBase64(fichier) });
+      await recharger();
+      return !error;
+    },
+    lirePdf: async (id: string) => {
+      const { data } = await db.from("documents").select("contenu").eq("devis_id", id).maybeSingle();
+      return data && URL.createObjectURL(new Blob([Uint8Array.from(atob(data.contenu), (c) => c.charCodeAt(0))], { type: "application/pdf" }));
+    },
     envoiAuto: envoi_auto,
     envoyer: async (id: string, message?: Message) => {
       const envoi = await demanderEnvoi(db, entrepriseId, id, message);

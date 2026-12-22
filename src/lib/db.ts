@@ -61,6 +61,7 @@ export function versDevis(l: LigneDevis): Devis {
 
 export function versLigne(d: Devis, entrepriseId: string) {
   return {
+    id: d.id,
     entreprise_id: entrepriseId,
     numero: d.numero,
     client_prenom: d.client.prenom,

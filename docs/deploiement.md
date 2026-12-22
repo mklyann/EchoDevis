@@ -49,3 +49,7 @@ Tant que `STRIPE_SECRET_KEY` et `STRIPE_PRICE` sont absentes, l'abonnement n'app
 2. Dans Settings, Billing, Customer portal, activer les factures, le changement de carte et la résiliation.
 3. Dans les réglages de facturation, activer l'envoi des factures par e-mail et la limite d'un abonnement par client.
 4. Avant de passer aux clés réelles : activité déclarée, SIRET dans les mentions légales, conditions relues par un juriste et acceptées au moment du paiement.
+
+## Ouvrir la signature en ligne
+
+Pendant l'essai, seul un devis dont l'adresse du client est aussi l'adresse de réponse de l'entreprise peut être signé. Après l'avis d'un juriste sur les textes de la page de signature (`src/lib/marque.ts`), la page Confiance et l'information sur la rétractation, passer `SIGNATURE_EN_TEST` à `false` dans `src/lib/signature.ts`. Les signatures d'essai restent dans la base : les repérer avant, avec `select * from signatures`.

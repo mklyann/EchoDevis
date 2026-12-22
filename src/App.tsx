@@ -10,6 +10,7 @@ import FormulaireDevis from "./components/FormulaireDevis";
 import ImportDevis from "./components/ImportDevis";
 import { nomClient } from "./lib/format";
 import { numeroSuivant } from "./lib/importCsv";
+import { ChampsPdf } from "./lib/lirePdf";
 
 const VUES = ["relances", "devis", "journal", "tableau"] as const;
 type Vue = (typeof VUES)[number];
@@ -30,6 +31,9 @@ export type Store = {
   // Le serveur envoie le message validé. Sans message, il le rédige lui-même : seulement avec l'envoi automatique.
   envoyer: (id: string, message?: Message) => Promise<Envoi>;
   envoiAuto: boolean;
+  // PDF du devis, gardé dans l'espace connecté seulement.
+  joindre?: (id: string, fichier: File) => Promise<boolean>;
+  lirePdf?: (id: string) => Promise<string | null>;
 };
 
 export type Message = Pick<Relance, "objet" | "texte">;
@@ -44,7 +48,12 @@ export default function App({ store, artisan, entete, actions, depart, children 
   const [fenetre, setFenetre] = useState<"devis" | "import" | null>(null);
   const [recherche, setRecherche] = useState(depart?.recherche ?? "");
   const [avis, setAvis] = useState<Avis | null>(null);
+  const [pdf, setPdf] = useState<{ champs: ChampsPdf; fichier: File } | null>(null);
   const today = todayIso();
+  const fermer = () => {
+    setFenetre(null);
+    setPdf(null);
+  };
   // Les fonctions de relance ont besoin de tous les devis, supprimés compris, pour respecter les refus et la limite par jour.
   const presents = store.devis.filter((d) => !d.supprimeLe);
   const file = aTraiter(store.devis, today);
@@ -68,9 +77,17 @@ export default function App({ store, artisan, entete, actions, depart, children 
     return ok;
   }
 
+  async function joindre(id: string, fichier: File) {
+    const ok = await store.joindre!(id, fichier);
+    setAvis({ texte: ok ? "PDF joint au devis" : "Le devis est là, mais le PDF n'a pas été gardé. Réessayez avec « Gérer », « Joindre le PDF »." });
+  }
+
   async function ajouter(devis: Devis[], texte: string) {
-    if ((await store.ajouter(devis)) !== false) setAvis({ texte });
-    setFenetre(null);
+    if ((await store.ajouter(devis)) !== false) {
+      setAvis({ texte });
+      if (pdf && store.joindre) joindre(devis[0].id, pdf.fichier);
+    }
+    fermer();
     setRecherche("");
     setVue("devis");
   }
@@ -155,6 +172,8 @@ export default function App({ store, artisan, entete, actions, depart, children 
             onRecherche={setRecherche}
             onStatut={changerStatut}
             onRegler={regler}
+            onJoindre={store.joindre && joindre}
+            onLirePdf={store.lirePdf}
             onSupprimer={(id) => faire(store.supprimer(id), id, "devis supprimé")}
           />
         )}
@@ -163,7 +182,9 @@ export default function App({ store, artisan, entete, actions, depart, children 
       {fenetre === "devis" && (
         <FormulaireDevis
           numero={numeroSuivant(store.devis.map((d) => d.numero), today)}
-          onAnnuler={() => setFenetre(null)}
+          existants={store.devis}
+          lus={pdf ? { champs: pdf.champs, nom: pdf.fichier.name } : undefined}
+          onAnnuler={fermer}
           onValider={(d) => ajouter([d], `Devis ${d.numero} ajouté`)}
         />
       )}
@@ -172,7 +193,11 @@ export default function App({ store, artisan, entete, actions, depart, children 
           existants={store.devis}
           today={today}
           onImporter={(devis) => ajouter(devis, devis.length > 1 ? `${devis.length} devis importés` : "1 devis importé")}
-          onFermer={() => setFenetre(null)}
+          onPdf={(champs, fichier) => {
+            setPdf({ champs, fichier });
+            setFenetre("devis");
+          }}
+          onFermer={fermer}
         />
       )}
 

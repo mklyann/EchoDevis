@@ -14,7 +14,7 @@ export function useDevisSupabase(db: SupabaseClient, entrepriseId: string): Stor
   const recharger = useCallback(async () => {
     const { data, error } = await db
       .from("devis")
-      .select("*, relances(date, objet, texte)")
+      .select("*, relances(date, objet, texte, envoi_auto)")
       .eq("entreprise_id", entrepriseId)
       .order("date_envoi", { ascending: false });
     setErreur(error?.message ?? "");

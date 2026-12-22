@@ -4,12 +4,13 @@ import { aTraiter, echeances } from "./lib/relances";
 import { todayIso } from "./lib/dates";
 import TableauDeBord from "./components/TableauDeBord";
 import FileRelances from "./components/FileRelances";
+import Journal from "./components/Journal";
 import ListeDevis from "./components/ListeDevis";
 import FormulaireDevis from "./components/FormulaireDevis";
 import ImportDevis from "./components/ImportDevis";
 import { numeroSuivant } from "./lib/importCsv";
 
-type Vue = "relances" | "tableau" | "devis";
+type Vue = "relances" | "tableau" | "devis" | "journal";
 
 // Une écriture qui échoue renvoie false : l'interface n'annonce alors rien.
 type Ecriture = void | Promise<boolean>;
@@ -75,10 +76,11 @@ export default function App({ store, artisan, entete, actions, children }: Props
     faire(store.regler(id, reglages), id, texte, () => store.regler(id, { consentement: consentement !== false, nePasRelancer: !!nePasRelancer }));
   }
 
-  const onglets: [Vue, string][] = [
+  const onglets: [Vue, ReactNode][] = [
     ["relances", `À relancer (${file.length})`],
-    ["devis", "Tous les devis"],
-    ["tableau", "Tableau de bord"],
+    ["devis", "Devis"],
+    ["journal", "Journal"],
+    ["tableau", <>Tableau<span className="large"> de bord</span></>],
   ];
 
   return (
@@ -121,6 +123,7 @@ export default function App({ store, artisan, entete, actions, children }: Props
           />
         )}
         {vue === "tableau" && <TableauDeBord devis={store.devis} />}
+        {vue === "journal" && <Journal devis={store.devis} recherche={recherche} onRecherche={setRecherche} />}
         {vue === "devis" && (
           <ListeDevis
             devis={store.devis}

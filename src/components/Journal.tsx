@@ -1,0 +1,55 @@
+import { useState } from "react";
+import { Devis } from "../lib/types";
+import { formatDate } from "../lib/dates";
+import { journal } from "../lib/journal";
+import { correspond } from "../lib/recherche";
+import Recherche from "./Recherche";
+
+const PAGE = 30;
+
+type Props = { devis: Devis[]; recherche: string; onRecherche: (recherche: string) => void };
+
+export default function Journal({ devis, recherche, onRecherche }: Props) {
+  const [type, setType] = useState("tous");
+  const [nombre, setNombre] = useState(PAGE);
+  const entrees = journal(devis).filter((e) => (type === "tous" || e.type === type) && correspond(e.devis, recherche));
+
+  return (
+    <section>
+      <div className="barre filtres">
+        <Recherche valeur={recherche} onChange={onRecherche} />
+        <select aria-label="Filtrer le journal" value={type} onChange={(e) => setType(e.target.value)}>
+          <option value="tous">Tout le journal</option>
+          <option value="envoi">Relances envoyées</option>
+          <option value="arret">Relances arrêtées</option>
+          <option value="echec">Envois en échec</option>
+        </select>
+      </div>
+      <p className="muted">Rien ne part à un client qui a répondu, qui s'est désinscrit ou qui n'a pas donné son accord.</p>
+      {entrees.length === 0 ? (
+        <p className="vide">{devis.length ? "Rien à afficher pour ce choix." : "Le journal se remplit dès la première relance."}</p>
+      ) : (
+        <ol className="journal">
+          {entrees.slice(0, nombre).map((e) => (
+            <li key={e.cle} className={e.type}>
+              <span className="muted petit">{e.date ? formatDate(e.date) : "Date non connue"}</span>
+              <div>
+                <strong>{e.titre}</strong>
+                <p>{e.detail}</p>
+              </div>
+              <div className="petit">
+                {`${e.devis.client.prenom} ${e.devis.client.nom}`}, {e.devis.numero}
+                <p className="muted">{e.devis.client.email}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+      {entrees.length > nombre && (
+        <button className="btn discret" onClick={() => setNombre(nombre + PAGE)}>
+          Afficher la suite ({entrees.length - nombre})
+        </button>
+      )}
+    </section>
+  );
+}

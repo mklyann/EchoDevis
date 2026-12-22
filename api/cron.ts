@@ -62,6 +62,7 @@ export async function GET(request: Request) {
         bilan.envoyees++;
       } catch {
         await db.from("relances").delete().eq("id", relance.id);
+        await db.from("devis").update({ echec_le: today }).eq("id", devis.id);
         bilan.erreurs++;
       }
     }

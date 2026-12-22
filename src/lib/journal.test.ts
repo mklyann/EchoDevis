@@ -1,0 +1,30 @@
+import { expect, it } from "vitest";
+import { genererDemo } from "./demo.js";
+import { journal } from "./journal.js";
+import { CALENDRIER, echeances } from "./relances.js";
+import { Devis } from "./types.js";
+
+const today = "2026-03-10";
+const devis = (over: Partial<Devis>): Devis => ({ ...genererDemo(today)[0], relances: [], statut: "en_attente", dateReponse: undefined, dateEnvoi: "2026-03-01", ...over });
+const r = (date: string, envoi_auto = false) => ({ date, objet: "", texte: "", envoi_auto });
+
+it("liste les envois, les échecs et les arrêts, du plus récent au plus ancien", () => {
+  const lignes = journal([
+    devis({ id: "a", relances: [r("2026-03-02", true)], statut: "accepte", dateReponse: "2026-03-05" }),
+    devis({ id: "b", echecLe: "2026-03-04" }),
+    devis({ id: "c", consentement: false, arreteLe: "2026-03-01" }),
+  ]);
+  expect(lignes.map((e) => [e.devis.id, e.type, e.date, e.detail.split(".")[0]])).toEqual([
+    ["a", "arret", "2026-03-05", "Le client a répondu, devis accepté"],
+    ["b", "echec", "2026-03-04", "L'envoi a échoué, le client n'a rien reçu"],
+    ["a", "envoi", "2026-03-02", "Envoi automatique du matin"],
+    ["c", "arret", "2026-03-01", "Pas d'accord : jamais relancé"],
+  ]);
+});
+
+it("donne une raison à chaque devis qui ne sera plus relancé, et à eux seuls", () => {
+  const list = genererDemo(today).map((d, i) => ({ ...d, desinscrit: i % 7 === 0, nePasRelancer: i % 5 === 0, desinscritTout: i === 3 }));
+  const arretes = new Set(journal(list).filter((e) => e.type === "arret").map((e) => e.devis.id));
+  const prevus = new Set(echeances(list, today).map((e) => e.devis.id));
+  for (const d of list.filter((d) => d.relances.length < CALENDRIER.length)) expect(arretes.has(d.id)).toBe(!prevus.has(d.id));
+});

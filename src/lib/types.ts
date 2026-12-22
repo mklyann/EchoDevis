@@ -16,6 +16,8 @@ export type Relance = {
   date: string;
   objet: string;
   texte: string;
+  // Envoyée par la tâche du matin, et non depuis la messagerie de l'artisan.
+  envoi_auto?: boolean;
 };
 
 export type Devis = {
@@ -32,6 +34,9 @@ export type Devis = {
   desinscrit?: boolean;
   desinscritTout?: boolean;
   nePasRelancer?: boolean;
+  // Dernier changement qui arrête ou reprend les relances, et dernier envoi automatique qui a échoué.
+  arreteLe?: string;
+  echecLe?: string;
 };
 
 export type Reglages = Partial<Pick<Devis, "consentement" | "nePasRelancer">>;

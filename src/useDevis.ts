@@ -39,14 +39,18 @@ export function useDevis() {
     relancer: (id: string, relance: Relance) => modifier(id, (d) => ({ ...d, relances: [...d.relances, relance] })),
     annulerRelance: (id: string, date: string) => modifier(id, (d) => ({ ...d, relances: d.relances.filter((r) => r.date !== date) })),
     changerStatut: (id: string, statut: Statut, dateReponse = aRepondu(statut) ? todayIso() : undefined) =>
-      modifier(id, (d) => ({ ...d, statut, dateReponse })),
-    regler: (id: string, reglages: Reglages) => modifier(id, (d) => ({ ...d, ...reglages })),
+      modifier(id, (d) => ({ ...d, statut, dateReponse, arreteLe: todayIso() })),
+    regler: (id: string, reglages: Reglages) => modifier(id, (d) => ({ ...d, ...reglages, arreteLe: todayIso() })),
     supprimer: (id: string) => setDevis((list) => list.filter((d) => d.id !== id)),
     desinscrire: (id: string, tout: boolean) =>
       setDevis((list) => {
         const vise = list.find((d) => d.id === id);
         return list.map((d) =>
-          tout && vise && cleClient(d) === cleClient(vise) ? { ...d, desinscrit: true, desinscritTout: true } : d.id === id ? { ...d, desinscrit: true } : d,
+          tout && vise && cleClient(d) === cleClient(vise)
+            ? { ...d, desinscrit: true, desinscritTout: true, arreteLe: todayIso() }
+            : d.id === id
+              ? { ...d, desinscrit: true, arreteLe: todayIso() }
+              : d,
         );
       }),
     reinitialiser: () => setDevis(genererDemo(todayIso())),

@@ -3,6 +3,7 @@ import { Devis, Reglages, STATUT_LABELS, STATUTS, Statut } from "../lib/types";
 import { formatDate } from "../lib/dates";
 import { formatEuros } from "../lib/format";
 import { Echeance, cleClient, clientsDesinscrits } from "../lib/relances";
+import { arret } from "../lib/journal";
 import { correspond } from "../lib/recherche";
 import Menu from "./Menu";
 import Recherche from "./Recherche";
@@ -23,14 +24,6 @@ type Props = {
   onRegler: (id: string, reglages: Reglages) => void;
   onSupprimer: (id: string) => void;
 };
-
-function arret(d: Devis, desinscrits: Set<string>) {
-  if (desinscrits.has(cleClient(d))) return "Client désinscrit : plus aucune relance";
-  if (d.desinscrit) return "Client désinscrit : plus de relance pour ce devis";
-  if (d.consentement === false) return "Pas d'accord : jamais relancé";
-  if (d.nePasRelancer) return "Relances arrêtées par vous";
-  return "";
-}
 
 export default function ListeDevis({ devis, echeances, today, recherche, onRecherche, onStatut, onRegler, onSupprimer }: Props) {
   const [filtre, setFiltre] = useState<Statut | "tous">("tous");

@@ -31,6 +31,9 @@ create table devis (
   -- Le client a arrêté toutes les relances de l'entreprise, devis futurs compris.
   desinscrit_tout boolean not null default false,
   ne_pas_relancer boolean not null default false,
+  -- Pour le journal : dernier arrêt ou reprise des relances, dernier envoi automatique refusé.
+  arrete_le date default current_date,
+  echec_le date,
   created_at timestamptz not null default now()
 );
 
@@ -65,3 +68,23 @@ create policy "ses relances" on relances for all
 
 -- Les projets Supabase récents n'ouvrent plus les nouvelles tables à l'API : on les ouvre aux comptes connectés, les règles ci-dessus filtrent.
 grant select, insert, update, delete on entreprises, devis, relances to authenticated, service_role;
+
+create or replace function noter_arret() returns trigger language plpgsql set search_path = '' as $$
+begin
+  new.arrete_le := current_date;
+  return new;
+end $$;
+
+create or replace trigger devis_arret before update on devis for each row
+  when ((old.statut, old.consentement, old.desinscrit, old.desinscrit_tout, old.ne_pas_relancer)
+    is distinct from (new.statut, new.consentement, new.desinscrit, new.desinscrit_tout, new.ne_pas_relancer))
+  execute function noter_arret();
+
+-- Lien avec le client Stripe. Réservé au serveur : aucune règle d'accès, donc invisible pour les comptes connectés.
+create table if not exists abonnements (
+  entreprise_id uuid primary key references entreprises on delete cascade,
+  client_stripe text not null unique
+);
+alter table abonnements enable row level security;
+revoke all on abonnements from anon, authenticated;
+grant select, insert, update, delete on abonnements to service_role;

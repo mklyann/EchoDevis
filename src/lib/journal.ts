@@ -1,0 +1,52 @@
+import { Devis, STATUT_LABELS, aRepondu } from "./types.js";
+import { CALENDRIER, cleClient, clientsDesinscrits } from "./relances.js";
+
+export type Entree = { cle: string; type: "envoi" | "echec" | "arret"; date?: string; tri: string; titre: string; detail: string; devis: Devis };
+
+// Pourquoi plus rien ne part pour ce devis, hors réponse du client.
+export function arret(d: Devis, desinscrits: Set<string>) {
+  if (desinscrits.has(cleClient(d))) return "Client désinscrit : plus aucune relance";
+  if (d.desinscrit) return "Client désinscrit : plus de relance pour ce devis";
+  if (d.consentement === false) return "Pas d'accord : jamais relancé";
+  if (d.nePasRelancer) return "Relances arrêtées par vous";
+  return "";
+}
+
+// Tout ce qui est parti, n'a pas pu partir ou ne partira plus, du plus récent au plus ancien.
+export function journal(list: Devis[]): Entree[] {
+  const desinscrits = clientsDesinscrits(list);
+  return list
+    .flatMap((devis) => {
+      const { id, statut, relances, dateReponse, arreteLe, echecLe, dateEnvoi } = devis;
+      const entrees: Entree[] = relances.map((r, i) => ({
+        cle: `${id}-${r.date}`,
+        type: "envoi",
+        date: r.date,
+        tri: `${r.date} 1`,
+        titre: `Relance ${i + 1} sur ${CALENDRIER.length} envoyée`,
+        detail: r.envoi_auto ? "Envoi automatique du matin" : "Depuis votre messagerie",
+        devis,
+      }));
+      if (echecLe)
+        entrees.push({
+          cle: `${id}-echec`,
+          type: "echec",
+          date: echecLe,
+          tri: `${echecLe} 2`,
+          titre: "Relance non partie",
+          detail: "L'envoi a échoué, le client n'a rien reçu. Nouvel essai au prochain envoi du matin.",
+          devis,
+        });
+      const raison = aRepondu(statut)
+        ? `Le client a répondu${statut === "repondu" ? "" : `, devis ${STATUT_LABELS[statut].toLowerCase()}`}`
+        : statut === "perdu"
+          ? "Devis classé sans suite"
+          : arret(devis, desinscrits);
+      if (raison) {
+        const date = aRepondu(statut) ? dateReponse : arreteLe;
+        entrees.push({ cle: `${id}-arret`, type: "arret", date, tri: `${date ?? relances.at(-1)?.date ?? dateEnvoi} 3`, titre: "Relances arrêtées", detail: raison, devis });
+      }
+      return entrees;
+    })
+    .sort((a, b) => b.tri.localeCompare(a.tri));
+}

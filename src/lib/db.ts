@@ -17,6 +17,8 @@ export type LigneDevis = {
   desinscrit: boolean;
   desinscrit_tout?: boolean;
   ne_pas_relancer?: boolean;
+  arrete_le?: string | null;
+  echec_le?: string | null;
   relances?: Relance[];
 };
 export type Entreprise = {
@@ -44,6 +46,8 @@ export function versDevis(l: LigneDevis): Devis {
     desinscrit: l.desinscrit,
     desinscritTout: l.desinscrit_tout,
     nePasRelancer: l.ne_pas_relancer,
+    arreteLe: l.arrete_le ?? undefined,
+    echecLe: l.echec_le ?? undefined,
     relances: [...(l.relances ?? [])].sort((a, b) => a.date.localeCompare(b.date)),
   };
 }

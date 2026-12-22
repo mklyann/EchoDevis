@@ -1,17 +1,19 @@
 import { CSSProperties, FormEvent, useEffect, useState } from "react";
 import { Session, SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
-import { Entreprise } from "./lib/db";
+import { ERREUR_BASE, Entreprise } from "./lib/db";
 import { useDevisSupabase } from "./useDevisSupabase";
-import { erreurConnexion, formatAttente } from "./lib/connexion";
+import { LIEN_PERIME, VALIDITE_MINUTES, erreurConnexion, formatAttente } from "./lib/connexion";
 import { DEMANDE_ACCES } from "./lib/contact";
 import App from "./App";
 import Abonnement from "./components/Abonnement";
 import Logo from "./components/Logo";
 import PiedDePage from "./components/PiedDePage";
 
-// Lu avant que Supabase ne nettoie l'adresse : un lien expiré revient avec son erreur après le #.
-const ERREUR_LIEN = new URLSearchParams(location.hash.slice(1)).get("error_code");
+// Lu avant que Supabase ne nettoie l'adresse. Après le # : notre jeton et l'adresse e-mail, ou l'erreur d'un lien envoyé par Supabase.
+const LIEN = new URLSearchParams(location.hash.slice(1));
+const EMAIL = "echodevis:email";
+const CODE_JUSQUA = "echodevis:code";
 
 export default function Espace() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
@@ -40,11 +42,28 @@ function Cadre({ children }: { children: React.ReactNode }) {
 }
 
 function Connexion({ db }: { db: SupabaseClient }) {
-  const [email, setEmail] = useState("");
-  const [etape, setEtape] = useState<"email" | "code">("email");
+  const [email, setEmail] = useState(LIEN.get("email") ?? localStorage.getItem(EMAIL) ?? "");
+  const [etape, setEtape] = useState<"lien" | "email" | "code" | "envoye">(() => {
+    if (LIEN.has("jeton")) return "lien";
+    // Sur mobile, passer dans la messagerie recharge souvent la page : le champ du code doit être encore là au retour.
+    return Number(sessionStorage.getItem(CODE_JUSQUA)) > Date.now() && !LIEN.has("error_code") ? "code" : "email";
+  });
   const [occupe, setOccupe] = useState(false);
-  const [erreur, setErreur] = useState(ERREUR_LIEN ? erreurConnexion({ code: ERREUR_LIEN, status: 403 }).texte : "");
+  const [erreur, setErreur] = useState(LIEN.has("error_code") ? LIEN_PERIME : "");
   const [attente, setAttente] = useState(0);
+  const [envois, setEnvois] = useState(0);
+
+  useEffect(() => {
+    const jeton = LIEN.get("jeton");
+    if (!jeton) return;
+    LIEN.delete("jeton");
+    history.replaceState(null, "", location.pathname);
+    db.auth.verifyOtp({ token_hash: jeton, type: "email" }).then(({ error }) => {
+      if (!error) return;
+      setErreur(error.code === "otp_expired" ? LIEN_PERIME : erreurConnexion(error).texte);
+      setEtape("email");
+    });
+  }, [db]);
 
   useEffect(() => {
     if (!attente) return;
@@ -52,25 +71,45 @@ function Connexion({ db }: { db: SupabaseClient }) {
     return () => clearTimeout(t);
   }, [attente]);
 
+  async function envoyer(): Promise<{ avecCode: boolean; probleme?: Parameters<typeof erreurConnexion>[0] | null }> {
+    const res = await fetch("/api/connexion", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    }).catch(() => null);
+    if (res?.ok) return { avecCode: true };
+    // Notre envoi n'est pas configuré : on se rabat sur l'e-mail de Supabase, qui ne contient qu'un lien.
+    if (res?.status === 503) {
+      const { error } = await db.auth.signInWithOtp({ email, options: { emailRedirectTo: `${location.origin}/app` } });
+      return { avecCode: false, probleme: error };
+    }
+    return { avecCode: true, probleme: { ...(await res?.json().catch(() => null)), status: res?.status } };
+  }
+
   async function demander(e?: FormEvent) {
     e?.preventDefault();
     setOccupe(true);
-    const { error } = await db.auth.signInWithOtp({ email, options: { emailRedirectTo: `${location.origin}/app` } });
+    const { avecCode, probleme } = await envoyer();
     setOccupe(false);
-    const probleme = error && erreurConnexion(error);
-    setErreur(probleme ? probleme.texte : "");
-    // Supabase n'accepte qu'une demande par minute et par adresse.
-    setAttente(probleme ? probleme.attente : 60);
-    if (!error) setEtape("code");
+    const traduit = probleme && erreurConnexion(probleme);
+    setErreur(traduit ? traduit.texte : "");
+    // L'e-mail de secours n'accepte qu'une demande par minute.
+    setAttente(traduit ? traduit.attente : avecCode ? 0 : 60);
+    if (probleme) return;
+    localStorage.setItem(EMAIL, email);
+    if (avecCode) sessionStorage.setItem(CODE_JUSQUA, String(Date.now() + VALIDITE_MINUTES * 60000));
+    setEnvois(envois + 1);
+    setEtape(avecCode ? "code" : "envoye");
   }
 
   async function verifier(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const token = String(new FormData(e.currentTarget).get("code")).replace(/\s/g, "");
     setOccupe(true);
-    const { error } = await db.auth.verifyOtp({ email, token, type: "email" });
+    const { error } = await db.auth.verifyOtp({ email: email.trim().toLowerCase(), token, type: "email" });
     setOccupe(false);
-    setErreur(error ? erreurConnexion(error).texte : "");
+    if (error) setErreur(erreurConnexion(error).texte);
+    else sessionStorage.removeItem(CODE_JUSQUA);
   }
 
   const acces = (
@@ -84,28 +123,43 @@ function Connexion({ db }: { db: SupabaseClient }) {
     </p>
   );
 
-  if (etape === "code")
+  if (etape === "lien") return <Cadre>Connexion en cours...</Cadre>;
+
+  if (etape !== "email")
     return (
       <Cadre>
-        <h1>Entrez votre code</h1>
-        <p className="muted">
-          L'e-mail de connexion est envoyé à {email}. Ouvrez son lien, ou recopiez ici le code qu'il contient, même depuis un autre appareil.
-          Pensez à regarder dans les indésirables.
+        <h1>{etape === "code" ? "Entrez votre code" : "Ouvrez votre e-mail"}</h1>
+        <p className="muted" role="status">
+          {envois > 1 ? "Nouvel e-mail" : "E-mail"} envoyé à {email}. Vérifiez aussi vos courriers indésirables.{" "}
+          {etape === "code"
+            ? `Ouvrez le lien, ou recopiez ici le code. Ils expirent dans ${VALIDITE_MINUTES} minutes. Si vous en recevez plusieurs, utilisez le dernier.`
+            : "Ouvrez le lien qu'il contient pour vous connecter."}
         </p>
         <form className="pile-form" onSubmit={verifier}>
-          <label>
-            Code reçu par e-mail
-            <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,12}" title="Les chiffres reçus par e-mail" required autoFocus />
-          </label>
-          <button className="btn" disabled={occupe}>
-            Se connecter
-          </button>
+          {etape === "code" && (
+            <>
+              <label>
+                Code reçu par e-mail
+                <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,12}" title="Les chiffres reçus par e-mail" required autoFocus />
+              </label>
+              <button className="btn" disabled={occupe}>
+                Se connecter
+              </button>
+            </>
+          )}
           <button type="button" className="btn discret" disabled={occupe || attente > 0} onClick={() => demander()}>
             {attente ? `Renvoyer dans ${formatAttente(attente)}` : "Renvoyer un e-mail"}
           </button>
           {alerte}
           <p className="petit">
-            <button type="button" className="lien" onClick={() => setEtape("email")}>
+            <button
+              type="button"
+              className="lien"
+              onClick={() => {
+                setErreur("");
+                setEtape("email");
+              }}
+            >
               Changer d'adresse
             </button>
           </p>
@@ -117,9 +171,7 @@ function Connexion({ db }: { db: SupabaseClient }) {
   return (
     <Cadre>
       <h1>Se connecter</h1>
-      <p className="muted">
-        Vous recevez un e-mail avec un lien et un code, sans mot de passe à retenir. Vos devis ne sont visibles que depuis votre compte.
-      </p>
+      {erreur ? alerte : <p className="muted">Vous recevez un e-mail de connexion, sans mot de passe à retenir. Vos devis ne sont visibles que depuis votre compte.</p>}
       <form className="pile-form" onSubmit={demander}>
         <label>
           Adresse e-mail
@@ -128,14 +180,8 @@ function Connexion({ db }: { db: SupabaseClient }) {
         <button className="btn" disabled={occupe || attente > 0}>
           {attente ? `Réessayer dans ${formatAttente(attente)}` : "Recevoir l'e-mail de connexion"}
         </button>
-        {alerte}
-        <p className="petit">
-          <button type="button" className="lien" onClick={(e) => e.currentTarget.form!.reportValidity() && setEtape("code")}>
-            J'ai déjà reçu un code
-          </button>
-        </p>
       </form>
-      {acces}
+      <div style={{ marginTop: 20 }}>{acces}</div>
     </Cadre>
   );
 }
@@ -150,7 +196,7 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
       .select("*")
       .maybeSingle()
       .then(({ data, error }) => {
-        setErreur(error?.message ?? "");
+        setErreur(error ? ERREUR_BASE : "");
         setEntreprise(data);
       });
   }, [db]);
@@ -165,7 +211,7 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
     )
       .select()
       .single();
-    setErreur(error?.message ?? "");
+    setErreur(error ? ERREUR_BASE : "");
     if (!data) return;
     setEntreprise(data);
     setReglages(false);

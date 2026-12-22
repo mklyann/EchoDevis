@@ -7,7 +7,7 @@
 | Variable | Rôle |
 |---|---|
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | connexion du navigateur à Supabase (clés publiques) |
-| `SUPABASE_SERVICE_ROLE_KEY` | accès serveur pour la tâche du matin et la désinscription (secrète) |
+| `SUPABASE_SERVICE_ROLE_KEY` | accès serveur pour la connexion, la tâche du matin et la désinscription (secrète) |
 | `CRON_SECRET` | protège la tâche planifiée |
 | `APP_URL` | adresse du site, pour construire les liens de désinscription |
 | `RESEND_API_KEY`, `RESEND_FROM` | envoi des e-mails depuis un domaine vérifié chez Resend |
@@ -18,23 +18,17 @@ La tâche planifiée est déclarée dans `vercel.json`. L'accueil et la démo fo
 
 ## Envoyer les e-mails depuis son propre domaine
 
-Sans cette étape, Supabase n'envoie les e-mails de connexion qu'aux membres du projet, à raison de 2 par heure.
+L'e-mail de connexion (lien et code) et les relances partent tous de Resend, par `api/_courriel.ts`. Sans cette étape, Resend n'écrit qu'à l'adresse de son propre compte.
 
 1. Dans Resend, Domains, ajouter un sous-domaine réservé à l'envoi, par exemple `envoi.exemple.fr`. Copier chez le gestionnaire du domaine les enregistrements SPF et DKIM affichés, puis attendre l'état « Verified ».
 2. Ajouter l'enregistrement DMARC : type `TXT`, nom `_dmarc.envoi`, valeur `v=DMARC1; p=none;`. Passer à `p=quarantine` après quelques semaines sans problème.
 3. Dans Vercel, `RESEND_FROM` prend une adresse de ce sous-domaine, par exemple `relances@envoi.exemple.fr`.
-4. Dans Supabase, Authentication, Emails, SMTP Settings, activer le SMTP personnalisé : hôte `smtp.resend.com`, port `465`, utilisateur `resend`, mot de passe : une clé API Resend. La limite passe à 30 e-mails par heure et se règle dans Rate Limits.
-5. Dans Authentication, Emails, coller ce modèle dans « Magic link » et dans « Confirm signup », avec l'objet `Votre connexion à ÉchoDevis` :
+4. Redéployer le site pour que la nouvelle adresse soit prise en compte.
+5. Dans Supabase, réglages du fournisseur Email, vérifier que le code fait 6 chiffres et expire après 3600 secondes : c'est la durée annoncée à l'artisan.
 
-```html
-<p>Bonjour,</p>
-<p><a href="{{ .ConfirmationURL }}">Se connecter à ÉchoDevis</a></p>
-<p>Ou recopiez ce code sur la page de connexion : <strong>{{ .Token }}</strong></p>
-<p>Le lien et le code sont valables une heure. Si vous n'avez rien demandé, ignorez ce message.</p>
-```
+Le SMTP et les modèles d'e-mail de Supabase n'ont pas à être configurés. Si Resend ou la fonction SQL `demander_connexion` manque, la page de connexion se rabat sur l'e-mail de Supabase, qui ne contient qu'un lien et n'arrive qu'aux membres du projet.
 
-6. Dans les réglages du fournisseur Email, vérifier que le code fait 6 chiffres.
-7. Ajouter dans la page Confidentialité que Resend envoie aussi les e-mails de connexion.
+Limites des demandes de connexion, sur une heure glissante : 3 par adresse sans attente, puis 2, 5 et 10 minutes ; 20 par adresse IP ; 100 pour tout le site. Elles se règlent dans la fonction `demander_connexion`.
 
 ## Ouvrir le paiement
 

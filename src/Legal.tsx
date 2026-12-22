@@ -38,11 +38,14 @@ const CONFIDENTIALITE = (
       que le client a lui-même demandé. Un devis enregistré sans l'accord du client pour être recontacté n'est jamais relancé, et
       chaque relance contient un lien qui arrête la séquence.
     </p>
+    <p>
+      Pour éviter les abus, l'adresse e-mail et l'adresse IP de chaque demande de connexion sont gardées un jour, puis effacées.
+    </p>
     <h2>Prestataires</h2>
     <ul>
-      <li>Supabase : base de données et connexion par e-mail, avec un lien ou un code.</li>
+      <li>Supabase : base de données et comptes.</li>
       <li>Vercel : hébergement du site et de la tâche d'envoi du matin.</li>
-      <li>Resend : envoi des relances, si l'artisan active l'envoi automatique.</li>
+      <li>Resend : envoi des e-mails de connexion, et des relances si l'artisan active l'envoi automatique.</li>
       <li>Anthropic (Claude) : rédaction des relances, si elle est activée. L'adresse e-mail du client ne lui est jamais transmise.</li>
     </ul>
     <h2>Durée et droits</h2>

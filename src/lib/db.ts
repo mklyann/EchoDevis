@@ -1,5 +1,7 @@
 import { Devis, Relance, Statut } from "./types.js";
 
+export const ERREUR_BASE = "L'opération n'a pas abouti. Vérifiez votre connexion internet, puis réessayez.";
+
 // Lignes telles que Supabase les renvoie (voir supabase/schema.sql).
 export type LigneDevis = {
   id: string;

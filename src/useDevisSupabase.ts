@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { SupabaseClient } from "@supabase/supabase-js";
 import { Devis, Reglages, Relance, Statut, aRepondu } from "./lib/types";
-import { LigneDevis, versDevis, versLigne } from "./lib/db";
+import { ERREUR_BASE, LigneDevis, versDevis, versLigne } from "./lib/db";
 import { todayIso } from "./lib/dates";
 import { Store } from "./App";
 
@@ -17,7 +17,7 @@ export function useDevisSupabase(db: SupabaseClient, entrepriseId: string): Stor
       .select("*, relances(date, objet, texte, envoi_auto)")
       .eq("entreprise_id", entrepriseId)
       .order("date_envoi", { ascending: false });
-    setErreur(error?.message ?? "");
+    setErreur(error ? ERREUR_BASE : "");
     if (data) setDevis((data as LigneDevis[]).map(versDevis));
   }, [db, entrepriseId]);
 
@@ -28,7 +28,7 @@ export function useDevisSupabase(db: SupabaseClient, entrepriseId: string): Stor
   const ecrire = async (requete: PromiseLike<{ error: { message: string } | null }>) => {
     const { error } = await requete;
     await recharger();
-    if (error) setErreur(error.message);
+    if (error) setErreur(ERREUR_BASE);
     return !error;
   };
 

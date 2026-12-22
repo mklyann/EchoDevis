@@ -1,4 +1,5 @@
 import { admin } from "./_supabase.js";
+import { envoyerCourriel } from "./_courriel.js";
 import { redigerAvecClaude } from "./_redaction.js";
 import { Entreprise, LigneDevis, versDevis } from "../src/lib/db.js";
 import { aTraiter } from "../src/lib/relances.js";
@@ -6,22 +7,6 @@ import { desinscription, lienDesinscription, relanceModele } from "../src/lib/mo
 import { courrielHtml } from "../src/lib/marque.js";
 import { todayIso } from "../src/lib/dates.js";
 import { Artisan } from "../src/lib/types.js";
-
-async function envoyer(entreprise: Entreprise, a: string, objet: string, texte: string, lien: string) {
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: `${entreprise.nom} <${process.env.RESEND_FROM}>`,
-      to: [a],
-      reply_to: entreprise.email_reponse,
-      subject: objet,
-      text: texte,
-      html: courrielHtml({ nom: entreprise.nom, couleur: entreprise.couleur, logoUrl: entreprise.logo_url }, texte, lien),
-    }),
-  });
-  if (!res.ok) throw new Error(`Resend ${res.status}`);
-}
 
 // Appelée chaque matin par Vercel Cron (voir vercel.json).
 export async function GET(request: Request) {
@@ -58,9 +43,17 @@ export async function GET(request: Request) {
       if (verrou) continue;
 
       try {
-        await envoyer(e, devis.client.email, brouillon.objet, texte, lienDesinscription(devis.id));
+        await envoyerCourriel({
+          nom: e.nom,
+          a: devis.client.email,
+          objet: brouillon.objet,
+          texte,
+          html: courrielHtml({ nom: e.nom, couleur: e.couleur, logoUrl: e.logo_url }, texte, lienDesinscription(devis.id)),
+          reponse: e.email_reponse,
+        });
         bilan.envoyees++;
-      } catch {
+      } catch (erreur) {
+        console.error(erreur);
         await db.from("relances").delete().eq("id", relance.id);
         await db.from("devis").update({ echec_le: today }).eq("id", devis.id);
         bilan.erreurs++;

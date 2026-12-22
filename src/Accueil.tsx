@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { todayIso } from "./lib/dates";
 import { genererDemo, ARTISAN_DEMO } from "./lib/demo";
 import { statistiques } from "./lib/stats";
@@ -26,6 +27,23 @@ const GARANTIES = [
 ];
 
 export default function Accueil() {
+  const video = useRef<HTMLVideoElement>(null);
+
+  // Rien n'est téléchargé avant que la vidéo soit à moitié visible. Sans le son, sinon les navigateurs refusent la lecture.
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const vue = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        vue.disconnect();
+        video.current?.play().catch(() => {});
+      },
+      { threshold: 0.5 },
+    );
+    vue.observe(video.current!);
+    return () => vue.disconnect();
+  }, []);
+
   return (
     <div className="app accueil">
       <header className="entete">
@@ -103,7 +121,7 @@ export default function Accueil() {
 
       <section id="video">
         <h2>L'outil en 34 secondes</h2>
-        <video src="/demo.mp4" poster="/demo.jpg" controls playsInline preload="metadata" />
+        <video ref={video} src="/demo.mp4" poster="/demo.jpg" controls muted playsInline preload="none" />
       </section>
 
       <section>

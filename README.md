@@ -17,8 +17,8 @@ Beaucoup de devis restent sans réponse parce que personne ne relance le client.
 - Par défaut, l'artisan valide chaque message avant son départ. L'envoi automatique du matin est un choix.
 - Un journal exportable en CSV montre chaque relance envoyée, refusée ou arrêtée, avec sa raison.
 - À l'essai : le client lit et signe son devis en ligne, sans compte. La signature arrête les relances et reste dans le journal avec sa date et l'empreinte du PDF.
-- L'artisan reçoit un e-mail quand un client signe, se désinscrit ou quand une relance automatique échoue.
-- Dans l'espace connecté, chaque entreprise a son logo et sa couleur. Une agence pilote gère plusieurs entreprises depuis un seul compte.
+- L'artisan choisit ses alertes : un e-mail quand un client signe, se désinscrit ou quand une relance automatique échoue.
+- Dans l'espace connecté, chaque entreprise a son logo et sa couleur, et peut s'envoyer un devis d'essai pour voir tout le parcours du client. Une agence gère plusieurs entreprises depuis un seul compte.
 
 ![Tableau de bord de la démo](docs/tableau-de-bord.png)
 
@@ -30,11 +30,12 @@ React et TypeScript pour l'interface, Supabase (PostgreSQL) pour les données et
 - L'isolation entre entreprises est faite par la base, avec les règles d'accès de PostgreSQL (row level security). Une erreur dans l'interface ne peut pas montrer les devis d'une autre entreprise.
 - Une contrainte unique sur le devis et le jour empêche d'envoyer deux fois la même relance.
 - Ouvrir le lien de désinscription ne change rien, le client doit confirmer. Les antivirus de messagerie ouvrent les liens à sa place et l'auraient désinscrit sans lui.
+- Les pages publiques sont écrites en HTML à la construction du site (`src/prerendu.tsx`) : elles s'affichent sans attendre le JavaScript et les moteurs de recherche les lisent entières.
 - Un compte ne peut ni modifier ni effacer une relance envoyée par le serveur : la base le refuse. Le journal et le plafond de 20 envois par jour en dépendent.
 - La signature et le passage du devis en « accepté » se font dans une seule transaction. Ensuite, la base refuse de modifier le devis, son PDF ou la preuve.
 - Un devis sans l'accord du client n'est jamais relancé. L'adresse e-mail du client n'est jamais transmise à Claude.
 
-Les 69 tests Vitest portent surtout sur ce qui ferait du tort à un client : calendrier des relances, consentement, désinscription, signature, import, paiement.
+Les 78 tests Vitest portent surtout sur ce qui ferait du tort à un client : calendrier des relances, consentement, désinscription, signature, import, paiement.
 
 ## Où en est le projet
 

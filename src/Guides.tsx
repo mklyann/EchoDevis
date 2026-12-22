@@ -1,38 +1,6 @@
 import Logo from "./components/Logo";
 import PiedDePage from "./components/PiedDePage";
-
-const METIERS = [
-  {
-    metier: "Plombier, chauffagiste",
-    moment: "Distinguez la panne du projet. Pour une fuite ou un chauffe-eau en panne, un appel vaut mieux qu'un e-mail trois jours plus tard. Pour une salle de bains ou une chaudière, laissez le temps de comparer.",
-    message: "Avez-vous pu regarder le devis pour votre chauffe-eau ? Si la marque ou la capacité vous fait hésiter, je peux vous proposer une autre solution.",
-    eviter: "Annoncer une date d'intervention que vous n'êtes pas sûr de tenir.",
-  },
-  {
-    metier: "Électricien",
-    moment: "Un devis de mise en sécurité est difficile à lire pour un particulier. La première relance sert surtout à expliquer.",
-    message: "Certaines lignes du devis sont techniques. Voulez-vous que je vous explique ce qui est nécessaire et ce qui peut attendre ?",
-    eviter: "Faire peur pour obtenir une signature. Si l'installation présente un danger, dites lequel, précisément et par écrit.",
-  },
-  {
-    metier: "Peintre",
-    moment: "Le client hésite souvent sur les couleurs ou sur les pièces à faire. Relancez avec une question simple, à laquelle il peut répondre en une ligne.",
-    message: "Avez-vous choisi les teintes ? Nous pouvons aussi commencer par une seule pièce et voir la suite ensuite.",
-    eviter: "Promettre une remise si le client signe vite, sans l'avoir écrite dans le devis avec sa durée.",
-  },
-  {
-    metier: "Menuisier",
-    moment: "Fenêtres et portes demandent une fabrication. Rappelez le délai réel de votre fournisseur, sans l'exagérer.",
-    message: "Je reviens vers vous pour vos fenêtres. Le délai de fabrication commence à la commande : dites-moi si une date vous arrange.",
-    eviter: "Inventer une hausse de prix ou une fin de stock.",
-  },
-  {
-    metier: "Couvreur",
-    moment: "Le client compare plusieurs devis et craint le démarchage. Rappelez que vous répondez à sa demande, avec la date de votre visite.",
-    message: "Suite à ma visite, avez-vous des questions sur la réfection de la toiture ? Je peux vous renvoyer les photos prises sur place.",
-    eviter: "Relancer un client qui n'a rien demandé, ou l'appeler à répétition.",
-  },
-];
+import { GUIDES } from "./lib/guides";
 
 export default function Guides() {
   return (
@@ -67,21 +35,39 @@ export default function Guides() {
           </li>
         </ul>
 
-        {METIERS.map(({ metier, moment, message, eviter }) => (
-          <section key={metier}>
-            <h2>{metier}</h2>
-            <p>{moment}</p>
-            <p>
-              <strong>À écrire :</strong> « {message} »
-            </p>
-            <p>
-              <strong>À éviter :</strong> {eviter}
-            </p>
-          </section>
-        ))}
+        <h2>Accord et désinscription, en pratique</h2>
+        <p>
+          Ajoutez une case non cochée sur votre demande de devis, par exemple : « J'accepte d'être recontacté par e-mail au sujet de ce devis. »
+          Notez la date et gardez le document. Sans cette case, préférez le téléphone.
+        </p>
+        <p>
+          À la fin de chaque relance, dites comment arrêter. Une phrase suffit : « Répondez STOP et je ne vous écrirai plus au sujet de ce
+          devis. » Puis tenez parole, même si le client ne vous a pas dit non pour les travaux. La page{" "}
+          <a href="/confiance">Confiance</a> explique comment ÉchoDevis applique ces deux règles.
+        </p>
+
+        <h2>Trois messages, pas plus</h2>
+        <ul>
+          <li>J+1 : vérifier que le devis est arrivé et proposer votre aide.</li>
+          <li>J+3 : répondre à l'hésitation la plus probable, le prix, le délai ou un point technique.</li>
+          <li>J+7 : prévenir que vous n'écrirez plus, et laisser la porte ouverte.</li>
+        </ul>
+
+        <h2>Les guides par métier</h2>
+        <p>Chacun contient trois e-mails à copier, les hésitations fréquentes et les erreurs à éviter.</p>
+        <dl>
+          {GUIDES.map((g) => (
+            <div key={g.slug}>
+              <dt>
+                <a href={`/guides/${g.slug}`}>{g.titre}</a>
+              </dt>
+              <dd>{g.resume}</dd>
+            </div>
+          ))}
+        </dl>
 
         <p>
-          <a href="/demo">Voir trois relances déjà écrites dans la démo</a>
+          <a href="/demo?vue=relances">Voir des relances déjà écrites dans la démo</a> ou <a href="/tarifs">comparer les prix des logiciels de relance</a>
         </p>
       </article>
       <PiedDePage />

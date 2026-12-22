@@ -2005,3 +2005,47 @@ label.case input {
 .app > .vide ~ .pied {
   margin-top: 48px;
 }
+
+/* Guides et questions fréquentes */
+.legal h3,
+.faq h3 {
+  margin: 20px 0 6px;
+  font-size: 18px;
+}
+
+.legal dt {
+  margin-top: 14px;
+  font-weight: 600;
+}
+
+.legal dd {
+  max-width: 46em;
+  margin: 4px 0 0;
+}
+
+.modele blockquote {
+  max-width: 46em;
+  margin: 0 0 12px;
+  padding: 18px 22px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--bord);
+  white-space: pre-line;
+}
+
+.modele + .modele {
+  margin-top: 24px;
+}
+
+.faq p {
+  max-width: 46em;
+}
+
+.liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin-top: 16px;
+  padding: 0;
+  list-style: none;
+}

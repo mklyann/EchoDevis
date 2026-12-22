@@ -1,15 +1,22 @@
 import { ReactNode } from "react";
+import Faq from "./components/Faq";
 import Logo from "./components/Logo";
 import PiedDePage from "./components/PiedDePage";
 import Preuves from "./components/Preuves";
 import { CONTACT, DEMANDE_ACCES } from "./lib/contact";
 
 const COLONNES = ["Logiciel", "Prix par mois", "Relance par", "Accord du client exigé", "Signature en ligne", "Reprise de devis existants", "Démo sans compte"];
+export const QUESTIONS: [string, string][] = [
+  ["Que comprend la phase de test gratuite ?", "Tout l'outil : relances validées ou automatiques, import PDF et CSV, journal, désinscription. La limite est de 20 relances par jour et par entreprise."],
+  ["Que se passe-t-il à la fin du test ?", "Vous êtes prévenu avant. Rien n'est facturé sans votre accord, et vous pouvez arrêter et supprimer votre compte."],
+  ["La signature en ligne est-elle comprise ?", "Elle est encore à l'essai : seul un devis que vous vous adressez à vous-même peut être signé. Elle s'ouvrira à vos clients après l'avis d'un juriste."],
+  ["Et pour une agence qui gère plusieurs artisans ?", "Le tarif partenaire prévu commence à 15 € par client et par mois. Le pilote est gratuit."],
+];
 const NI = "Non indiqué";
 
 // Relevé le 22 décembre 2026 sur les pages publiques de chaque éditeur. À refaire avant chaque changement de date.
 const LOGICIELS: [ReactNode, ...string[]][] = [
-  ["ÉchoDevis", "Gratuit pendant le test, puis 19 €", "E-mail", "Oui", "En essai, pas encore ouverte aux clients", "PDF et CSV", "Oui"],
+  ["ÉchoDevis", "Gratuit pendant le test, puis 19 €", "E-mail", "Oui", "À l'essai, pas encore ouverte aux clients", "PDF et CSV", "Oui"],
   [<a href="https://artisan-relance.jercat.fr/tarifs">Artisan Relance</a>, "Gratuit au lancement, puis 9,99 € annoncés (TVA non applicable)", "E-mail", NI, NI, NI, "Démonstration sur demande"],
   [<a href="https://www.relance-devis.fr/tarifs">Relance-Devis</a>, "Gratuit jusqu'à 5 devis actifs, puis 12,90 € ou 19,90 € (HT ou TTC non précisé)", "E-mail", NI, NI, "Détection dans la boîte mail", NI],
   [<a href="https://holey.fr/#tarifs">Holey</a>, "29,88 € TTC (24,90 € HT)", "E-mail et SMS, 30 SMS inclus puis 0,15 € l'unité", NI, "Oui", NI, NI],
@@ -76,7 +83,17 @@ export default function Tarifs() {
         </ul>
       </section>
 
+      <section>
+        <h2>Vous gérez plusieurs artisans ?</h2>
+        <p>
+          <a href="/agences">Voir l'offre en marque blanche pour les agences</a>, ou lire les{" "}
+          <a href="/guides">guides de relance par métier</a>.
+        </p>
+      </section>
+
       <Preuves />
+
+      <Faq questions={QUESTIONS} />
 
       <PiedDePage />
     </div>

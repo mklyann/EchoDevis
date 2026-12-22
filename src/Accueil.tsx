@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { todayIso } from "./lib/dates";
 import { genererDemo, ARTISAN_DEMO } from "./lib/demo";
+import { GUIDES } from "./lib/guides";
 import { statistiques } from "./lib/stats";
 import { desinscription, lienDesinscription, relanceModele } from "./lib/modeles";
 import { Rapport } from "./components/TableauDeBord";
@@ -148,6 +149,18 @@ export default function Accueil() {
             <a href="/agences">Voir l'offre pour les agences</a>
           </p>
         </div>
+      </section>
+
+      <section>
+        <h2>Des e-mails de relance à copier, par métier</h2>
+        <p>Trois modèles par métier, les hésitations des clients et les erreurs à éviter. Ils sont gratuits, même sans utiliser ÉchoDevis.</p>
+        <ul className="liens">
+          {GUIDES.map((g) => (
+            <li key={g.slug}>
+              <a href={`/guides/${g.slug}`}>{g.titre}</a>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="appel bande">

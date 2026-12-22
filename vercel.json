@@ -1,12 +1,8 @@
 {
-  "rewrites": [
+  "headers": [
     {
-      "source": "/:page(demo|app|fonctionnement|confiance|tarifs|guides|agences|mentions-legales|confidentialite|cgu)",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/demo/desinscription",
-      "destination": "/index.html"
+      "source": "/api/(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     }
   ],
   "crons": [

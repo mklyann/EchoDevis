@@ -3,8 +3,15 @@ import { Session, SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
 import { Entreprise } from "./lib/db";
 import { useDevisSupabase } from "./useDevisSupabase";
+import { erreurConnexion, formatAttente } from "./lib/connexion";
+import { DEMANDE_ACCES } from "./lib/contact";
 import App from "./App";
+import Abonnement from "./components/Abonnement";
+import Logo from "./components/Logo";
 import PiedDePage from "./components/PiedDePage";
+
+// Lu avant que Supabase ne nettoie l'adresse : un lien expiré revient avec son erreur après le #.
+const ERREUR_LIEN = new URLSearchParams(location.hash.slice(1)).get("error_code");
 
 export default function Espace() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
@@ -25,9 +32,7 @@ export default function Espace() {
 function Cadre({ children }: { children: React.ReactNode }) {
   return (
     <div className="app etroit">
-      <a href="/">
-        <img className="logo" src="/logo.png" alt="ÉchoDevis, retour à l'accueil" />
-      </a>
+      <Logo />
       <div style={{ marginTop: 24 }}>{children}</div>
       <PiedDePage />
     </div>
@@ -35,37 +40,102 @@ function Cadre({ children }: { children: React.ReactNode }) {
 }
 
 function Connexion({ db }: { db: SupabaseClient }) {
-  const [etat, setEtat] = useState<"" | "envoi" | "envoye" | string>("");
+  const [email, setEmail] = useState("");
+  const [etape, setEtape] = useState<"email" | "code">("email");
+  const [occupe, setOccupe] = useState(false);
+  const [erreur, setErreur] = useState(ERREUR_LIEN ? erreurConnexion({ code: ERREUR_LIEN, status: 403 }).texte : "");
+  const [attente, setAttente] = useState(0);
 
-  async function envoyer(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setEtat("envoi");
-    const email = String(new FormData(e.currentTarget).get("email"));
+  useEffect(() => {
+    if (!attente) return;
+    const t = setTimeout(() => setAttente(attente - 1), 1000);
+    return () => clearTimeout(t);
+  }, [attente]);
+
+  async function demander(e?: FormEvent) {
+    e?.preventDefault();
+    setOccupe(true);
     const { error } = await db.auth.signInWithOtp({ email, options: { emailRedirectTo: `${location.origin}/app` } });
-    setEtat(error ? error.message : "envoye");
+    setOccupe(false);
+    const probleme = error && erreurConnexion(error);
+    setErreur(probleme ? probleme.texte : "");
+    // Supabase n'accepte qu'une demande par minute et par adresse.
+    setAttente(probleme ? probleme.attente : 60);
+    if (!error) setEtape("code");
   }
+
+  async function verifier(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const token = String(new FormData(e.currentTarget).get("code")).replace(/\s/g, "");
+    setOccupe(true);
+    const { error } = await db.auth.verifyOtp({ email, token, type: "email" });
+    setOccupe(false);
+    setErreur(error ? erreurConnexion(error).texte : "");
+  }
+
+  const acces = (
+    <p className="muted petit">
+      Pas encore d'accès ? <a href={DEMANDE_ACCES}>Demandez à tester ÉchoDevis</a>.
+    </p>
+  );
+  const alerte = (
+    <p className="erreur" role="alert">
+      {erreur}
+    </p>
+  );
+
+  if (etape === "code")
+    return (
+      <Cadre>
+        <h1>Entrez votre code</h1>
+        <p className="muted">
+          L'e-mail de connexion est envoyé à {email}. Ouvrez son lien, ou recopiez ici le code qu'il contient, même depuis un autre appareil.
+          Pensez à regarder dans les indésirables.
+        </p>
+        <form className="pile-form" onSubmit={verifier}>
+          <label>
+            Code reçu par e-mail
+            <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,12}" title="Les chiffres reçus par e-mail" required autoFocus />
+          </label>
+          <button className="btn" disabled={occupe}>
+            Se connecter
+          </button>
+          <button type="button" className="btn discret" disabled={occupe || attente > 0} onClick={() => demander()}>
+            {attente ? `Renvoyer dans ${formatAttente(attente)}` : "Renvoyer un e-mail"}
+          </button>
+          {alerte}
+          <p className="petit">
+            <button type="button" className="lien" onClick={() => setEtape("email")}>
+              Changer d'adresse
+            </button>
+          </p>
+        </form>
+        {acces}
+      </Cadre>
+    );
 
   return (
     <Cadre>
       <h1>Se connecter</h1>
-      <p className="muted">Vous recevez un lien par e-mail, sans mot de passe à retenir. Vos devis ne sont visibles que depuis votre compte.</p>
-      {etat === "envoye" ? (
-        <p>Un lien de connexion vient de partir. Ouvrez-le depuis ce navigateur.</p>
-      ) : (
-        <form className="pile-form" onSubmit={envoyer}>
-          <label>
-            Adresse e-mail
-            <input name="email" type="email" required />
-          </label>
-          <button className="btn" disabled={etat === "envoi"}>
-            Recevoir un lien de connexion
+      <p className="muted">
+        Vous recevez un e-mail avec un lien et un code, sans mot de passe à retenir. Vos devis ne sont visibles que depuis votre compte.
+      </p>
+      <form className="pile-form" onSubmit={demander}>
+        <label>
+          Adresse e-mail
+          <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        </label>
+        <button className="btn" disabled={occupe || attente > 0}>
+          {attente ? `Réessayer dans ${formatAttente(attente)}` : "Recevoir l'e-mail de connexion"}
+        </button>
+        {alerte}
+        <p className="petit">
+          <button type="button" className="lien" onClick={(e) => e.currentTarget.form!.reportValidity() && setEtape("code")}>
+            J'ai déjà reçu un code
           </button>
-          {etat && etat !== "envoi" && <p className="erreur">{etat}</p>}
-          <p className="muted petit">
-            Pas encore d'accès ? <a href="mailto:yannmoukoulou@yahoo.com?subject=Tester%20%C3%89choDevis">Demandez à tester ÉchoDevis</a>.
-          </p>
-        </form>
-      )}
+        </p>
+      </form>
+      {acces}
     </Cadre>
   );
 }
@@ -152,6 +222,7 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
         )}
         {erreur && <p className="erreur">{erreur}</p>}
       </form>
+      {entreprise && <Abonnement jeton={session.access_token} />}
       <p style={{ marginTop: 32 }}>
         <button className="lien sans-accord" onClick={supprimerCompte}>
           Supprimer mon compte et toutes mes données

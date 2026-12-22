@@ -4,7 +4,10 @@ import Logo from "./components/Logo";
 import PiedDePage from "./components/PiedDePage";
 
 const POINTS = [
-  ["Votre client ne voit que sa marque", "Expéditeur, e-mails, page de désinscription : tout porte le nom, le logo et la couleur de l'artisan. ÉchoDevis n'y apparaît pas."],
+  [
+    "Le nom de votre client, en avant",
+    "Le nom affiché de l'expéditeur, le logo et la couleur sont ceux de l'artisan, et les réponses arrivent sur sa propre adresse. En toute transparence : l'adresse d'envoi reste relances@echodevis.fr et les liens de signature et de désinscription pointent vers echodevis.fr. C'est ce qui garantit des envois signés et délivrés proprement pendant le pilote.",
+  ],
   ["Un seul espace pour tous", "Vous créez chaque entreprise en quelques champs et vous voyez d'un coup d'œil ses relances et ses réponses."],
   ["Vous fixez votre prix", "Vous vendez la relance de devis sous votre nom, au tarif que vous choisissez."],
 ];
@@ -40,8 +43,8 @@ export default function Agences() {
       <section>
         <h1>Revendez la relance de devis sous votre nom.</h1>
         <p className="accroche">
-          Pour les agences qui travaillent avec des artisans. Vous gérez les relances de vos clients, leurs propres clients ne voient que leur
-          marque.
+          Pour les agences qui travaillent avec des artisans. Vous gérez les relances de vos clients : le nom affiché, le logo et la couleur
+          sont les leurs.
         </p>
         <a className="btn" href="#pilote">
           Demander un pilote
@@ -75,6 +78,10 @@ export default function Agences() {
         <ul>
           <li>Votre agence a un seul compte et gère elle-même les devis et les relances de ses clients artisans.</li>
           <li>Vos clients artisans n'ont pas encore leur propre accès. L'espace que vous utilisez porte le nom ÉchoDevis.</li>
+          <li>
+            L'adresse d'envoi et les liens montrent echodevis.fr ; le nom affiché, le logo et la couleur restent ceux de l'entreprise cliente. Un envoi
+            100 % sous le domaine de chaque client n'est pas encore proposé.
+          </li>
           <li>Il n'y a pas de facturation : rien ne vous est demandé pendant le pilote.</li>
         </ul>
       </section>

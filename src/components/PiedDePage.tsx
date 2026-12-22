@@ -10,7 +10,7 @@ export default function PiedDePage() {
         <a href="/mentions-legales">Mentions légales</a>
         <a href="/cgu">Conditions d'utilisation</a>
         <a href="/confidentialite">Confidentialité</a>
-        <a href="https://github.com/mklyann/relance-devis">Code source</a>
+        <a href="https://github.com/mklyann/EchoDevis">Code source</a>
       </nav>
     </footer>
   );

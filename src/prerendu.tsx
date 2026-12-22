@@ -94,5 +94,5 @@ writeFileSync(
   "dist/sitemap.xml",
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${publiques.map((c) => `  <url><loc>${SITE}${c}</loc></url>`).join("\n")}\n</urlset>\n`,
 );
-// Les pages privées restent lisibles par les robots : c'est leur balise noindex qui les écarte.
-writeFileSync("dist/robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+// « /app » tout court bloquerait aussi /apple-touch-icon.png.
+writeFileSync("dist/robots.txt", `User-agent: *\nAllow: /\nDisallow: /app$\nDisallow: /app/\nDisallow: /app?\n\nSitemap: ${SITE}/sitemap.xml\n`);

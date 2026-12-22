@@ -3,7 +3,7 @@ import { Artisan, Brouillon, Devis, Relance, Statut } from "../lib/types";
 import { Action, Echeance, PLAFOND_JOUR, departAutomatique } from "../lib/relances";
 import type { Message } from "../App";
 import { formatDate } from "../lib/dates";
-import { formatEuros, nomClient, pluriel } from "../lib/format";
+import { formatEuros, nomClient, pluriel, villePropre } from "../lib/format";
 import { estDemo, lienDesinscription, mailto } from "../lib/modeles";
 import { redigerRelance } from "../lib/redaction";
 import { correspond } from "../lib/recherche";
@@ -117,7 +117,7 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
               <div className="carte-tete">
                 <div>
                   <strong>{nomClient(devis)}</strong>
-                  <span className="muted"> {devis.client.ville}</span>
+                  <span className="muted"> {villePropre(devis.client.ville)}</span>
                   <p>
                     {devis.travaux}, {formatEuros(devis.montant)}
                   </p>

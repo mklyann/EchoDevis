@@ -66,8 +66,8 @@ revoke all on demandes_connexion from anon, authenticated;
 grant select, insert, delete on demandes_connexion to service_role;
 
 -- Accepte la demande et renvoie 0, ou renvoie le nombre de secondes à attendre. Sur une heure glissante :
--- par adresse e-mail, 3 demandes libres, puis 2, 5 et 10 minutes entre deux demandes ;
--- par adresse IP, 20 demandes libres, puis 10 minutes ; pour tout le site, 100 demandes, puis 10 minutes.
+-- par adresse e-mail, 3 demandes libres, puis 5 minutes entre deux demandes ;
+-- par adresse IP, 20 demandes libres, puis 5 minutes ; pour tout le site, 100 demandes, puis 5 minutes.
 create or replace function demander_connexion(p_email text, p_ip text) returns integer language plpgsql set search_path = '' as $$
 declare
   attente integer;
@@ -77,11 +77,9 @@ begin
   delete from public.demandes_connexion where cree_le < now() - interval '1 day';
 
   select greatest(0, ceil(extract(epoch from greatest(
-    max(cree_le) filter (where email = p_email) + case count(*) filter (where email = p_email)
-      when 0 then interval '0' when 1 then interval '0' when 2 then interval '0'
-      when 3 then interval '2 minutes' when 4 then interval '5 minutes' else interval '10 minutes' end,
-    max(cree_le) filter (where ip = p_ip) + case when count(*) filter (where ip = p_ip) >= 20 then interval '10 minutes' else interval '0' end,
-    max(cree_le) + case when count(*) >= 100 then interval '10 minutes' else interval '0' end
+    max(cree_le) filter (where email = p_email) + case when count(*) filter (where email = p_email) >= 3 then interval '5 minutes' else interval '0' end,
+    max(cree_le) filter (where ip = p_ip) + case when count(*) filter (where ip = p_ip) >= 20 then interval '5 minutes' else interval '0' end,
+    max(cree_le) + case when count(*) >= 100 then interval '5 minutes' else interval '0' end
   ) - now())))::integer
   into attente
   from public.demandes_connexion

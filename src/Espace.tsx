@@ -3,7 +3,7 @@ import { Session, SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
 import { ERREUR_BASE, Entreprise } from "./lib/db";
 import { demanderEnvoi, useDevisSupabase } from "./useDevisSupabase";
-import { CODE_PERIME, LIEN_PERIME, VALIDITE_MINUTES, emailValide, erreurConnexion, formatAttente, lireDemande } from "./lib/connexion";
+import { ATTENTE_ESSAIS, CODE_PERIME, LIEN_PERIME, VALIDITE_MINUTES, emailValide, erreurConnexion, formatAttente, lireDemande } from "./lib/connexion";
 import { DEMANDE_ACCES } from "./lib/contact";
 import { TypeAlerte } from "./lib/types";
 import { todayIso } from "./lib/dates";
@@ -14,6 +14,8 @@ import { useConfirmation } from "./components/Confirmation";
 import ChampLogo, { ChoixLogo } from "./components/ChampLogo";
 import Abonnement from "./components/Abonnement";
 import Logo from "./components/Logo";
+import LogoClient from "./components/LogoClient";
+import { verifierAdresse } from "./lib/logo";
 import PiedDePage from "./components/PiedDePage";
 
 // Lu avant que Supabase ne nettoie l'adresse. Après le # : notre jeton et l'adresse e-mail, ou l'erreur d'un lien envoyé par Supabase.
@@ -53,7 +55,7 @@ export default function Espace() {
 function Cadre({ children, entreprise }: { children: React.ReactNode; entreprise?: Entreprise }) {
   return (
     <div className="app etroit">
-      {entreprise?.logo_url ? <img className="logo-client" src={entreprise.logo_url} alt={entreprise.nom} /> : <Logo />}
+      <LogoClient url={entreprise?.logo_url} sinon={<Logo />} />
       <div style={{ marginTop: 24 }}>{children}</div>
       <PiedDePage />
     </div>
@@ -276,6 +278,8 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
   async function enregistrer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const probleme = logo?.url ? await verifierAdresse(logo.url) : "";
+    if (probleme) return setErreur(probleme);
     const valeurs = {
       ...f,
       ...(logo && { logo_url: logo.url || null }),
@@ -424,7 +428,7 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
           </label>
           <p className="muted petit">Vous pouvez changer à tout moment : devis, relances et journal sont conservés.</p>
         </fieldset>
-        {entreprise && <Plafond db={db} entreprise={entreprise.id} />}
+        {entreprise && <Plafond key={test?.texte} db={db} entreprise={entreprise.id} />}
         {avecAlertes && (
           <fieldset className="modes">
             <legend>Alertes par e-mail</legend>
@@ -455,6 +459,9 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
             Recevez à {entreprise.email_reponse} un devis d'essai tel que votre client le verrait : signez-le, ou désinscrivez-vous. Les relances
             s'arrêtent, l'alerte part et le journal garde la preuve, comme pour un vrai devis. Aucun client ne reçoit rien. Enregistrez d'abord vos
             changements.
+          </p>
+          <p className="muted petit">
+            Le devis d'essai et l'alerte de test partagent la même limite : 3 envois sans attente, puis {ATTENTE_ESSAIS} minutes entre deux.
           </p>
           <button className="btn discret" style={{ margin: "12px 0" }} disabled={enCours} onClick={() => tester(true)}>
             Envoyer un devis d'essai
@@ -507,7 +514,7 @@ function Plafond({ db, entreprise }: { db: SupabaseClient; entreprise: string })
 
   return (
     <p className="muted petit">
-      Plafond : {PLAFOND_JOUR} e-mails de relance par jour pour cette entreprise
+      Plafond : {PLAFOND_JOUR} e-mails de relance par jour pour cette entreprise, devis d'essai compris
       {envois !== null && `. Aujourd'hui, ${envois} envoyé${envois > 1 ? "s" : ""}, il en reste ${Math.max(0, PLAFOND_JOUR - envois)}`}.
     </p>
   );
@@ -526,7 +533,7 @@ function Tableau({ db, entreprise, depart, onReglages, onListe }: TableauProps) 
         artisan={{ entreprise: entreprise.nom, signataire: entreprise.signataire, telephone: entreprise.telephone }}
         entete={
           <>
-            {entreprise.logo_url ? <img className="logo-client" src={entreprise.logo_url} alt="" /> : <Logo lien={false} />}
+            <LogoClient url={entreprise.logo_url} sinon={<Logo lien={false} />} />
             <h1>{entreprise.nom}</h1>
             <p className="muted">
               {entreprise.envoi_auto ? "Envoi automatique : les relances dues partent chaque matin." : "Vous validez chaque relance : rien ne part sans votre clic."}

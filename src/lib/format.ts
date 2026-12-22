@@ -15,4 +15,7 @@ export function nomPropre(brut: string) {
   return uneSeuleCasse(s) ? s.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (_, avant, lettre) => avant + lettre.toUpperCase()) : s.replace(/(?<=^|[\s-])\p{Ll}[\p{Ll}'’]*(?=$|[\s-])/gu, (mot) => (PARTICULES.test(mot.replace("’", "'")) ? mot : mot[0].toUpperCase() + mot.slice(1)));
 }
 export const prenomPropre = (brut: string) => nomPropre(brut.replace(/(\p{Ll}{2})(\p{Lu}\p{Ll})/gu, "$1 $2"));
+// « aix-en-provence » devient « Aix-en-Provence », « NEUILLY SUR SEINE » devient « Neuilly sur Seine ».
+export const villePropre = (brut: string) =>
+  nomPropre(brut).replace(/(?<=[\s-])(?:(?:De|Du|Des|La|Le|Les|Lès|En|Et|Sur|Sous|Aux?|À)(?=[\s-])|[DL](?=['’]))/g, (mot) => mot.toLowerCase());
 export const nomClient = ({ client }: Pick<Devis, "client">) => `${prenomPropre(client.prenom)} ${nomPropre(client.nom)}`.trim();

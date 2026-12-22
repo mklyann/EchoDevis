@@ -28,7 +28,7 @@ L'e-mail de connexion (lien et code) et les relances partent tous de Resend, par
 
 Le SMTP et les modèles d'e-mail de Supabase n'ont pas à être configurés. Si Resend ou la fonction SQL `demander_connexion` manque, la page de connexion se rabat sur l'e-mail de Supabase, qui ne contient qu'un lien et n'arrive qu'aux membres du projet.
 
-Limites des demandes de connexion, sur une heure glissante : 3 par adresse sans attente, puis 2, 5 et 10 minutes ; 20 par adresse IP ; 100 pour tout le site. Elles se règlent dans la fonction `demander_connexion`.
+Limites des demandes de connexion, sur une heure glissante : 3 par adresse sans attente, puis 5 minutes entre deux ; 20 par adresse IP ; 100 pour tout le site. Elles se règlent dans la fonction `demander_connexion`.
 
 ## Agences
 

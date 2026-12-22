@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { AlerteEnvoyee, Devis } from "../lib/types";
 import { todayIso } from "../lib/dates";
-import { nomClient } from "../lib/format";
-import { dateHeure, journal, journalCsv } from "../lib/journal";
+import { COLONNES, journal, journalCsv, ligne } from "../lib/journal";
 import { correspond } from "../lib/recherche";
 import Recherche from "./Recherche";
 
@@ -38,24 +37,26 @@ export default function Journal({ devis, alertesTest, recherche, onRecherche }: 
       {entrees.length === 0 ? (
         <p className="vide">{devis.length ? "Rien à afficher pour ce choix." : "Le journal se remplit dès la première relance."}</p>
       ) : (
-        <ol className="journal">
-          {entrees.slice(0, nombre).map((e) => (
-            <li key={e.cle} className={e.type}>
-              <span className="muted petit">{dateHeure(e) || "Date non connue"}</span>
-              <div>
-                <strong>{e.titre}</strong>
-                <p>{e.detail}</p>
-              </div>
-              {e.devis && (
-                <div className="petit">
-                  {nomClient(e.devis)}, {e.devis.numero}
-                  {e.devis.supprimeLe && " (devis supprimé)"}
-                  <p className="muted">{e.devis.client.email}</p>
-                </div>
-              )}
-            </li>
-          ))}
-        </ol>
+        <table className="empilable fiches journal">
+          <thead>
+            <tr>
+              {COLONNES.map((c) => (
+                <th key={c}>{c}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {entrees.slice(0, nombre).map((e) => (
+              <tr key={e.cle} className={e.type}>
+                {ligne(e).map((valeur, i) => (
+                  <td key={COLONNES[i]} data-label={COLONNES[i]}>
+                    {valeur}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
       {entrees.length > nombre && (
         <button className="btn discret" onClick={() => setNombre(nombre + PAGE)}>

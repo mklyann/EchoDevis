@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import LogoClient from "./LogoClient";
 import { Coupe, SANS_COUPE, TAILLE_MAX_LOGO, ouvrirLogo, rogner } from "../lib/logo";
 
 // Un nouveau fichier (PNG en adresse data:), une adresse saisie, ou rien.
@@ -42,7 +43,7 @@ export default function ChampLogo({ choix, onChoix }: { choix: ChoixLogo; onChoi
       <legend>Logo (facultatif)</legend>
       {apercu && (
         <p className="apercu-logo">
-          <img src={apercu} alt="Aperçu du logo" />
+          <LogoClient url={apercu} sinon={<span className="muted petit">Aucune image à cette adresse pour l'instant.</span>} />
         </p>
       )}
       <label className="fichier">

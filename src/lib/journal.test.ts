@@ -41,8 +41,8 @@ it("garde la trace d'un devis supprimé, sans le relancer ni oublier un refus", 
 it("exporte le journal en CSV, sans formule exécutable", () => {
   const client = { prenom: "=1+1", nom: 'Le "Grand"', email: "a@exemple.fr", ville: "" };
   const [entete, auto, validee] = journalCsv(journal([devis({ numero: "D-1", client, relances: [r("2026-03-02"), r("2026-03-04", true)].map((x, i) => ({ ...x, validee: !i })) })])).split("\r\n");
-  expect(entete).toBe('\ufeff"Date";"Client";"Devis";"Manuelle ou automatique";"Statut";"Détail"');
-  expect(auto).toBe(`"04/03/2026";"'=1+1 Le ""Grand""";"D-1";"automatique";"Envoyée";"Relance 2 sur 3 envoyée (automatique). Envoyée par ÉchoDevis"`);
+  expect(entete).toBe('\ufeff"Date";"Client";"E-mail";"Devis";"Manuelle ou automatique";"Statut";"Détail"');
+  expect(auto).toBe(`"04/03/2026";"'=1+1 Le ""Grand""";"a@exemple.fr";"D-1";"automatique";"Envoyée";"Relance 2 sur 3 envoyée (automatique). Envoyée par ÉchoDevis"`);
   expect(validee).toContain('"manuelle";"Envoyée";"Relance 1 sur 3 envoyée (manuelle). Validée par vous');
 });
 
@@ -85,7 +85,7 @@ it("suit l'heure exacte le même jour, sans exception, et date chaque ligne", ()
     ["nuit", "echec", "22/12/2026 00:30"],
     ["ancien", "envoi", "22/12/2026"],
   ]);
-  expect(journalCsv(lignes).split("\r\n")[7]).toBe('"22/12/2026 04:33";"";"";"";"Alerte";"Alerte envoyée : test. E-mail envoyé à votre adresse de connexion."');
+  expect(journalCsv(lignes).split("\r\n")[7]).toBe('"22/12/2026 04:33";"";"";"";"";"Alerte";"Alerte envoyée : test. E-mail envoyé à votre adresse de connexion."');
 });
 
 it("date le refus de tout au jour du refus sur chaque devis du client", () => {

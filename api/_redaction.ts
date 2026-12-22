@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { Artisan, Devis } from "../src/lib/types.js";
-import { nomClient } from "../src/lib/format.js";
+import { nomClient, villePropre } from "../src/lib/format.js";
 
 const client = new Anthropic();
 
@@ -31,7 +31,7 @@ export async function redigerAvecClaude(devis: Devis, numero: number, artisan: A
         role: "user",
         content: [
           `Relance numéro ${numero} sur 3.`,
-          `Client : ${nomClient(devis)}, ${devis.client.ville}.`,
+          `Client : ${nomClient(devis)}, ${villePropre(devis.client.ville)}.`,
           `Devis ${devis.numero} envoyé le ${devis.dateEnvoi} : ${devis.travaux}, ${devis.montant} euros TTC.`,
           `Signature : ${artisan.signataire}, ${artisan.entreprise}, ${artisan.telephone}.`,
         ].join("\n"),

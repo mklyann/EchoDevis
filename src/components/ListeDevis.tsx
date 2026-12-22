@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Devis, Reglages, STATUT_LABELS, STATUTS, Statut } from "../lib/types";
 import { formatDate } from "../lib/dates";
-import { formatEuros, nomClient, nomPropre } from "../lib/format";
+import { formatEuros, nomClient, nomPropre, villePropre } from "../lib/format";
 import { Echeance, cleClient, clientsDesinscrits } from "../lib/relances";
 import { arret } from "../lib/journal";
 import { lienSignature } from "../lib/modeles";
@@ -97,7 +97,7 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
                 </td>
                 <td data-label="Client">
                   {nomClient(d)}
-                  <div className="muted petit">{d.client.ville}</div>
+                  <div className="muted petit">{villePropre(d.client.ville)}</div>
                   {arret(d, desinscrits) && <div className="sans-accord petit">{arret(d, desinscrits)}</div>}
                 </td>
                 <td data-label="Travaux">{d.travaux}</td>

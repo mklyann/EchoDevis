@@ -1,3 +1,6 @@
+// Attente entre deux demandes après les 3 premières de l'heure, la même pour la connexion et les essais (fonction SQL demander_connexion).
+export const ATTENTE_ESSAIS = 5;
+
 type Erreur = { code?: string; message?: string; status?: number; attente?: number };
 
 export const emailValide = (email: string) => /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email) && email.length <= 254;
@@ -32,7 +35,7 @@ export function erreurConnexion({ code, message = "", status, attente = Number(m
     case "over_email_send_rate_limit":
       return dire("Trop d'e-mails de connexion envoyés. Réessayez dans 60 minutes au plus.");
     case "over_request_rate_limit":
-      return dire("Trop d'essais. Réessayez dans 5 minutes.", 300);
+      return dire(`Trop d'essais. Réessayez dans ${ATTENTE_ESSAIS} minutes.`, ATTENTE_ESSAIS * 60);
     case "otp_expired":
       return dire("Ce code ne correspond pas. Vérifiez ses chiffres dans le dernier e-mail reçu, ou demandez un nouvel e-mail.");
     case "email_address_invalid":
@@ -45,7 +48,7 @@ export function erreurConnexion({ code, message = "", status, attente = Number(m
     case "otp_disabled":
       return dire("Cette adresse n'a pas encore accès au test. Demandez un accès avec le lien ci-dessous.");
   }
-  if (status === 429) return dire("Trop d'essais. Réessayez dans 5 minutes.", 300);
+  if (status === 429) return dire(`Trop d'essais. Réessayez dans ${ATTENTE_ESSAIS} minutes.`, ATTENTE_ESSAIS * 60);
   if (!status) return dire("Le service ne répond pas. Vérifiez votre connexion internet, puis réessayez.");
   return dire("La connexion n'a pas abouti. Réessayez dans quelques minutes, ou écrivez-nous.");
 }

@@ -27,6 +27,16 @@ export function marges(pixels: Uint8ClampedArray, largeur: number, hauteur: numb
   return { gauche: part(g, largeur), droite: part(largeur - 1 - d, largeur), haut: part(h, hauteur), bas: part(hauteur - 1 - b, hauteur) };
 }
 
+// Renvoie le problème, ou rien si l'image s'affiche.
+export async function verifierAdresse(url: string) {
+  if (!/^https?:\/\//i.test(url)) return "L'adresse du logo doit commencer par https://. Rien n'a été enregistré.";
+  const image = Object.assign(new Image(), { src: url });
+  return image.decode().then(
+    () => "",
+    () => "Cette adresse de logo n'affiche aucune image. Copiez l'adresse de l'image elle-même, ou déposez le fichier. Rien n'a été enregistré.",
+  );
+}
+
 export async function ouvrirLogo(fichier: File) {
   if (!["image/png", "image/jpeg", "image/webp", "image/svg+xml"].includes(fichier.type)) throw new Error("Ce format n'est pas accepté. Choisissez un logo en PNG, JPG, WebP ou SVG.");
   if (fichier.size > TAILLE_MAX_LOGO * 1024 * 1024) throw new Error(`Ce fichier dépasse ${TAILLE_MAX_LOGO} Mo. Choisissez une version plus légère.`);

@@ -103,22 +103,26 @@ export function journal(list: Devis[], alertesTest: AlerteEnvoyee[] = []): Entre
     .sort(recentDAbord);
 }
 
-const STATUTS_CSV = { envoi: "Envoyée", echec: "Non partie", arret: "Relances arrêtées", signature: "Devis signé", alerte: "Alerte", suppression: "Devis supprimé" };
+const STATUTS_JOURNAL = { envoi: "Envoyée", echec: "Non partie", arret: "Relances arrêtées", signature: "Devis signé", alerte: "Alerte", suppression: "Devis supprimé" };
 
 export const dateHeure = ({ date, heure }: Pick<Entree, "date" | "heure">) =>
   heure ? new Date(heure).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Paris" }) : (date?.split("-").reverse().join("/") ?? "");
+
+// Une ligne du journal, la même à l'écran et dans le fichier.
+export const COLONNES = ["Date", "Client", "E-mail", "Devis", "Manuelle ou automatique", "Statut", "Détail"];
+export const ligne = (e: Entree) => [
+  dateHeure(e) || "Date non connue",
+  e.devis ? nomClient(e.devis) : "",
+  e.devis?.client.email ?? "",
+  e.devis?.numero ?? "",
+  e.mode ?? "",
+  STATUTS_JOURNAL[e.type],
+  `${e.type === "envoi" || e.type === "alerte" ? `${e.titre}. ` : ""}${e.detail}${e.devis?.supprimeLe ? " (devis supprimé)" : ""}`,
+];
 
 // Point-virgule et marque d'encodage : le fichier s'ouvre directement dans Excel en français.
 export function journalCsv(entrees: Entree[]) {
   // L'apostrophe empêche un tableur d'exécuter un texte saisi qui commence comme une formule.
   const cellule = (v: string) => `"${v.replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
-  const lignes = entrees.map((e) => [
-    dateHeure(e),
-    e.devis ? nomClient(e.devis) : "",
-    e.devis?.numero ?? "",
-    e.mode ?? "",
-    STATUTS_CSV[e.type],
-    `${e.type === "envoi" || e.type === "alerte" ? `${e.titre}. ` : ""}${e.detail}${e.devis?.supprimeLe ? " (devis supprimé)" : ""}`,
-  ]);
-  return "\ufeff" + [["Date", "Client", "Devis", "Manuelle ou automatique", "Statut", "Détail"], ...lignes].map((l) => l.map(cellule).join(";")).join("\r\n");
+  return "\ufeff" + [COLONNES, ...entrees.map(ligne)].map((l) => l.map(cellule).join(";")).join("\r\n");
 }

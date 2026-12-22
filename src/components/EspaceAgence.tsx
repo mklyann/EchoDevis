@@ -2,24 +2,27 @@ import { ReactNode, useEffect, useState } from "react";
 import { SupabaseClient } from "@supabase/supabase-js";
 import { ERREUR_BASE, Entreprise, LigneDevis, versDevis } from "../lib/db";
 import { todayIso } from "../lib/dates";
-import { aTraiter } from "../lib/relances";
+import { PLAFOND_JOUR, aTraiter, envoisDuJour } from "../lib/relances";
 import { aRepondu } from "../lib/types";
 import { CONTACT } from "../lib/contact";
 import { estEssai } from "../lib/signature";
 import Logo from "./Logo";
+import LogoClient from "./LogoClient";
 import PiedDePage from "./PiedDePage";
 
 export type Agence = { nom: string; max_entreprises?: number };
 type Props = { db: SupabaseClient; agence: Agence; entreprises: Entreprise[]; onOuvrir: (id: string) => void; onCreer: () => void; children: ReactNode };
 
 function bilan(lignes: LigneDevis[]) {
-  const tous = lignes.map(versDevis).filter((d) => !estEssai(d));
+  const avecEssais = lignes.map(versDevis);
+  const tous = avecEssais.filter((d) => !estEssai(d));
   const presents = tous.filter((d) => !d.supprimeLe);
   return {
     devis: presents.length,
     aRelancer: aTraiter(tous, todayIso()).filter((x) => x.action.type === "relance").length,
-    // Le journal garde les relances des devis supprimés : elles ont bien été envoyées.
-    envoyees: tous.reduce((n, d) => n + d.relances.length, 0),
+    // Tout ce qui est parti, comme dans le journal : essais et devis supprimés compris.
+    aujourdhui: envoisDuJour(avecEssais, todayIso()),
+    envoyees: avecEssais.reduce((n, d) => n + d.relances.length, 0),
     reponses: presents.filter((d) => aRepondu(d.statut)).length,
   };
 }
@@ -73,7 +76,8 @@ export default function EspaceAgence({ db, agence, entreprises, onOuvrir, onCree
               <th>Entreprise</th>
               <th>Départ des relances</th>
               <th>À relancer aujourd'hui</th>
-              <th>Relances envoyées</th>
+              <th>Envois du jour</th>
+              <th>Relances envoyées en tout</th>
               <th>Réponses</th>
               <th></th>
             </tr>
@@ -84,12 +88,13 @@ export default function EspaceAgence({ db, agence, entreprises, onOuvrir, onCree
               return (
                 <tr key={e.id}>
                   <td className="titre">
-                    {e.logo_url ? <img src={e.logo_url} alt="" /> : <span className="pastille" style={{ background: e.couleur }} />}
+                    <LogoClient url={e.logo_url} sinon={<span className="pastille" style={{ background: e.couleur }} />} />
                     <strong>{e.nom}</strong>
                   </td>
                   <td data-label="Départ des relances">{e.envoi_auto ? "Automatique" : "Après validation"}</td>
                   <td data-label="À relancer aujourd'hui">{b?.aRelancer ?? "..."}</td>
-                  <td data-label="Relances envoyées">{b?.envoyees ?? "..."}</td>
+                  <td data-label="Envois du jour">{b ? `${b.aujourdhui} sur ${PLAFOND_JOUR}` : "..."}</td>
+                  <td data-label="Relances envoyées en tout">{b?.envoyees ?? "..."}</td>
                   <td data-label="Réponses">{b ? `${b.reponses} sur ${b.devis} devis` : "..."}</td>
                   <td>
                     <button className="btn discret" aria-label={`Ouvrir ${e.nom}`} onClick={() => onOuvrir(e.id)}>

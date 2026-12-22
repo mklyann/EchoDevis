@@ -87,7 +87,7 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
               <div className="carte-tete">
                 <div>
                   <strong>
-                    {devis.client.prenom} {devis.client.nom}
+                    {`${devis.client.prenom} ${devis.client.nom}`}
                   </strong>
                   <span className="muted"> {devis.client.ville}</span>
                   <p>
@@ -177,7 +177,7 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
           <ul>
             {aVenir.map((e) => (
               <li key={e.devis.id}>
-                <strong>{formatDate(e.prevue)}</strong> : relance {e.numero}/3, {e.devis.client.prenom} {e.devis.client.nom}, devis {e.devis.numero}
+                <strong>{formatDate(e.prevue)}</strong> : relance {e.numero}/3, {`${e.devis.client.prenom} ${e.devis.client.nom}`}, devis {e.devis.numero}
                 {e.decalee && <span className="muted"> (décalée : une seule relance par jour et par client)</span>}
               </li>
             ))}

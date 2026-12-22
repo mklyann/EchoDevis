@@ -165,7 +165,7 @@ function Tableau({ db, entreprise, onReglages }: { db: SupabaseClient; entrepris
   const store = useDevisSupabase(db, entreprise.id);
 
   return (
-    <div style={{ "--accent": entreprise.couleur } as CSSProperties}>
+    <div style={{ "--accent": entreprise.couleur, "--bouton": entreprise.couleur, "--bouton-texte": "#fff" } as CSSProperties}>
       <App
         store={store}
         artisan={{ entreprise: entreprise.nom, signataire: entreprise.signataire, telephone: entreprise.telephone }}

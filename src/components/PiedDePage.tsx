@@ -8,6 +8,7 @@ export default function PiedDePage() {
       <nav>
         <a href="/fonctionnement">Fonctionnement et données</a>
         <a href="/mentions-legales">Mentions légales</a>
+        <a href="/cgu">Conditions d'utilisation</a>
         <a href="/confidentialite">Confidentialité</a>
         <a href="https://github.com/mklyann/relance-devis">Code source</a>
       </nav>

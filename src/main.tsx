@@ -1,4 +1,4 @@
-import { StrictMode } from "react";
+import { ReactNode, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import Accueil from "./Accueil";
 import Demo from "./Demo";
@@ -7,32 +7,19 @@ import Espace from "./Espace";
 import Legal from "./Legal";
 import "./styles.css";
 
-const chemin = location.pathname;
-const page = chemin.startsWith("/demo/desinscription") ? (
-  <DemoDesinscription />
-) : chemin.startsWith("/demo") ? (
-  <Demo />
-) : chemin.startsWith("/app") ? (
-  <Espace />
-) : chemin.startsWith("/mentions-legales") ? (
-  <Legal page="mentions" />
-) : chemin.startsWith("/confidentialite") ? (
-  <Legal page="confidentialite" />
-) : chemin.startsWith("/fonctionnement") ? (
-  <Legal page="fonctionnement" />
-) : (
-  <Accueil />
-);
-
-const TITRES: Record<string, string> = {
-  "/demo/desinscription": "Désinscription",
-  "/demo": "Démo",
-  "/app": "Mon espace",
-  "/mentions-legales": "Mentions légales",
-  "/confidentialite": "Confidentialité",
-  "/fonctionnement": "Fonctionnement et données",
+// Toute nouvelle adresse est aussi à ajouter dans vercel.json, sinon elle répond 404.
+const PAGES: Record<string, [string, ReactNode]> = {
+  "/demo": ["Démo", <Demo />],
+  "/demo/desinscription": ["Désinscription", <DemoDesinscription />],
+  "/app": ["Mon espace", <Espace />],
+  "/fonctionnement": ["Fonctionnement et données", <Legal page="fonctionnement" />],
+  "/mentions-legales": ["Mentions légales", <Legal page="mentions" />],
+  "/confidentialite": ["Confidentialité", <Legal page="confidentialite" />],
+  "/cgu": ["Conditions d'utilisation", <Legal page="cgu" />],
 };
-const titre = Object.keys(TITRES).find((c) => chemin.startsWith(c));
-if (titre) document.title = `${TITRES[titre]}, ÉchoDevis`;
+
+const chemin = location.pathname.replace(/\/+$/, "");
+const [titre, page] = PAGES[chemin] ?? (chemin ? ["Page introuvable", <Legal page="introuvable" />] : ["", <Accueil />]);
+if (titre) document.title = `${titre}, ÉchoDevis`;
 
 createRoot(document.getElementById("root")!).render(<StrictMode>{page}</StrictMode>);

@@ -21,9 +21,11 @@ function entete({ nom, logoUrl }: Marque) {
 }
 
 export function courrielHtml(marque: Marque, texte: string, lien: string) {
-  const corps = echapper(texte)
-    .replace(echapper(lien), (l) => `<a href="${l}" style="color:#555555">arrêter les relances</a>`)
-    .replace(/\n/g, "<br>");
+  // La ligne qui porte l'adresse en toutes lettres devient un lien court.
+  const corps = texte
+    .split("\n")
+    .map((l) => (l.endsWith(lien) ? `<a href="${echapper(lien)}" style="color:#555555">Se désinscrire</a>` : echapper(l)))
+    .join("<br>");
   return `<!doctype html>
 <html lang="fr">
 <body style="margin:0;padding:20px;background:#f3f3f3;color:#1c1c1c;font:16px/1.5 Arial,sans-serif">

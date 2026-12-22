@@ -70,7 +70,7 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
               <tr key={d.id}>
                 <td className="muted nombre" data-label="Devis">{d.numero}</td>
                 <td data-label="Client">
-                  {d.client.prenom} {d.client.nom}
+                  {`${d.client.prenom} ${d.client.nom}`}
                   <div className="muted petit">{d.client.ville}</div>
                   {arret(d, desinscrits) && <div className="sans-accord petit">{arret(d, desinscrits)}</div>}
                 </td>

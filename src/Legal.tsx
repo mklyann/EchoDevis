@@ -52,8 +52,60 @@ const CONFIDENTIALITE = (
   </>
 );
 
+const CGU = (
+  <>
+    <h1>Conditions d'utilisation</h1>
+    <p>En vigueur le 22 décembre 2026, pour la phase de test d'ÉchoDevis.</p>
+    <h2>Le service</h2>
+    <p>
+      ÉchoDevis aide les artisans à relancer les clients qui n'ont pas répondu à un devis. La démo est ouverte à tous, avec des données
+      fictives. L'espace connecté est réservé aux entreprises qui participent au test.
+    </p>
+    <h2>Prix</h2>
+    <p>
+      Le service est gratuit pendant la phase de test. Le prix prévu ensuite est de 19 € par mois, sans engagement. Rien ne sera facturé
+      sans votre accord : vous serez prévenu avant la fin du test et libre d'arrêter.
+    </p>
+    <h2>Ce à quoi vous vous engagez</h2>
+    <ul>
+      <li>Ne relancer que des clients qui vous ont demandé un devis et ont accepté d'être recontactés par e-mail.</li>
+      <li>Saisir des informations exactes et relire les messages que vous envoyez vous-même.</li>
+      <li>Arrêter les relances d'un client qui vous le demande, même s'il n'utilise pas le lien de désinscription.</li>
+      <li>Garder pour vous l'accès à votre compte.</li>
+    </ul>
+    <h2>Disponibilité</h2>
+    <p>
+      Pendant le test, le service peut évoluer, s'interrompre ou contenir des erreurs. Une relance peut ne pas partir : ne comptez pas
+      uniquement sur ÉchoDevis pour suivre un devis important, et gardez une copie de vos devis.
+    </p>
+    <h2>Données et fin du compte</h2>
+    <p>
+      Vous restez responsable des données de vos clients. Leur traitement est décrit dans la page{" "}
+      <a href="/confidentialite">Confidentialité</a>. Vous pouvez supprimer votre compte à tout moment depuis les réglages, ce qui efface
+      vos devis et vos relances. Un compte qui sert à envoyer des messages non sollicités peut être fermé.
+    </p>
+    <h2>Droit applicable et contact</h2>
+    <p>
+      Ces conditions suivent le droit français. Si elles changent, la date en haut de cette page est mise à jour. Une question :{" "}
+      <a href="mailto:yannmoukoulou@yahoo.com">yannmoukoulou@yahoo.com</a>.
+    </p>
+  </>
+);
+
+const INTROUVABLE = (
+  <>
+    <h1>Page introuvable</h1>
+    <p>Cette adresse n'existe pas ou n'existe plus.</p>
+    <p>
+      <a href="/">Aller à l'accueil</a> ou <a href="/demo">essayer la démo</a>.
+    </p>
+  </>
+);
+
 const PAGES = {
   mentions: MENTIONS,
+  cgu: CGU,
+  introuvable: INTROUVABLE,
   confidentialite: CONFIDENTIALITE,
   fonctionnement: (
     <>

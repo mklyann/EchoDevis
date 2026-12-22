@@ -14,6 +14,8 @@ it("met un lien cliquable dans l'e-mail et ne cite jamais ÉchoDevis au client",
   const lien = "https://exemple.fr/api/desinscription?d=1";
   const mail = courrielHtml({ nom: "Morel", couleur: "#14708a" }, `Bonjour,\n\nNe plus recevoir : ${lien}`, lien);
   expect(mail).toContain(`<a href="${lien}"`);
+  expect(mail).toContain(">Se désinscrire</a>");
+  expect(mail.split(lien)).toHaveLength(2);
   for (const etape of ["confirmer", "devis", "tout"] as const) {
     expect(mail + pageArret({ nom: "Morel", couleur: "#14708a" }, { etape, numero: "D-1" })).not.toMatch(/[ÉE]choDevis/i);
   }

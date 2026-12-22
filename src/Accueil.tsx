@@ -2,7 +2,7 @@ import { todayIso } from "./lib/dates";
 import { formatPercent } from "./lib/format";
 import { genererDemo, ARTISAN_DEMO } from "./lib/demo";
 import { statistiques } from "./lib/stats";
-import { relanceModele } from "./lib/modeles";
+import { desinscription, lienDesinscription, relanceModele } from "./lib/modeles";
 import { Rapport } from "./components/TableauDeBord";
 import PiedDePage from "./components/PiedDePage";
 import Sequence from "./components/Sequence";
@@ -46,12 +46,13 @@ export default function Accueil() {
         </p>
         <div className="actions">
           <a className="btn clair" href="/demo">
-            Essayer la démo, sans compte
+            Essayer la démo<span className="large">, sans compte</span>
           </a>
           <a className="btn contour" href="#video">
             Voir la vidéo
           </a>
         </div>
+        <p className="preuve">Gratuit pendant la phase de test, puis 19 €/mois, sans engagement.</p>
         <Sequence />
       </section>
 
@@ -86,14 +87,17 @@ export default function Accueil() {
             <dd>{ARTISAN_DEMO.entreprise}</dd>
             <dt>À</dt>
             <dd>
-              {devis.client.prenom} {devis.client.nom}
+              {`${devis.client.prenom} ${devis.client.nom}`}
             </dd>
             <dt>Objet</dt>
             <dd>
               <strong>{exemple.objet}</strong>
             </dd>
           </dl>
-          <p>{exemple.texte}</p>
+          <p>
+            {exemple.texte.replace(desinscription(devis.id), "")}
+            <a href={lienDesinscription(devis.id)}>Se désinscrire</a>
+          </p>
         </article>
       </section>
 

@@ -40,29 +40,31 @@ export default function Accueil() {
       </header>
 
       <section className="hero bande">
-        <div>
-          <h1>Beaucoup de devis restent sans réponse parce que personne ne relance le client.</h1>
-          <p className="accroche">
-            ÉchoDevis repère vos devis en attente et prépare les relances à votre nom. Pour les artisans du bâtiment.
-          </p>
-          <div className="actions">
-            <a className="btn clair" href="/demo">
-              Essayer la démo, sans compte
-            </a>
-            <a className="btn contour" href="#video">
-              Voir la vidéo
-            </a>
-          </div>
+        <h1>Vos devis obtiennent enfin une réponse.</h1>
+        <p className="accroche">
+          ÉchoDevis repère vos devis en attente et prépare les relances à votre nom. Pour les artisans du bâtiment.
+        </p>
+        <div className="actions">
+          <a className="btn clair" href="/demo">
+            Essayer la démo, sans compte
+          </a>
+          <a className="btn contour" href="#video">
+            Voir la vidéo
+          </a>
         </div>
         <Sequence />
       </section>
 
-      <section>
+      <p className="constat">
+        Beaucoup de devis restent sans réponse parce que personne ne relance le client. Ici, la relance est déjà écrite.
+      </p>
+
+      <section className="reste">
         <h2>Ce qu'il vous reste à faire</h2>
-        <ol className="frise">
+        <ol>
           {ETAPES.map(([titre, texte]) => (
             <li key={titre}>
-              <strong>{titre}</strong>
+              <h3>{titre}</h3>
               <p className="muted">{texte}</p>
             </li>
           ))}

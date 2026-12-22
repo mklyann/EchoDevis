@@ -3,18 +3,19 @@ import { ReactNode } from "react";
 export type Etape = { jour: string; titre: string; texte: string; message?: ReactNode; etat?: "reponse" | "annulee" };
 
 const EXEMPLE: Etape[] = [
-  { jour: "J0", titre: "Vous envoyez le devis", texte: "Chauffe-eau de Nadia Lopez, 1 640 €" },
-  { jour: "J+1", titre: "Première relance", texte: "« Avez-vous pu consulter le devis ? »" },
-  { jour: "J+3", titre: "Deuxième relance", texte: "« Si le montant ou le délai vous fait hésiter, dites-le-moi. »" },
-  { jour: "J+4", titre: "Nadia répond", texte: "« C'est d'accord, vous pourriez passer la semaine prochaine ? »", etat: "reponse" },
+  { jour: "J0", titre: "Vous envoyez le devis", texte: "Chauffe-eau de Nadia Lopez, 1\u00a0640\u00a0€" },
+  { jour: "J+1", titre: "Première relance", texte: "«\u00a0Avez-vous pu consulter le devis\u00a0?\u00a0»" },
+  { jour: "J+3", titre: "Deuxième relance", texte: "«\u00a0Si le montant ou le délai vous fait hésiter, dites-le-moi.\u00a0»" },
+  { jour: "J+4", titre: "Nadia répond", texte: "«\u00a0C'est d'accord, vous pourriez passer la semaine prochaine\u00a0?\u00a0»", etat: "reponse" },
   { jour: "J+7", titre: "Dernière relance", texte: "Annulée, Nadia a répondu.", etat: "annulee" },
 ];
 
-export default function Sequence({ etapes = EXEMPLE }: { etapes?: Etape[] }) {
+// Sans étapes : la frise de l'accueil, posée sur une échelle de huit jours.
+export default function Sequence({ etapes }: { etapes?: Etape[] }) {
   return (
-    <figure className="sequence">
+    <figure className={etapes ? "sequence" : "sequence semaine"}>
       <ol>
-        {etapes.map((e) => (
+        {(etapes ?? EXEMPLE).map((e) => (
           <li key={e.jour} className={e.etat}>
             <span className="jour">{e.jour}</span>
             <div>

@@ -13,7 +13,10 @@ export function Rapport({ s }: { s: ReturnType<typeof statistiques> }) {
         <strong>{s.reponsesApresRelance}</strong> réponses obtenues grâce à une relance
       </span>
       <span>
-        <strong>{s.signesApresRelance}</strong> devis signés après relance, soit <strong>{formatEuros(s.montantApresRelance)}</strong>
+        <strong>{s.signesApresRelance}</strong> devis signés après relance
+      </span>
+      <span>
+        <strong>{formatEuros(s.montantApresRelance)}</strong> pour ces devis signés
       </span>
     </div>
   );

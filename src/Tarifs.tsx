@@ -77,7 +77,7 @@ export default function Tarifs() {
             <p>Tarif partenaire prévu après la phase de test. Le pilote est gratuit et sans engagement.</p>
             <ul className="coches encadre">
               <li>Un seul compte pour votre agence</li>
-              <li>5 entreprises clientes au plus</li>
+              <li>5 entreprises au plus pendant le test</li>
               <li>Leur nom, leur logo, leur couleur</li>
               <li>Pas de facturation pendant le pilote</li>
             </ul>

@@ -1,4 +1,5 @@
 import { ReactNode, useSyncExternalStore } from "react";
+import { connecte } from "../lib/session";
 import Logo from "./Logo";
 import Menu from "./Menu";
 
@@ -10,8 +11,7 @@ const RUBRIQUES = [
   ["/confiance", "Confiance"],
 ];
 
-// La session se lit sans charger Supabase, et se relit quand un autre onglet se connecte ou au retour en arrière.
-const session = () => Object.keys(localStorage).some((cle) => /^sb-.+-auth-token$/.test(cle));
+// La session se relit quand un autre onglet se connecte, ou au retour en arrière.
 function suivre(relire: () => void) {
   addEventListener("storage", relire);
   addEventListener("pageshow", relire);
@@ -23,14 +23,14 @@ function suivre(relire: () => void) {
 
 // L'en-tête de toutes les pages publiques. chemin : la page ouverte, pour marquer sa rubrique.
 export default function EnTete({ chemin }: { chemin: string }) {
-  const connecte = useSyncExternalStore(suivre, session, () => false);
+  const session = useSyncExternalStore(suivre, connecte, () => false);
 
   const liens = RUBRIQUES.map(([lien, nom]) => (
     <a key={lien} href={lien} aria-current={chemin === lien ? "page" : chemin.startsWith(`${lien}/`) ? "true" : undefined}>
       {nom}
     </a>
   ));
-  const compte: ReactNode = <a href="/app">{connecte ? "Mon espace" : "Se connecter"}</a>;
+  const compte: ReactNode = <a href="/app">{session ? "Mon espace" : "Se connecter"}</a>;
 
   return (
     <>

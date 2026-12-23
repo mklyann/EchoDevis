@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { INTROUVABLE, PAGES, Page } from "./pages";
 import { echapper } from "./lib/marque";
+import { SCRIPT_SESSION } from "./lib/session";
 import { ROBOTS, SITEMAP, metadonnees } from "./seo";
 
 // Après vite build : écrit chaque page en HTML, avec son titre et ses données structurées, pour qu'elle se lise sans JavaScript.
@@ -23,7 +24,7 @@ function ecrire(fichier: string, chemin: string, page: Page) {
   const html = modele
     .replace(/<title>.*<\/title>/, () => `<title>${echapper(page.titre)}</title>\n    ${metadonnees(chemin, page)}`)
     .replace("  </head>", () => [...fichiers(`src/${page.source}.tsx`)].map((f) => `    <link rel="modulepreload" crossorigin href="/${f}" />\n`).join("") + "  </head>")
-    .replace('<div id="root"></div>', () => `<div id="root">${renderToStaticMarkup(page.page)}</div>`);
+    .replace('<div id="root"></div>', () => `<div id="root">${renderToStaticMarkup(page.page)}</div>\n    <script>${SCRIPT_SESSION}</script>`);
   mkdirSync(`dist/${fichier}`.replace(/\/[^/]*$/, ""), { recursive: true });
   writeFileSync(`dist/${fichier}`, html);
 }

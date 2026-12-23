@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -6,6 +7,7 @@ import { ROUTES, ouvrir } from "./routes";
 import { PUBLIQUES, ROBOTS, SITEMAP, donnees, metadonnees } from "./seo";
 import { GUIDES } from "./lib/guides";
 import { DEUX_TARIFS } from "./lib/questions";
+import { SCRIPT_SESSION } from "./lib/session";
 
 const SITE = "https://echodevis.fr";
 const ANCIENNE = /relance-devis-inky|vercel\.app|www\.echodevis/;
@@ -139,4 +141,9 @@ it("ne garde aucune ancienne adresse dans le code ni dans les fichiers servis", 
   expect(lus.length).toBeGreaterThan(60);
   expect(lus.filter((f) => ANCIENNE.test(readFileSync(f, "utf8")))).toEqual([]);
   for (const { src } of JSON.parse(readFileSync("public/manifest.webmanifest", "utf8")).icons) expect(existsSync(`public${src}`)).toBe(true);
+});
+
+it("autorise le script de session, et lui seul", () => {
+  const empreinte = createHash("sha256").update(SCRIPT_SESSION).digest("base64");
+  expect(readFileSync("vercel.json", "utf8")).toContain(`script-src 'self' 'sha256-${empreinte}';`);
 });

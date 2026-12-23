@@ -174,7 +174,7 @@ textarea:focus {
 
 /* Au doigt, un lien dans une phrase se touche sur 44 px sans écarter les lignes. */
 @media (max-width: 1023px), (pointer: coarse) {
-  :where(:is(main, .bandeau-demo, .etroit, .apercu) :is(p, li, dd, td) a:not(.btn)) {
+  :where(:is(main, .bandeau-demo, .etroit, .apercu, .app > p) a:not(.btn)):where(:is(p, li, dd, td) a) {
     padding-block: 14px;
   }
 

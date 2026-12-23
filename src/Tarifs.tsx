@@ -12,11 +12,11 @@ const NI = "Non\u00a0indiqué";
 
 // Relevé le 22 décembre 2026 sur les pages publiques de chaque éditeur. À refaire avant chaque changement de date.
 const LOGICIELS: [ReactNode, ...string[]][] = [
-  ["ÉchoDevis", "Gratuit pendant le test, puis 19 €", "E-mail", "Oui", "À l'essai, pas encore ouverte aux clients", "PDF et CSV", "Oui"],
-  [<a href="https://artisan-relance.jercat.fr/tarifs">Artisan Relance</a>, "Gratuit au lancement, puis 9,99 € annoncés (TVA non applicable)", "E-mail", NI, NI, NI, "Démonstration sur demande"],
-  [<a href="https://www.relance-devis.fr/tarifs">Relance-Devis</a>, "Gratuit jusqu'à 5 devis actifs, puis 12,90 € ou 19,90 € (HT ou TTC non précisé)", "E-mail", NI, NI, "Détection dans la boîte mail", NI],
-  [<a href="https://holey.fr/#tarifs">Holey</a>, "29,88 € TTC (24,90 € HT)", "E-mail et SMS, 30 SMS inclus puis 0,15 € l'unité", NI, "Oui", NI, NI],
-  [<a href="https://ansonpower.io/#tarifs">Anson Power, offre Standard</a>, "118,80 € TTC (99 € HT)", "E-mail, SMS et WhatsApp, ces deux derniers facturés à l'usage", NI, NI, NI, NI],
+  ["ÉchoDevis", "Gratuit pendant le test, puis 19\u00a0€", "E-mail", "Oui", "À l'essai, pas encore ouverte aux clients", "PDF et CSV", "Oui"],
+  [<a href="https://artisan-relance.jercat.fr/tarifs">Artisan Relance</a>, "Gratuit au lancement, puis 9,99\u00a0€ annoncés (TVA non applicable)", "E-mail", NI, NI, NI, "Démonstration sur demande"],
+  [<a href="https://www.relance-devis.fr/tarifs">Relance-Devis</a>, "Gratuit jusqu'à 5 devis actifs, puis 12,90\u00a0€ ou 19,90\u00a0€ (HT ou TTC non précisé)", "E-mail", NI, NI, "Détection dans la boîte mail", NI],
+  [<a href="https://holey.fr/#tarifs">Holey</a>, "29,88\u00a0€\u00a0TTC (24,90\u00a0€\u00a0HT)", "E-mail et SMS, 30 SMS inclus puis 0,15\u00a0€ l'unité", NI, "Oui", NI, NI],
+  [<a href="https://ansonpower.io/#tarifs">Anson Power, offre Standard</a>, "118,80\u00a0€\u00a0TTC (99\u00a0€\u00a0HT)", "E-mail, SMS et WhatsApp, ces deux derniers facturés à l'usage", NI, NI, NI, NI],
 ];
 
 export default function Tarifs() {

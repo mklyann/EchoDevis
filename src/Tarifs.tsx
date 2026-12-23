@@ -8,7 +8,7 @@ import { A_PARTIR_DE, DEUX_TARIFS, QUESTIONS } from "./lib/questions";
 import { PLAFOND_JOUR } from "./lib/relances";
 
 const COLONNES = ["Logiciel", "Prix par mois", "Relance par", "Accord du client exigé", "Signature en ligne", "Reprise de devis existants", "Démo sans compte"];
-const NI = "Non indiqué";
+const NI = "Non\u00a0indiqué";
 
 // Relevé le 22 décembre 2026 sur les pages publiques de chaque éditeur. À refaire avant chaque changement de date.
 const LOGICIELS: [ReactNode, ...string[]][] = [
@@ -102,7 +102,7 @@ export default function Tarifs() {
               {LOGICIELS.map((ligne, i) => (
                 <tr key={i} className={i ? undefined : "nous"}>
                   {ligne.map((valeur, j) => (
-                    <td key={j} data-label={COLONNES[j]} className={valeur === NI ? "muted" : undefined}>
+                    <td key={j} data-label={COLONNES[j]}>
                       {j ? valeur : <strong>{valeur}</strong>}
                     </td>
                   ))}

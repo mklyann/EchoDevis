@@ -8,7 +8,6 @@ import { lienSignature } from "../lib/modeles";
 import { verifierPdf } from "../lib/lirePdf";
 import { correspond } from "../lib/recherche";
 import { useConfirmation } from "./Confirmation";
-import Libelle from "./Libelle";
 import Menu from "./Menu";
 import { PAGE } from "./Journal";
 import Recherche from "./Recherche";
@@ -70,7 +69,7 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
   // Les gestes courants : à portée de doigt sur les fiches du mobile, dans « Gérer » sur grand écran.
   const courantes = (d: Devis) => (
     <>
-      {prochaines.has(d.id) && prochaines.get(d.id)!.prevue <= today && <button onClick={() => onValider(d.numero)}><Libelle long="Relire la relance" court="Relire" /></button>}
+      {prochaines.has(d.id) && prochaines.get(d.id)!.prevue <= today && <button onClick={() => onValider(d.numero)}>Relire la relance</button>}
       {d.signable && (
         <a href={lienSignature(d.id)} target="_blank" rel="noreferrer">
           Page de signature

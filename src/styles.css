@@ -631,10 +631,6 @@ label.case input {
   margin-bottom: 8px;
 }
 
-.libelle {
-  position: relative;
-}
-
 .retour-site {
   display: flex;
   flex-wrap: wrap;
@@ -1880,9 +1876,10 @@ label.case input {
   .onglet {
     flex: auto;
     min-height: 44px;
-    padding: 6px;
-    font-size: clamp(13px, 3.7vw, 14px);
+    padding: 6px 4px;
+    font-size: 14px;
     line-height: 1.2;
+    white-space: nowrap;
   }
 
   .bande {
@@ -1912,30 +1909,17 @@ label.case input {
 }
 
 @media (max-width: 760px) {
-  .libelle > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  /* Le second « content » évite aux lecteurs d'écran d'entendre les deux versions. */
-  .libelle::before {
-    content: attr(data-court);
-    content: attr(data-court) / "";
-  }
-
-  /* Les actions tiennent sur une ligne, à hauteur de doigt. */
+  /* Les actions en toutes lettres, deux par ligne. */
   .app > .entete .actions {
-    gap: 5px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
     width: 100%;
   }
 
   .app > .entete .actions .btn {
-    flex: 1 0 auto;
-    padding-inline: 5px;
-    font-size: clamp(13px, 3.7vw, 16px);
+    padding-inline: 6px;
+    font-size: 15px;
   }
 
   .accueil .hero {
@@ -2012,6 +1996,26 @@ label.case input {
   .rapport span {
     font-size: 15px;
     line-height: 1.35;
+  }
+}
+
+/* Quatre onglets en toutes lettres ne tiennent plus sur une ligne : deux par ligne. */
+@media (max-width: 389px) {
+  .app:not(.accueil) > .onglets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-radius: 24px;
+  }
+}
+
+@media (max-width: 359px) {
+  .app > .entete .actions {
+    display: flex;
+  }
+
+  .app > .entete .actions .btn {
+    flex: auto;
+    padding-inline: 4px;
   }
 }
 
@@ -2093,16 +2097,6 @@ label.case input {
   }
 }
 
-@media (max-width: 360px) {
-  .hero .actions {
-    flex-wrap: nowrap;
-  }
-
-  .hero .btn {
-    padding-inline: 14px;
-    font-size: 15px;
-  }
-}
 
 .envois {
   display: block;
@@ -2426,6 +2420,13 @@ label.case input {
 
   .liste-devis .menu {
     margin: 0;
+  }
+}
+
+/* Trois boutons sur une ligne dès 390 px. */
+@media (max-width: 429px) {
+  .courantes > * {
+    padding-inline: 8px;
   }
 }
 
@@ -3044,14 +3045,19 @@ p.encadre {
 /* Toute l'image mène à la vraie page : toucher un bouton dessiné dessus l'ouvre aussi. */
 .capture > a {
   display: block;
-  max-width: 420px;
+  max-width: 460px;
   margin-inline: auto;
+}
+
+.capture .legende {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 15px;
 }
 
 .capture > a img {
   max-width: none;
-  border-top: 0;
-  border-radius: 0 0 18px 18px;
+  box-shadow: none;
 }
 
 .capture .appel-cadre {
@@ -3066,7 +3072,7 @@ p.encadre {
 /* Le texte à gauche, la capture à droite. */
 @media (min-width: 761px) {
   .rubrique:has(> .capture) {
-    grid-template-columns: 28px 1fr 300px;
+    grid-template-columns: 28px 1fr 320px;
     grid-template-rows: repeat(5, auto) 1fr;
   }
 
@@ -3265,6 +3271,10 @@ p.encadre {
 .comparatif th {
   background: var(--marine);
   color: #fff;
+}
+
+.comparatif td {
+  font-size: 15px;
 }
 
 .comparatif .nous {

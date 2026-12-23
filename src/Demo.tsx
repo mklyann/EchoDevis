@@ -3,7 +3,6 @@ import App from "./App";
 import { useDevis } from "./useDevis";
 import { ARTISAN_DEMO } from "./lib/demo";
 import { useConfirmation } from "./components/Confirmation";
-import Libelle from "./components/Libelle";
 import Logo from "./components/Logo";
 import Simulation from "./components/Simulation";
 import ApercuClient from "./components/ApercuClient";
@@ -58,10 +57,10 @@ export default function Demo() {
       actions={
         <>
           <button className="btn discret" onClick={() => setPanneau("sequence")}>
-            <Libelle long="Lancer une séquence" court="Séquence" />
+            Lancer une séquence
           </button>
           <button className="btn discret" onClick={() => setPanneau("apercu")}>
-            <Libelle long="Aperçu client" court="Aperçu" />
+            Aperçu client
           </button>
         </>
       }

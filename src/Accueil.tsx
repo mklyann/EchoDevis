@@ -9,7 +9,6 @@ import CartesGuides from "./components/CartesGuides";
 import Faq from "./components/Faq";
 import { Appel } from "./components/Page";
 import PiedDePage from "./components/PiedDePage";
-import Libelle from "./components/Libelle";
 import Limites from "./components/Limites";
 import Preuves from "./components/Preuves";
 import Sequence from "./components/Sequence";
@@ -48,13 +47,13 @@ export default function Accueil() {
       <EnTete chemin="/" />
       <main id="contenu" tabIndex={-1}>
         <section className="hero bande">
-          <h1>Vos devis obtiennent enfin une réponse.</h1>
+          <h1>La relance de devis qui obtient enfin une réponse.</h1>
           <p className="accroche">
             ÉchoDevis repère vos devis en attente et prépare les relances à votre nom. Pour les artisans du bâtiment.
           </p>
           <div className="actions">
             <a className="btn clair" href="/demo">
-              <Libelle long="Essayer la démo, sans compte" court="Essayer la démo" />
+              Essayer la démo, sans compte
             </a>{" "}
             <a className="btn contour" href="#video">
               Voir la vidéo

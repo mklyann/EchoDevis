@@ -3,6 +3,7 @@ import App from "./App";
 import { useDevis } from "./useDevis";
 import { ARTISAN_DEMO } from "./lib/demo";
 import { useConfirmation } from "./components/Confirmation";
+import Libelle from "./components/Libelle";
 import Logo from "./components/Logo";
 import Simulation from "./components/Simulation";
 import ApercuClient from "./components/ApercuClient";
@@ -26,7 +27,13 @@ export default function Demo() {
       artisan={ARTISAN_DEMO}
       entete={
         <>
-          <Logo />
+          <div className="retour-site">
+            <Logo />
+            <nav aria-label="Site ÉchoDevis">
+              <a href="/">Retour au site</a>{" "}
+              <a href="/tarifs">Tarifs</a>
+            </nav>
+          </div>
           <h1>{`Démo : ${ARTISAN_DEMO.entreprise}`}</h1>
           <p className="muted">
             Données fictives, sans compte.{store.reprise && " Vos changements d'aujourd'hui ont été gardés."}{" "}
@@ -51,11 +58,10 @@ export default function Demo() {
       actions={
         <>
           <button className="btn discret" onClick={() => setPanneau("sequence")}>
-            <span className="large">Lancer une séquence</span>
-            <span className="court">Séquence</span>
+            <Libelle long="Lancer une séquence" court="Séquence" />
           </button>
           <button className="btn discret" onClick={() => setPanneau("apercu")}>
-            Aperçu<span className="large">{"\u00a0client"}</span>
+            <Libelle long="Aperçu client" court="Aperçu" />
           </button>
         </>
       }

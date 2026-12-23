@@ -9,6 +9,7 @@ import CartesGuides from "./components/CartesGuides";
 import Faq from "./components/Faq";
 import { Appel } from "./components/Page";
 import PiedDePage from "./components/PiedDePage";
+import Libelle from "./components/Libelle";
 import Limites from "./components/Limites";
 import Preuves from "./components/Preuves";
 import Sequence from "./components/Sequence";
@@ -53,8 +54,8 @@ export default function Accueil() {
           </p>
           <div className="actions">
             <a className="btn clair" href="/demo">
-              Essayer la démo<span className="large">, sans compte</span>
-            </a>
+              <Libelle long="Essayer la démo, sans compte" court="Essayer la démo" />
+            </a>{" "}
             <a className="btn contour" href="#video">
               Voir la vidéo
             </a>

@@ -16,7 +16,7 @@ export function Appel({ agences }: { agences?: boolean }) {
       <div className="actions">
         <a className="btn clair" href={lien}>
           {action}
-        </a>
+        </a>{" "}
         <a className="btn contour" href="/demo">
           Essayer la démo
         </a>

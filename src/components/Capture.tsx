@@ -11,14 +11,15 @@ import signatureAvif from "../captures/signature.avif";
 import signature from "../captures/signature.webp";
 import signatureMobileAvif from "../captures/signature-mobile.avif";
 import signatureMobile from "../captures/signature-mobile.webp";
+import Libelle from "./Libelle";
 
 type Image = { avif: string; webp: string; largeur: number; hauteur: number };
 
 // Captures de la démo, enregistrées au double pour les écrans fins. Sur mobile, une version prise à la largeur d'un téléphone garde un texte lisible.
-// coupe : hauteur montrée dans un bandeau, entre deux lignes de l'image.
+// coupe : hauteur montrée quand la carte ne prend que le haut de l'image, entre deux éléments.
 const IMAGES: Record<"courriel" | "demo" | "desinscription" | "signature", Image & { alt: string; mobile?: Image; coupe?: number }> = {
-  courriel: { avif: courrielAvif, webp: courriel, largeur: 390, hauteur: 720, coupe: 330, alt: "L'e-mail de relance reçu par le client, au nom de l'entreprise de démonstration" },
-  demo: { avif: demoAvif, webp: demo, largeur: 390, hauteur: 720, coupe: 218, alt: "La liste des relances à envoyer dans la démo" },
+  courriel: { avif: courrielAvif, webp: courriel, largeur: 440, hauteur: 665, alt: "L'e-mail de relance reçu par le client, au nom de l'entreprise de démonstration" },
+  demo: { avif: demoAvif, webp: demo, largeur: 390, hauteur: 720, coupe: 219, alt: "La liste des relances à envoyer dans la démo" },
   desinscription: {
     avif: desinscriptionAvif, webp: desinscription, largeur: 440, hauteur: 528,
     mobile: { avif: desinscriptionMobileAvif, webp: desinscriptionMobile, largeur: 320, hauteur: 579 },
@@ -49,7 +50,7 @@ export default function Capture({ nom, lien, children }: { nom: keyof typeof IMA
       {lien ? (
         <a href={lien}>
           <span className="barre-cadre">
-            Image d'exemple {nom === "signature" && <small className="court">Extrait</small>}
+            {nom === "signature" ? <Libelle long="Image d'exemple" court="Image d'exemple, extrait" /> : "Image d'exemple"}
           </span>
           {image}
           <span className="appel-cadre">{children}</span>

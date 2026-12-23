@@ -119,13 +119,17 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
               <div className="carte-tete">
                 <div>
                   <strong>{nomClient(devis)}</strong>
-                  <span className="muted"> {villePropre(devis.client.ville)}</span>
                   <p>
                     {`${devis.travaux}, ${formatEuros(devis.montant)}`}
                   </p>
                   <p className="muted petit">
-                    {`${devis.numero} envoyé le ${formatDate(devis.dateEnvoi)}`}
-                    {devis.relances.length > 0 && `, ${pluriel(devis.relances.length, "relance")} déjà faite${devis.relances.length > 1 ? "s" : ""}`}
+                    {[
+                      villePropre(devis.client.ville),
+                      `devis ${devis.numero} envoyé le ${formatDate(devis.dateEnvoi)}`,
+                      devis.relances.length > 0 && `${pluriel(devis.relances.length, "relance")} déjà faite${devis.relances.length > 1 ? "s" : ""}`,
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
                   </p>
                 </div>
                 <div className="etiquette">

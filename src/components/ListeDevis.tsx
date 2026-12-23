@@ -8,6 +8,7 @@ import { lienSignature } from "../lib/modeles";
 import { verifierPdf } from "../lib/lirePdf";
 import { correspond } from "../lib/recherche";
 import { useConfirmation } from "./Confirmation";
+import Libelle from "./Libelle";
 import Menu from "./Menu";
 import { PAGE } from "./Journal";
 import Recherche from "./Recherche";
@@ -69,7 +70,7 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
   // Les gestes courants : à portée de doigt sur les fiches du mobile, dans « Gérer » sur grand écran.
   const courantes = (d: Devis) => (
     <>
-      {prochaines.has(d.id) && prochaines.get(d.id)!.prevue <= today && <button onClick={() => onValider(d.numero)}>Relire<span className="large"> la relance</span></button>}
+      {prochaines.has(d.id) && prochaines.get(d.id)!.prevue <= today && <button onClick={() => onValider(d.numero)}><Libelle long="Relire la relance" court="Relire" /></button>}
       {d.signable && (
         <a href={lienSignature(d.id)} target="_blank" rel="noreferrer">
           Page de signature
@@ -115,19 +116,19 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
             {visibles.slice(0, nombre).map((d) => (
               <tr key={d.id}>
                 <td className="muted nombre" data-label="Devis">
-                  {d.numero}
+                  {d.numero}{" "}
                   {d.document && <div className="petit">PDF joint</div>}
                 </td>
                 <td data-label="Client">
-                  {nomClient(d)}
-                  <div className="muted petit">{villePropre(d.client.ville)}</div>
+                  {`${nomClient(d)} `}
+                  <div className="muted petit">{villePropre(d.client.ville)}</div>{" "}
                   {arret(d, desinscrits) && <div className="sans-accord petit">{arret(d, desinscrits)}</div>}
                 </td>
                 <td data-label="Travaux">{d.travaux}</td>
                 <td className="nombre" data-label="Montant">{formatEuros(d.montant)}</td>
                 <td data-label="Envoyé le">{formatDate(d.dateEnvoi)}</td>
                 <td data-label="Relances">
-                  {`${d.relances.length} sur 3`}
+                  {`${d.relances.length} sur 3 `}
                   {prochaines.has(d.id) && (
                     <div className="petit muted">
                       {prochaines.get(d.id)!.prevue === today ? "Prochaine : aujourd'hui" : `Prochaine le ${formatDate(prochaines.get(d.id)!.prevue)}`}

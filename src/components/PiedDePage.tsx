@@ -22,15 +22,7 @@ const GROUPES: [string, [string, string][]][] = [
       ["/confidentialite", "Confidentialité"],
     ],
   ],
-  [
-    "Contact",
-    [
-      [`mailto:${CONTACT}`, CONTACT],
-      ["https://yannmoukoulou.com", "Conçu par Yann Moukoulou"],
-      ["https://linkedin.com/in/yann-moukoulou", "LinkedIn"],
-      ["https://github.com/mklyann/EchoDevis", "Code source"],
-    ],
-  ],
+  ["Contact", [[`mailto:${CONTACT}`, CONTACT]]],
 ];
 
 export default function PiedDePage() {

@@ -6,7 +6,7 @@ import { INTROUVABLE, PAGES } from "./pages";
 import { ROUTES, ouvrir } from "./routes";
 import { PUBLIQUES, ROBOTS, SITEMAP, donnees, metadonnees } from "./seo";
 import { GUIDES } from "./lib/guides";
-import { DEUX_TARIFS } from "./lib/questions";
+import { A_PARTIR_DE, DEUX_TARIFS } from "./lib/questions";
 import { SCRIPT_SESSION } from "./lib/session";
 
 const SITE = "https://echodevis.fr";
@@ -87,10 +87,14 @@ describe.each(PUBLIQUES)("%s", (chemin, page) => {
 });
 
 it("nomme chaque tarif sur la page des agences, et explique les deux au même endroit", () => {
-  expect(html["/tarifs"]).toContain(DEUX_TARIFS.replace(/'/g, "&#x27;"));
-  const agences = html["/agences"].replace(/&#x27;/g, "'");
-  expect(agences).toContain(DEUX_TARIFS);
-  const reste = agences.replace(DEUX_TARIFS, "");
+  const lire = (chemin: string) => html[chemin].replace(/&#x27;/g, "'");
+  expect(lire("/tarifs")).toContain(DEUX_TARIFS);
+  expect(lire("/tarifs")).toContain(A_PARTIR_DE);
+  const agences = lire("/agences");
+  expect(agences).toContain(A_PARTIR_DE);
+  const [rapport] = agences.match(/<dl class="deux-prix">.*?<\/dl>/s)!;
+  expect(rapport.match(/\d+\s€/g)).toEqual(["15\u00a0€", "19\u00a0€"]);
+  const reste = agences.replace(rapport, "").replace(A_PARTIR_DE, "");
   expect(reste).not.toMatch(/19\s€/);
   expect(reste.match(/15\s€[^<.]*/g)).toEqual(Array(2).fill("15 € par entreprise cliente et par mois"));
 });

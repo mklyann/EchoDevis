@@ -8,13 +8,13 @@ export function Rapport({ s }: { s: ReturnType<typeof statistiques> }) {
     <div className="rapport">
       <span>
         <strong>{s.relances}</strong>{` devis relancés sur ${s.total}`}
-      </span>
+      </span>{" "}
       <span>
         <strong>{s.reponsesApresRelance}</strong>{` réponses sur ${s.relances} devis relancés`}
-      </span>
+      </span>{" "}
       <span>
         <strong>{s.signesApresRelance}</strong>{` signés sur ${s.relances} devis relancés`}
-      </span>
+      </span>{" "}
       <span>
         <strong>{formatEuros(s.montantApresRelance)}</strong>{` pour ces ${s.signesApresRelance} devis signés`}
       </span>
@@ -55,14 +55,14 @@ export default function TableauDeBord({ devis }: { devis: Devis[] }) {
               const taux = m.envoyes ? m.reponses / m.envoyes : 0;
               return (
                 <div key={m.mois} className="colonne">
-                  <span className="petit">{formatPercent(taux)}</span>
+                  <span className="petit">{formatPercent(taux)}</span>{" "}
                   <div className="piste">
                     <div className="barre-v" style={{ height: `${taux * 100}%` }} />
                   </div>
                   <span className="muted petit">
                     {`${m.reponses} sur ${m.envoyes}`}
-                  </span>
-                  <span className="muted petit">{formatMonth(m.mois)}</span>
+                  </span>{" "}
+                  <span className="muted petit">{`${formatMonth(m.mois)} `}</span>
                 </div>
               );
             })}
@@ -75,12 +75,12 @@ export default function TableauDeBord({ devis }: { devis: Devis[] }) {
           <div className="lignes">
             {s.parRelance.map((x) => (
               <div key={x.relances} className="ligne">
-                <span className="petit">{x.relances === 0 ? "Sans relance" : `Après ${pluriel(x.relances, "relance")}`}</span>
+                <span className="petit">{x.relances === 0 ? "Sans relance" : `Après ${pluriel(x.relances, "relance")}`}</span>{" "}
                 <div className="piste-h">
                   <div className="barre-h" style={{ width: `${(x.reponses / maxRelance) * 100}%` }} />
                 </div>
                 <span className="petit">
-                  {`${x.reponses} sur ${s.reponses}`}
+                  {`${x.reponses} sur ${s.reponses} `}
                 </span>
               </div>
             ))}

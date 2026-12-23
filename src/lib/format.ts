@@ -6,8 +6,8 @@ export const formatEuros = (n: number, decimales = 0) =>
 export const formatPercent = (ratio: number) => `${Math.round(ratio * 100)} %`;
 export const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 
-// « yann », « YANN » ou « JeanPierre » saisis trop vite deviennent « Yann » et « Jean Pierre ». Une casse déjà mixte est gardée : McDonald, DeLuca.
-// Dans un nom à moitié en minuscules, « Yann moukoulou », seules les particules le restent.
+// « marc », « MARC » ou « JeanPierre » saisis trop vite deviennent « Marc » et « Jean Pierre ». Une casse déjà mixte est gardée : McDonald, DeLuca.
+// Dans un nom à moitié en minuscules, « Marc delorme », seules les particules le restent.
 const PARTICULES = /^(de|du|des|la|le|les|et|van|von|der|da|di|dos|en|sur|sous|aux?|d'.*|l'.*)$/;
 const uneSeuleCasse = (s: string) => s === s.toLowerCase() || s === s.toUpperCase();
 export function nomPropre(brut: string) {

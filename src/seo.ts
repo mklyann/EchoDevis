@@ -8,7 +8,6 @@ const ORGANISATION = {
   name: "ÉchoDevis",
   url: `${SITE}/`,
   logo: { "@type": "ImageObject", url: `${SITE}/icone-512.png`, width: 512, height: 512 },
-  founder: { "@type": "Person", name: "Yann Moukoulou", url: "https://yannmoukoulou.com" },
 };
 
 const EDITEUR = { "@id": ORGANISATION["@id"] };

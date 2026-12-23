@@ -17,7 +17,7 @@ export default function Sequence({ etapes, legende = "Exemple fictif" }: { etape
       <ol>
         {(etapes ?? EXEMPLE).map((e) => (
           <li key={e.jour} className={e.etat}>
-            <span className="jour">{e.jour}</span>
+            <span className="jour">{e.jour}</span>{" "}
             <div>
               <strong>{e.titre}</strong>
               <p>{e.texte}</p>

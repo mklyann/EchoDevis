@@ -1,4 +1,4 @@
-import { ReactNode, useSyncExternalStore } from "react";
+import { Fragment, ReactNode, useSyncExternalStore } from "react";
 import { connecte } from "../lib/session";
 import Logo from "./Logo";
 import Menu from "./Menu";
@@ -26,9 +26,11 @@ export default function EnTete({ chemin }: { chemin: string }) {
   const session = useSyncExternalStore(suivre, connecte, () => false);
 
   const liens = RUBRIQUES.map(([lien, nom]) => (
-    <a key={lien} href={lien} aria-current={chemin === lien ? "page" : chemin.startsWith(`${lien}/`) ? "true" : undefined}>
-      {nom}
-    </a>
+    <Fragment key={lien}>
+      <a href={lien} aria-current={chemin === lien ? "page" : chemin.startsWith(`${lien}/`) ? "true" : undefined}>
+        {nom}
+      </a>{" "}
+    </Fragment>
   ));
   const compte: ReactNode = <a href="/app">{session ? "Mon espace" : "Se connecter"}</a>;
 

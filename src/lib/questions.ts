@@ -2,6 +2,10 @@
 export const DEUX_TARIFS =
   "Un artisan qui s'abonne directement paiera 19\u00a0€ par mois pour son entreprise. Une agence paiera à partir de 15\u00a0€ par mois pour chaque entreprise cliente dont elle gère les relances, puis fixera elle-même son prix de revente.";
 
+// « À partir de » appelle une explication partout où le prix des agences est détaillé.
+export const A_PARTIR_DE =
+  "«\u00a0À partir de\u00a0» veut dire que 15\u00a0€ est le prix le plus bas prévu. Votre prix exact vous est donné avant toute facturation, et rien n'est facturé sans votre accord.";
+
 // Affichées sur l'accueil et la page des tarifs, qui seule les donne aussi aux moteurs de recherche.
 export const QUESTIONS: [string, string][] = [
   ["Que comprend la phase de test gratuite ?", "Tout l'outil : relances validées ou automatiques, import PDF et CSV, journal, désinscription. La limite est de 20 e-mails de relance par jour et par entreprise, devis d'essai compris."],

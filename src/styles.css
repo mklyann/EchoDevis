@@ -33,7 +33,7 @@
   --surface: #ffffff;
   --bord: #ebe4d8;
   --texte: #0b1b3a;
-  --muted: #5b6377;
+  --muted: #4f586c;
   --accent: #0b1b3a;
   --bouton: var(--or);
   --bouton-texte: var(--marine);
@@ -629,6 +629,32 @@ label.case input {
   max-height: 48px;
   max-width: 200px;
   margin-bottom: 8px;
+}
+
+.libelle {
+  position: relative;
+}
+
+.retour-site {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 24px;
+}
+
+.retour-site nav {
+  display: flex;
+  gap: 20px;
+}
+
+.retour-site nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: inherit;
+  font-size: 15px;
 }
 
 .logo {
@@ -1377,12 +1403,6 @@ label.case input {
   padding: 4px;
 }
 
-@media (min-width: 761px) {
-  .court {
-    display: none;
-  }
-}
-
 /* La recherche se place à côté des onglets. */
 @media (min-width: 1100px) {
   .app > .onglets {
@@ -1892,11 +1912,18 @@ label.case input {
 }
 
 @media (max-width: 760px) {
-  .onglet .large,
-  .courantes .large,
-  .entete .btn .large,
-  .hero .btn .large {
-    display: none;
+  .libelle > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* Le second « content » évite aux lecteurs d'écran d'entendre les deux versions. */
+  .libelle::before {
+    content: attr(data-court);
+    content: attr(data-court) / "";
   }
 
   /* Les actions tiennent sur une ligne, à hauteur de doigt. */
@@ -2797,19 +2824,22 @@ p.encadre {
   color: var(--texte);
 }
 
-/* La capture sort par le bas du bandeau. --coupe tombe entre deux lignes de l'image, le fondu n'en laisse donc aucune à moitié. */
 .tete > .capture {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  align-self: end;
-  margin-bottom: -44px;
 }
 
+/* Une carte entière, ou fermée entre deux éléments de l'image (--coupe). */
 .tete > .capture picture {
+  align-self: center;
   height: var(--coupe);
   overflow: hidden;
-  mask-image: linear-gradient(#000 calc(100% - 14px), transparent);
+  border-radius: 20px;
+}
+
+.tete > .capture:not([style]) img {
+  max-width: 330px;
 }
 
 .tete .capture figcaption {
@@ -3142,8 +3172,11 @@ p.encadre {
   border-top: 2px solid var(--or);
 }
 
-.prix strong {
-  display: block;
+.accueil main .prix p {
+  margin: 0;
+}
+
+.accueil .montant {
   color: var(--texte);
   font-size: clamp(34px, 3.6vw, 48px);
   font-weight: 650;
@@ -3159,6 +3192,28 @@ p.encadre {
   .principale .coches {
     grid-template-columns: 1fr 1fr;
   }
+}
+
+.accueil .deux-prix {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin: 24px 0;
+}
+
+.deux-prix > div {
+  padding-top: 14px;
+  border-top: 1px solid var(--or);
+}
+
+.deux-prix dt {
+  font-weight: 600;
+}
+
+.deux-prix dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
 }
 
 .accueil main .deux-tarifs {

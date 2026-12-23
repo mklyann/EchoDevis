@@ -5,6 +5,7 @@ import { todayIso } from "./lib/dates";
 import TableauDeBord from "./components/TableauDeBord";
 import FileRelances from "./components/FileRelances";
 import Journal from "./components/Journal";
+import Libelle from "./components/Libelle";
 import ListeDevis from "./components/ListeDevis";
 import FormulaireDevis from "./components/FormulaireDevis";
 import ImportDevis from "./components/ImportDevis";
@@ -123,7 +124,7 @@ export default function App({ store, artisan, entete, actions, depart, children 
     ["relances", `À relancer (${file.length})`],
     ["devis", "Devis"],
     ["journal", "Journal"],
-    ["tableau", <>Tableau<span className="large">{"\u00a0de bord"}</span></>],
+    ["tableau", <Libelle long="Tableau de bord" court="Tableau" />],
   ];
 
   return (
@@ -132,10 +133,10 @@ export default function App({ store, artisan, entete, actions, depart, children 
         <div>{entete}</div>
         <div className="actions">
           <button className="btn" onClick={() => setFenetre("devis")}>
-            Nouveau<span className="large">{"\u00a0devis"}</span>
+            <Libelle long="Nouveau devis" court="Nouveau" />
           </button>
           <button className="btn discret" onClick={() => setFenetre("import")}>
-            Importer<span className="large">{"\u00a0des devis"}</span>
+            <Libelle long="Importer des devis" court="Importer" />
           </button>
           {actions}
         </div>

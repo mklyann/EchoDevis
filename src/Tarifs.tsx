@@ -4,7 +4,7 @@ import Faq from "./components/Faq";
 import Page from "./components/Page";
 import Limites from "./components/Limites";
 import { CONTACT, DEMANDE_ACCES } from "./lib/contact";
-import { DEUX_TARIFS, QUESTIONS } from "./lib/questions";
+import { A_PARTIR_DE, DEUX_TARIFS, QUESTIONS } from "./lib/questions";
 import { PLAFOND_JOUR } from "./lib/relances";
 
 const COLONNES = ["Logiciel", "Prix par mois", "Relance par", "Accord du client exigé", "Signature en ligne", "Reprise de devis existants", "Démo sans compte"];
@@ -24,7 +24,7 @@ export default function Tarifs() {
     <Page
       chemin="/tarifs"
       surtitre="Tarifs"
-      titre={<>Gratuit pendant le test, puis 19&nbsp;€ par mois.</>}
+      titre={<>Le prix d'ÉchoDevis&nbsp;: <br />gratuit pendant le test, puis 19&nbsp;€ par mois</>}
       phrase="Un seul prix par entreprise, sans engagement. Rien ne sera facturé sans votre accord."
     >
       <section>
@@ -33,10 +33,13 @@ export default function Tarifs() {
             <h2>Pour un artisan</h2>
             <ol className="prix">
               <li>
-                Pendant le test <strong>Gratuit</strong>
+                <p>Pendant le test</p>
+                <p className="montant">Gratuit</p>
               </li>
               <li>
-                Ensuite <strong>19&nbsp;€</strong> par mois, sans engagement
+                <p>Ensuite</p>
+                <p className="montant">19&nbsp;€</p>
+                <p>par mois, sans engagement</p>
               </li>
             </ol>
             <ul className="coches">
@@ -56,10 +59,13 @@ export default function Tarifs() {
             <h2>Pour une agence</h2>
             <ol className="prix">
               <li>
-                Pendant le pilote <strong>Gratuit</strong>
+                <p>Pendant le pilote</p>
+                <p className="montant">Gratuit</p>
               </li>
               <li>
-                Ensuite, à partir de <strong>15&nbsp;€</strong> par entreprise cliente et par mois
+                <p>Ensuite, à partir de</p>
+                <p className="montant">15&nbsp;€</p>
+                <p>par entreprise cliente et par mois</p>
               </li>
             </ol>
             <ul className="coches">
@@ -74,6 +80,7 @@ export default function Tarifs() {
           </article>
         </div>
         <p className="deux-tarifs">{DEUX_TARIFS}</p>
+        <p className="deux-tarifs">{A_PARTIR_DE}</p>
       </section>
 
       <section>

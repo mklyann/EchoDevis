@@ -35,7 +35,7 @@ React et TypeScript pour l'interface, Supabase (PostgreSQL) pour les données et
 - La signature et le passage du devis en « accepté » se font dans une seule transaction. Ensuite, la base refuse de modifier le devis, son PDF ou la preuve.
 - Un devis sans l'accord du client n'est jamais relancé. L'adresse e-mail du client n'est jamais transmise à Claude.
 
-Les 177 tests Vitest portent surtout sur ce qui ferait du tort à un client : calendrier des relances, consentement, désinscription, signature, import, paiement. D'autres relisent les pages publiques : promesses, titres, liens internes, données structurées, plan du site.
+Les tests Vitest portent surtout sur ce qui ferait du tort à un client : calendrier des relances, consentement, désinscription, signature, import, paiement. D'autres relisent les pages publiques : promesses, titres, liens internes, données structurées, plan du site.
 
 ## Où en est le projet
 
@@ -54,8 +54,6 @@ L'accueil et la démo fonctionnent sans configuration. Pour l'espace connecté, 
 
 Le calendrier des relances est dans `src/lib/relances.ts`, l'envoi du matin dans `api/cron.ts` et les règles d'accès dans `supabase/schema.sql`.
 
-## Auteur
+## Contact et droits
 
-Yann Moukoulou : [portfolio](https://yannmoukoulou.com), [LinkedIn](https://linkedin.com/in/yann-moukoulou)
-
-Musique de la vidéo : Ehrling, « Sommar ». Code publié pour consultation, tous droits réservés.
+[echodevis.fr](https://echodevis.fr), contact@echodevis.fr. Tous droits réservés. Musique de la vidéo : Ehrling, « Sommar ».

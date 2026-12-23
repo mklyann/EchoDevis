@@ -5,7 +5,7 @@ import { ALire } from "./components/Cartes";
 import { PLAFOND } from "./components/Limites";
 import Icone, { NomIcone } from "./components/Icone";
 import Page from "./components/Page";
-import { DEUX_TARIFS } from "./lib/questions";
+import { A_PARTIR_DE } from "./lib/questions";
 
 const SCHEMA: [string, string, NomIcone][] = [
   ["Votre agence", "Gère les devis et les relances de ses clients artisans.", "agence"],
@@ -59,7 +59,7 @@ export default function Agences() {
           {SCHEMA.map(([titre, texte, icone]) => (
             <li key={titre}>
               <Icone nom={icone} />
-              <strong>{titre}</strong>
+              <strong>{titre}</strong>{" "}
               <span className="muted">{texte}</span>
             </li>
           ))}
@@ -82,7 +82,19 @@ export default function Agences() {
       <section className="cote">
         <h2>À partir de 15 € par entreprise cliente et par mois</h2>
         <p>Tarif partenaire prévu après la phase de test. Le pilote est gratuit et sans engagement.</p>
-        <p className="deux-tarifs">{DEUX_TARIFS}</p>
+        <dl className="deux-prix">
+          <div>
+            <dt>Par une agence</dt>
+            <dd className="montant">15&nbsp;€</dd>
+            <dd>au minimum, par mois, pour chaque entreprise cliente dont elle gère les relances</dd>
+          </div>
+          <div>
+            <dt>Par un artisan en direct</dt>
+            <dd className="montant">19&nbsp;€</dd>
+            <dd>par mois, pour sa seule entreprise</dd>
+          </div>
+        </dl>
+        <p>{A_PARTIR_DE}</p>
         <div className="inclus">
           <h3>Ce que le pilote comprend, et ce qu'il ne comprend pas encore</h3>
           <ul>

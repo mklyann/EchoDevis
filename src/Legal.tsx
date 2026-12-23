@@ -15,9 +15,10 @@ const MENTIONS: Section[] = [
   [
     "Éditeur",
     <>
+      <p>Éditeur et responsable de la publication : Yann Moukoulou, personne physique.</p>
+      <p>Le site est édité à titre non professionnel pendant la phase de test. Le numéro SIRET figurera ici dès l'immatriculation.</p>
       <p>
-        ÉchoDevis est un projet personnel de Yann Moukoulou, édité à titre non professionnel. Contact :{" "}
-        <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+        Contact : <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
       </p>
     </>,
   ],
@@ -56,6 +57,7 @@ const CONFIDENTIALITE: Section[] = [
         <li>s'il les joint, les devis en PDF, et pour un devis signé en ligne : le nom du signataire, l'adresse e-mail du client, la date, l'adresse IP et l'empreinte du PDF.</li>
       </ul>
       <p>
+        ÉchoDevis est édité par la personne nommée dans les <a href="/mentions-legales">mentions légales</a>, responsable des données du compte.
         L'artisan est responsable des données de ses clients. ÉchoDevis les traite pour son compte, dans le seul but de relancer un devis
         que le client a lui-même demandé. Un devis enregistré sans l'accord du client pour être recontacté n'est jamais relancé, et
         chaque relance contient un lien qui arrête la séquence.
@@ -284,7 +286,7 @@ const CGU: Section[] = [
     "Droit applicable et contact",
     <>
       <p>
-        Ces conditions suivent le droit français. Si elles changent, la date en haut de cette page est mise à jour. Une question :{" "}
+        L'éditeur du service est nommé dans les <a href="/mentions-legales">mentions légales</a>. Ces conditions suivent le droit français. Si elles changent, la date en haut de cette page est mise à jour. Une question :{" "}
         <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
       </p>
     </>,
@@ -292,14 +294,21 @@ const CGU: Section[] = [
 ];
 
 const TEXTES = {
-  "mentions-legales": { titre: "Mentions légales", phrase: "Éditeur, hébergement et statut du site ÉchoDevis, projet en phase de test.", sections: MENTIONS },
+  "mentions-legales": {
+    titre: "Mentions légales",
+    h1: "Mentions légales d'ÉchoDevis",
+    phrase: "Éditeur, hébergement et statut du site, pendant la phase de test.",
+    sections: MENTIONS,
+  },
   confidentialite: {
     titre: "Confidentialité",
+    h1: "Confidentialité et données personnelles",
     phrase: "Données gardées par ÉchoDevis, prestataires, durée de conservation et droits des artisans et de leurs clients.",
     sections: CONFIDENTIALITE,
   },
   cgu: {
     titre: "Conditions d'utilisation",
+    h1: "Conditions d'utilisation d'ÉchoDevis",
     phrase: (
       <>
         <strong className="badge">En vigueur le 22 décembre 2026</strong>, pour la phase de test d'ÉchoDevis.
@@ -372,14 +381,14 @@ export function Confiance() {
 }
 
 function Legal({ chemin }: { chemin: keyof typeof TEXTES }) {
-  const { titre, phrase, sections } = TEXTES[chemin];
+  const { h1, phrase, sections } = TEXTES[chemin];
   return (
     <Page
       chemin={`/${chemin}`}
       clair
       sansAppel
       surtitre="Informations légales"
-      titre={titre}
+      titre={h1}
       phrase={phrase}
       visuel={
         <div className="moment">

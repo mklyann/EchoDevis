@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Devis, Reglages, Relance, STATUTS, Statut, aRepondu } from "./lib/types";
+import { Brouillons, Devis, Reglages, Relance, STATUTS, Statut, aRepondu } from "./lib/types";
 import { genererDemo } from "./lib/demo";
 import { todayIso } from "./lib/dates";
 import { estDemo } from "./lib/modeles";
 import { cleClient } from "./lib/relances";
+import { estModifie } from "./lib/redaction";
 import type { Envoi, Message } from "./App";
 
 // v3 : la démo n'est gardée que si elle a changé. La v2 l'était dès l'ouverture.
@@ -12,36 +13,41 @@ const KEY = "relance-devis:v3";
 const maintenant = () => new Date().toISOString();
 const marquerDemo = (d: Devis): Devis => (estDemo(d.id) ? d : { ...d, id: `demo-${d.id}` });
 
-export function charger(): Devis[] | null {
+export function charger(): { devis: Devis[]; brouillons: Brouillons } | null {
   try {
     // Une démo commencée un autre jour repart à zéro : ses relances en retard fausseraient les chiffres.
-    const { jour, devis } = JSON.parse(localStorage.getItem(KEY) ?? "null");
+    const { jour, devis, brouillons = {} } = JSON.parse(localStorage.getItem(KEY) ?? "null");
     if (jour !== todayIso() || !Array.isArray(devis)) return null;
-    return devis.filter((d) => typeof d?.id === "string" && Array.isArray(d.relances) && STATUTS.includes(d.statut)).map(marquerDemo);
+    return { devis: devis.filter((d) => typeof d?.id === "string" && Array.isArray(d.relances) && STATUTS.includes(d.statut)).map(marquerDemo), brouillons };
   } catch {
     return null;
   }
 }
 
 // Une démo intacte n'est pas gardée : ce qui est gardé vient toujours d'un changement du visiteur.
-export function garder(devis: Devis[]) {
-  if (JSON.stringify(devis) === JSON.stringify(genererDemo(todayIso()))) localStorage.removeItem(KEY);
-  else localStorage.setItem(KEY, JSON.stringify({ jour: todayIso(), devis }));
+export function garder(devis: Devis[], messages: Brouillons) {
+  const brouillons = Object.fromEntries(Object.entries(messages).filter(([, b]) => b && estModifie(b)));
+  if (!Object.keys(brouillons).length && JSON.stringify(devis) === JSON.stringify(genererDemo(todayIso()))) localStorage.removeItem(KEY);
+  else localStorage.setItem(KEY, JSON.stringify({ jour: todayIso(), devis, brouillons }));
 }
 
 export function useDevis() {
   // Des changements faits plus tôt sont encore là : la démo le signale.
   const [reprise, setReprise] = useState(() => charger() !== null);
-  const [devis, setDevis] = useState<Devis[]>(() => charger() ?? genererDemo(todayIso()));
+  const [devis, setDevis] = useState<Devis[]>(() => charger()?.devis ?? genererDemo(todayIso()));
+  const [brouillons, setBrouillons] = useState<Brouillons>(() => charger()?.brouillons ?? {});
 
-  useEffect(() => garder(devis), [devis]);
+  useEffect(() => garder(devis, brouillons), [devis, brouillons]);
 
   // Une désinscription faite dans un autre onglet se voit tout de suite ici.
   useEffect(() => {
     const relire = (e: StorageEvent) => {
       if (e.key !== KEY) return;
-      setDevis(charger() ?? genererDemo(todayIso()));
-      if (!e.newValue) setReprise(false);
+      const garde = charger();
+      setDevis(garde?.devis ?? genererDemo(todayIso()));
+      // Un message modifié ici mais absent de ce qui est gardé vient d'être envoyé dans l'autre onglet.
+      setBrouillons((ici) => (garde ? { ...Object.fromEntries(Object.entries(ici).filter(([, b]) => !b || !estModifie(b))), ...garde.brouillons } : {}));
+      if (!garde) setReprise(false);
     };
     addEventListener("storage", relire);
     return () => removeEventListener("storage", relire);
@@ -51,6 +57,8 @@ export function useDevis() {
 
   return {
     devis,
+    brouillons,
+    setBrouillons,
     reprise,
     ajouter: (devis: Devis[]) => setDevis((list) => [...devis.map(marquerDemo), ...list]),
     envoiAuto: false,
@@ -79,6 +87,7 @@ export function useDevis() {
       }),
     reinitialiser: () => {
       setDevis(genererDemo(todayIso()));
+      setBrouillons({});
       setReprise(false);
     },
   };

@@ -1,5 +1,5 @@
-import { ReactNode, useEffect, useState } from "react";
-import { AlerteEnvoyee, Artisan, Devis, Reglages, Relance, STATUT_LABELS, Statut } from "./lib/types";
+import { Dispatch, ReactNode, SetStateAction, useEffect, useState } from "react";
+import { AlerteEnvoyee, Artisan, Brouillons, Devis, Reglages, Relance, STATUT_LABELS, Statut } from "./lib/types";
 import { PLAFOND_JOUR, aTraiter, echeances, envoisDuJour } from "./lib/relances";
 import { todayIso } from "./lib/dates";
 import TableauDeBord from "./components/TableauDeBord";
@@ -25,6 +25,9 @@ export type Store = {
   devis: Devis[];
   // Sans devis : elles n'apparaissent que dans le journal.
   alertesTest?: AlerteEnvoyee[];
+  // Les messages en cours, gardés d'un onglet à l'autre.
+  brouillons: Brouillons;
+  setBrouillons: Dispatch<SetStateAction<Brouillons>>;
   ajouter: (devis: Devis[]) => Ecriture;
   relancer: (id: string, relance: Relance) => Ecriture;
   annulerRelance: (id: string, date: string) => Ecriture;
@@ -160,6 +163,8 @@ export default function App({ store, artisan, entete, actions, depart, children 
             recherche={recherche}
             onRecherche={setRecherche}
             artisan={artisan}
+            brouillons={store.brouillons}
+            setBrouillons={store.setBrouillons}
             onRelance={(id, r) => faire(store.relancer(id, r), id, "relance marquée comme envoyée", () => store.annulerRelance(id, r.date))}
             onStatut={changerStatut}
             onArret={(id) => regler(id, { nePasRelancer: true })}

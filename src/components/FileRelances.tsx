@@ -1,15 +1,15 @@
-import { useState } from "react";
-import { Artisan, Brouillon, Devis, Relance, Statut } from "../lib/types";
+import { Dispatch, SetStateAction, useCallback, useRef, useState } from "react";
+import { Artisan, BrouillonOuvert, Brouillons, Devis, Relance, Statut } from "../lib/types";
 import { Action, Echeance, PLAFOND_JOUR, departAutomatique } from "../lib/relances";
 import type { Message } from "../App";
 import { addDays, formatDate } from "../lib/dates";
 import { formatEuros, nomClient, pluriel, villePropre } from "../lib/format";
 import { avecLiens, estDemo, lienDesinscription, mailto, sansLiens } from "../lib/modeles";
-import { redigerRelance } from "../lib/redaction";
+import { estModifie, redigerRelance } from "../lib/redaction";
 import { correspond } from "../lib/recherche";
 import { useConfirmation } from "./Confirmation";
 import Menu from "./Menu";
-import Recherche from "./Recherche";
+import Recherche, { SansResultat } from "./Recherche";
 
 type Props = {
   file: { devis: Devis; action: Action }[];
@@ -18,6 +18,8 @@ type Props = {
   recherche: string;
   onRecherche: (recherche: string) => void;
   artisan: Artisan;
+  brouillons: Brouillons;
+  setBrouillons: Dispatch<SetStateAction<Brouillons>>;
   onRelance: (id: string, relance: Relance) => void;
   onStatut: (id: string, statut: Statut) => void;
   onArret: (id: string) => void;
@@ -28,26 +30,42 @@ type Props = {
   onEnvoi: (id: string, message?: Message) => Promise<boolean>;
 };
 
-export default function FileRelances({ file: toutes, aVenir: suite, today, recherche, onRecherche, artisan, onRelance, onStatut, onArret, envois, onSimulerPlafond, envoiAuto, onEnvoi }: Props) {
+// Un message par relance : celui de la deuxième ne reprend pas celui de la première.
+const cle = (d: Devis) => `${d.id}/${d.relances.length + 1}`;
+const ouvert = (b?: BrouillonOuvert | null) => b === null || b?.ferme === false;
+
+export default function FileRelances({ file: toutes, aVenir: suite, today, recherche, onRecherche, artisan, brouillons, setBrouillons, onRelance, onStatut, onArret, envois, onSimulerPlafond, envoiAuto, onEnvoi }: Props) {
   const file = toutes.filter((x) => correspond(x.devis, recherche));
   const aVenir = suite.filter((x) => correspond(x.devis, recherche));
-  // null : rédaction en cours
-  const [brouillons, setBrouillons] = useState<Record<string, Brouillon | null>>({});
-
   const [envoi, setEnvoi] = useState("");
   const { fenetre, confirmer } = useConfirmation();
   const [copie, setCopie] = useState<{ id: string; ok: boolean } | null>(null);
 
+  // Le message qu'on vient d'ouvrir se montre par le haut : le nom du client, l'objet, puis la salutation.
+  const demande = useRef("");
+  const montrer = useCallback((e: HTMLElement | null) => {
+    if (e?.dataset.cle !== demande.current) return;
+    demande.current = "";
+    e.focus({ preventScroll: true });
+    e.closest("li")!.scrollIntoView();
+  }, []);
+
+  const modifier = (k: string, valeurs: Partial<BrouillonOuvert>) => setBrouillons((all) => ({ ...all, [k]: { ...all[k]!, ...valeurs } }));
+
   function preparer(items: typeof file) {
     for (const { devis, action } of items) {
-      if (action.type !== "relance" || devis.id in brouillons) continue;
-      setBrouillons((all) => ({ ...all, [devis.id]: null }));
-      redigerRelance(devis, action.numero, artisan).then((b) => setBrouillons((all) => ({ ...all, [devis.id]: { ...b, texte: sansLiens(b.texte, devis.id) } })));
+      const k = cle(devis);
+      if (action.type !== "relance" || brouillons[k] === null) continue;
+      if (brouillons[k]) {
+        modifier(k, { ferme: false });
+        continue;
+      }
+      setBrouillons((all) => ({ ...all, [k]: null }));
+      redigerRelance(devis, action.numero, artisan).then(({ objet, texte, source }) => {
+        const modele = { objet, texte: sansLiens(texte, devis.id) };
+        setBrouillons((all) => ({ ...all, [k]: { ...modele, source, modele, ferme: false } }));
+      });
     }
-  }
-
-  function modifier(id: string, champ: "objet" | "texte", valeur: string) {
-    setBrouillons((all) => ({ ...all, [id]: { ...all[id]!, [champ]: valeur } }));
   }
 
   async function copier(id: string, texte: string) {
@@ -56,16 +74,16 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
     setTimeout(() => setCopie((c) => (c?.id === id ? null : c)), 2000);
   }
 
-  const oublier = (id: string) => setBrouillons(({ [id]: _, ...reste }) => reste);
+  const oublier = (k: string) => setBrouillons(({ [k]: _, ...reste }) => reste);
 
   function envoyee(devis: Devis, message: Message) {
     onRelance(devis.id, { date: today, ...message });
-    oublier(devis.id);
+    oublier(cle(devis));
   }
 
-  async function envoyer(id: string, message?: Message) {
-    setEnvoi(id);
-    if (await onEnvoi(id, message)) oublier(id);
+  async function envoyer(devis: Devis, message?: Message) {
+    setEnvoi(devis.id);
+    if (await onEnvoi(devis.id, message)) oublier(cle(devis));
     setEnvoi("");
   }
 
@@ -80,13 +98,12 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
           <Recherche valeur={recherche} onChange={onRecherche} />
         </div>
       )}
-      {file.length === 0 && (
-        <p className="vide">
-          {toutes.length > 0
-            ? "Aucun devis à relancer aujourd'hui ne correspond à cette recherche."
-            : "Aucun devis à relancer aujourd'hui. Quand vous ajoutez un devis, sa première relance arrive le lendemain de son envoi."}
-        </p>
+      {file.length === 0 && toutes.length > 0 && (
+        <SansResultat quoi="Aucune relance du jour" recherche={recherche} onRecherche={onRecherche}>
+          Ce devis n'a peut-être rien à envoyer aujourd'hui : regardez aussi l'onglet Devis.
+        </SansResultat>
       )}
+      {toutes.length === 0 && <p className="vide">Aucun devis à relancer aujourd'hui. Quand vous ajoutez un devis, sa première relance arrive le lendemain de son envoi.</p>}
       {file.length > 0 && (
         <div className="barre">
           <p>
@@ -103,7 +120,7 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
               )}
             </span>
           </p>
-          <button className="btn" onClick={() => preparer(file)} disabled={relances.every((x) => x.devis.id in brouillons)}>
+          <button className="btn" onClick={() => preparer(file)} disabled={relances.every((x) => ouvert(brouillons[cle(x.devis)]))}>
             Préparer toutes les relances
           </button>
         </div>
@@ -111,7 +128,9 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
 
       <ul className="file">
         {file.map(({ devis, action }) => {
-          const b = brouillons[devis.id];
+          const k = cle(devis);
+          const garde = brouillons[k];
+          const b = ouvert(garde) ? garde : undefined;
           // Le brouillon affiché n'a pas de lien : ils s'ajoutent à ce qui est vraiment envoyé ou copié.
           const message = b && { objet: b.objet, texte: avecLiens(b.texte, devis) };
           return (
@@ -146,7 +165,7 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
               </div>
 
               {b && message && (
-                <div className="brouillon">
+                <div className="brouillon" ref={montrer} data-cle={k} tabIndex={-1} role="group" aria-label={`Message pour ${nomClient(devis)}`}>
                   <p>
                     À {devis.client.email}.{" "}
                     <strong>{envoiAuto ? `Envoi automatique prévu ${departAutomatique(new Date())}, avec un texte rédigé à ce moment-là.` : "Envoyée uniquement après votre validation."}</strong>
@@ -154,12 +173,22 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
                   </p>
                   <label>
                     Objet
-                    <input value={b.objet} onChange={(e) => modifier(devis.id, "objet", e.target.value)} />
+                    <textarea rows={2} value={b.objet} onChange={(e) => modifier(k, { objet: e.target.value.replace(/\s*\n\s*/g, " ") })} />
                   </label>
                   <label>
                     Message
-                    <textarea rows={15} value={b.texte} onChange={(e) => modifier(devis.id, "texte", e.target.value)} />
+                    <textarea rows={15} value={b.texte} onChange={(e) => modifier(k, { texte: e.target.value })} />
                   </label>
+                  <p className="petit" role="status">
+                    {estModifie(b) && (
+                      <>
+                        {estDemo(devis.id) && "Changements gardés dans ce navigateur. "}
+                        <button className="lien" onClick={() => modifier(k, b.modele)}>
+                          Revenir au texte proposé
+                        </button>
+                      </>
+                    )}
+                  </p>
                   <p className="petit">
                     Lien de désinscription ajouté à la fin du message, à l'envoi. Il fonctionne dans l'e-mail que reçoit le client, pas dans cet aperçu.
                   </p>
@@ -205,10 +234,19 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
                   </button>
                 ) : message ? (
                   <>
+                    <button
+                      className="btn discret"
+                      onClick={(e) => {
+                        e.currentTarget.closest("li")!.scrollIntoView();
+                        modifier(k, { ferme: true });
+                      }}
+                    >
+                      Fermer
+                    </button>
                     <button className="btn discret" disabled={!!envoi} onClick={() => envoyee(devis, message)}>
                       Marquer comme envoyée
                     </button>
-                    <button className="btn" disabled={!!envoi || complet} onClick={() => envoyer(devis.id, message)}>
+                    <button className="btn" disabled={!!envoi || complet} onClick={() => envoyer(devis, message)}>
                       {envoi === devis.id ? "Envoi..." : "Valider et envoyer"}
                     </button>
                   </>
@@ -223,15 +261,22 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
                             titre: "Envoyer la relance maintenant ?",
                             texte: `La relance ${action.numero} sur 3 du devis ${devis.numero} sera envoyée immédiatement à ${nomClient(devis)}, ${devis.client.email}, avec le texte de l'envoi automatique. Un e-mail envoyé ne peut pas être annulé.`,
                             action: "Envoyer maintenant",
-                            onConfirmer: () => envoyer(devis.id),
+                            onConfirmer: () => envoyer(devis),
                           })
                         }
                       >
                         {envoi === devis.id ? "Envoi..." : "Envoyer maintenant"}
                       </button>
                     )}
-                    <button className="btn" onClick={() => preparer([{ devis, action }])} disabled={b === null}>
-                      {b === null ? "Rédaction..." : "Préparer la relance"}
+                    <button
+                      className="btn"
+                      onClick={() => {
+                        demande.current = k;
+                        preparer([{ devis, action }]);
+                      }}
+                      disabled={b === null}
+                    >
+                      {b === null ? "Rédaction..." : garde ? "Reprendre la relance" : "Préparer la relance"}
                     </button>
                   </>
                 )}

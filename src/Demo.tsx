@@ -18,7 +18,7 @@ export default function Demo() {
   const [panneau, setPanneau] = useState<"sequence" | "apercu" | null>(LIEN.get("vue") === "apercu" ? "apercu" : null);
 
   return (
-    // Une nouvelle clé remonte l'application : recherche, onglet et brouillons repartent aussi à zéro.
+    // Une nouvelle clé remonte l'application : recherche et onglet repartent aussi à zéro.
     <App
       key={partie}
       depart={partie ? undefined : { vue: LIEN.get("vue"), recherche: LIEN.get("q") }}
@@ -35,11 +35,11 @@ export default function Demo() {
           </div>
           <h1>{`Démo : ${ARTISAN_DEMO.entreprise}`}</h1>
           <p className="muted">
-            Données fictives, sans compte.{store.reprise && " Vos changements d'aujourd'hui ont été gardés."}{" "}
+            Données fictives, sans compte.{store.reprise && " Changements gardés dans ce navigateur."}{" "}
             <button className="lien" onClick={() =>
                 confirmer({
                   titre: "Réinitialiser la démo ?",
-                  texte: "Vos changements dans la démo seront effacés et les devis fictifs d'origine reviendront.",
+                  texte: "Vos changements dans la démo, messages compris, seront effacés et les devis fictifs d'origine reviendront.",
                   action: "Réinitialiser",
                   onConfirmer: () => {
                     store.reinitialiser();

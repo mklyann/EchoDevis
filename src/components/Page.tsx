@@ -57,7 +57,7 @@ export default function Page({ chemin, surtitre, titre, phrase, icone, clair, ac
                 <a href="/">Accueil</a>
                 {fil.map(([lien, nom]) => (
                   <Fragment key={lien}>
-                    <span aria-hidden="true">/</span>
+                    {" "}
                     {lien === chemin ? (
                       <span className="surtitre" aria-current="page">
                         {icone && <Icone nom={icone} />}

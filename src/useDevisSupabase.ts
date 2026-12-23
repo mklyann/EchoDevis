@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { SupabaseClient } from "@supabase/supabase-js";
-import { AlerteEnvoyee, Devis, Reglages, Relance, Statut, aRepondu } from "./lib/types";
+import { AlerteEnvoyee, Brouillons, Devis, Reglages, Relance, Statut, aRepondu } from "./lib/types";
 import { ERREUR_BASE, Entreprise, LigneDevis, versDevis, versLigne } from "./lib/db";
 import { todayIso } from "./lib/dates";
 import { avecSignatures } from "./lib/signature";
@@ -30,6 +30,7 @@ const enBase64 = (fichier: File) =>
 export function useDevisSupabase(db: SupabaseClient, { id: entrepriseId, envoi_auto, email_reponse }: Entreprise): Store & { erreur: string } {
   const [devis, setDevis] = useState<Devis[]>([]);
   const [erreur, setErreur] = useState("");
+  const [brouillons, setBrouillons] = useState<Brouillons>({});
   const [alertesTest, setAlertesTest] = useState<AlerteEnvoyee[]>([]);
 
   // shortcut: l'API renvoie 1000 lignes au plus, paginer quand une entreprise approche ce nombre de devis.
@@ -64,6 +65,8 @@ export function useDevisSupabase(db: SupabaseClient, { id: entrepriseId, envoi_a
   return {
     devis,
     alertesTest,
+    brouillons,
+    setBrouillons,
     erreur,
     ajouter: (devis: Devis[]) => ecrire(db.from("devis").insert(devis.map((d) => versLigne(d, entrepriseId)))),
     relancer: (id: string, r: Relance) => ecrire(db.from("relances").insert({ devis_id: id, ...r })),

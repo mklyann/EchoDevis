@@ -10,7 +10,7 @@ import { correspond } from "../lib/recherche";
 import { useConfirmation } from "./Confirmation";
 import Menu from "./Menu";
 import { PAGE } from "./Journal";
-import Recherche from "./Recherche";
+import Recherche, { SansResultat } from "./Recherche";
 
 const options = STATUTS.map((s) => (
   <option key={s} value={s}>
@@ -173,7 +173,10 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
             ))}
           </tbody>
         </table>
-        {visibles.length === 0 && <p className="vide">{devis.some((d) => !d.supprimeLe) ? "Aucun devis ne correspond à cette recherche." : "Aucun devis. Ajoutez le premier avec « Nouveau devis », ou importez un PDF ou un fichier CSV."}</p>}
+        {visibles.length === 0 && recherche.trim() && (
+          <SansResultat quoi={filtre === "tous" ? "Aucun devis" : "Aucun devis avec ce statut"} recherche={recherche} onRecherche={onRecherche} />
+        )}
+        {visibles.length === 0 && !recherche.trim() && <p className="vide">{devis.some((d) => !d.supprimeLe) ? "Aucun devis avec ce statut." : "Aucun devis. Ajoutez le premier avec « Nouveau devis », ou importez un PDF ou un fichier CSV."}</p>}
       </div>
       {visibles.length > nombre && (
         <button className="btn discret suite" onClick={() => setNombre(nombre + PAGE)}>

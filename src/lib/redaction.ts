@@ -1,5 +1,7 @@
-import { Artisan, Brouillon, Devis } from "./types.js";
+import { Artisan, Brouillon, BrouillonOuvert, Devis } from "./types.js";
 import { avecLiens, relanceModele } from "./modeles.js";
+
+export const estModifie = ({ objet, texte, modele }: BrouillonOuvert) => objet !== modele.objet || texte !== modele.texte;
 
 // Demande la relance à la fonction serveur (Claude). Sans clé API ou hors ligne, on garde le modèle local.
 export async function redigerRelance(devis: Devis, numero: number, artisan: Artisan): Promise<Brouillon> {

@@ -3,7 +3,7 @@ import { AlerteEnvoyee, Devis } from "../lib/types";
 import { todayIso } from "../lib/dates";
 import { COLONNES, journal, journalCsv, ligne } from "../lib/journal";
 import { correspond } from "../lib/recherche";
-import Recherche from "./Recherche";
+import Recherche, { SansResultat } from "./Recherche";
 
 // Lignes affichées à la fois, ici et dans la liste des devis.
 export const PAGE = 30;
@@ -36,7 +36,9 @@ export default function Journal({ devis, alertesTest, recherche, onRecherche }: 
         )}
       </div>
       <p className="muted">Du plus récent au plus ancien. Aucune relance n'est adressée à un client qui a répondu, qui s'est désinscrit ou qui n'a pas donné son accord.</p>
-      {entrees.length === 0 ? (
+      {entrees.length === 0 && recherche.trim() ? (
+        <SansResultat quoi={type === "tous" ? "Aucune ligne du journal" : "Aucune ligne de ce type"} recherche={recherche} onRecherche={onRecherche} />
+      ) : entrees.length === 0 ? (
         <p className="vide">{devis.length ? "Rien à afficher pour ce choix." : "Le journal se remplit dès la première relance."}</p>
       ) : (
         <table className="empilable fiches journal">

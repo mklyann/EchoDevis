@@ -77,8 +77,8 @@ export default function FormulaireDevis({ numero, existants, lus, onValider, onA
           Le client accepte d'être recontacté par e-mail au sujet de ce devis
         </label>
         <p className="muted petit">Sans cet accord, le devis est suivi mais ÉchoDevis ne le relancera jamais.</p>
-        <div role="alert">{erreur && <p className="erreur">{erreur}</p>}</div>
         <div className="boutons">
+          <div role="alert">{erreur && <p className="erreur">{erreur}</p>}</div>
           <button type="button" className="btn discret" onClick={onAnnuler}>
             Annuler
           </button>

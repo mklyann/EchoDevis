@@ -172,24 +172,29 @@ textarea:focus {
   color: var(--accent);
 }
 
-/* Au doigt, un lien dans une phrase se touche sur 44 px sans écarter les lignes. */
-@media (max-width: 1023px), (pointer: coarse) {
-  :where(:is(main, .bandeau-demo, .etroit, .apercu, .modale, .sequence, .app > p) a:not(.btn)):where(:is(p, li, dd, td) a) {
-    /* Au-dessus du texte voisin, sinon la ligne d'après recouvre la zone. */
-    position: relative;
-    padding-block: 16px;
-  }
+/* Un lien dans une phrase se touche ou se clique sur 44 px de haut, sans écarter les lignes. */
+:where(:is(main, .bandeau-demo, .etroit, .apercu, .modale, .sequence, .app > p) a:not(.btn)):where(:is(p, li, dd, td) a) {
+  /* Au-dessus du texte voisin, sinon la ligne d'après recouvre la zone. */
+  position: relative;
+  padding-block: calc(23px - 0.6em);
+}
 
+/* Au clavier, le contour reste au ras du texte. */
+:where(:is(p, li, dd, td) a:not(.btn)):focus-visible {
+  padding-block: 0;
+}
+
+/* Des liens l'un sous l'autre : chacun sa ligne de 44 px. */
+.moment li a {
+  display: inline-block;
+  padding-block: 10px;
+}
+
+@media (max-width: 1023px), (pointer: coarse) {
   .sequence summary {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-  }
-
-  /* Des liens l'un sous l'autre : chacun sa ligne de 44 px. */
-  .moment li a {
-    display: inline-block;
-    padding-block: 10px;
   }
 
   .comparatif td:first-child {
@@ -338,6 +343,10 @@ video::-webkit-media-controls-panel {
   color: var(--muted);
 }
 
+.vide .btn {
+  margin-top: 16px;
+}
+
 .file {
   list-style: none;
   margin: 0;
@@ -411,6 +420,15 @@ video::-webkit-media-controls-panel {
 
 .retard {
   color: var(--alerte);
+}
+
+.brouillon:focus {
+  outline: none;
+}
+
+/* Le message se lit en entier, sans second défilement. rows sert aux navigateurs qui ne connaissent pas field-sizing. */
+.brouillon textarea {
+  field-sizing: content;
 }
 
 .brouillon {
@@ -1101,12 +1119,38 @@ label.case input {
 }
 
 .modale {
+  --marge: 30px;
   border: 0;
   border-radius: 28px;
-  padding: 30px;
+  padding: var(--marge);
   box-shadow: 0 30px 80px -20px rgba(11, 27, 58, 0.5);
   width: min(560px, calc(100% - 32px));
   color: inherit;
+}
+
+/* Le pied reste à portée de main quand le formulaire dépasse l'écran. */
+.modale:has(input) {
+  max-height: calc(100dvh - 24px);
+  overscroll-behavior: contain;
+  scroll-padding-bottom: 110px;
+}
+
+.modale:has(input) .boutons {
+  position: sticky;
+  z-index: 1;
+  bottom: calc(-1 * var(--marge));
+  margin: 14px calc(-1 * var(--marge)) calc(-1 * var(--marge));
+  padding: 14px var(--marge) 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--bord);
+}
+
+.modale .boutons [role="alert"] {
+  flex: 1 0 100%;
+}
+
+.modale .boutons [role="alert"]:empty {
+  margin-bottom: -8px;
 }
 
 .modale::backdrop {
@@ -1972,7 +2016,7 @@ label.case input {
   }
 
   .modale {
-    padding: 22px;
+    --marge: 22px;
   }
 }
 
@@ -2933,14 +2977,29 @@ p.encadre {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 10px;
-  margin-bottom: 14px;
+  margin: 0 0 14px -22px;
   font-size: 15px;
+  /* La barre qui se retrouverait seule en début de ligne tombe dans la marge, et n'est pas dessinée. */
+  clip-path: inset(-6px -6px -6px 16px);
+}
+
+.fil > * {
+  position: relative;
+  margin-left: 22px;
+}
+
+.fil > * + *::before {
+  content: "/";
+  content: "/" / "";
+  position: absolute;
+  left: -14px;
+  color: var(--muted);
+  font-weight: 400;
 }
 
 .fil .surtitre {
   gap: 8px;
-  margin: 0;
+  margin: 0 0 0 22px;
 }
 
 .fil a {

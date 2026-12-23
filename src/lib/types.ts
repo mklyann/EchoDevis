@@ -77,3 +77,8 @@ export type Brouillon = {
   texte: string;
   source: "claude" | "modele";
 };
+
+// Un message ouvert dans la file. modele : le texte proposé, pour savoir s'il a été changé et pouvoir y revenir.
+export type BrouillonOuvert = Brouillon & { modele: Pick<Brouillon, "objet" | "texte">; ferme: boolean };
+// Une entrée par relance. null : rédaction en cours.
+export type Brouillons = Record<string, BrouillonOuvert | null>;

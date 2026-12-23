@@ -5,7 +5,7 @@ import Page from "./components/Page";
 import Limites from "./components/Limites";
 import Preuves from "./components/Preuves";
 import { CONTACT, DEMANDE_ACCES } from "./lib/contact";
-import { QUESTIONS } from "./lib/questions";
+import { DEUX_TARIFS, QUESTIONS } from "./lib/questions";
 import { PLAFOND_JOUR } from "./lib/relances";
 
 const COLONNES = ["Logiciel", "Prix par mois", "Relance par", "Accord du client exigé", "Signature en ligne", "Reprise de devis existants", "Démo sans compte"];
@@ -60,7 +60,7 @@ export default function Tarifs() {
             </p>
             <p>Un seul prix par entreprise, sans engagement.</p>
             <ul className="coches encadre">
-              <li>Relances validées ou automatiques</li>
+              <li>Envoi validé ou automatique</li>
               <li>Import PDF et CSV</li>
               <li>Journal</li>
               <li>Désinscription</li>
@@ -72,20 +72,21 @@ export default function Tarifs() {
           <article className="bloc">
             <h2>Pour les agences</h2>
             <p className="montant">
-              <small>À partir de</small> 15&nbsp;€ <small>par client et par mois</small>
+              <small>À partir de</small> 15&nbsp;€ <small>par entreprise cliente et par mois</small>
             </p>
             <p>Tarif partenaire prévu après la phase de test. Le pilote est gratuit et sans engagement.</p>
             <ul className="coches encadre">
-              <li>Un seul compte pour votre agence</li>
-              <li>5 entreprises au plus pendant le test</li>
-              <li>Leur nom, leur logo, leur couleur</li>
-              <li>Pas de facturation pendant le pilote</li>
+              <li>Un compte pour l'agence</li>
+              <li>5 entreprises au plus en test</li>
+              <li>Leur nom, logo et couleur</li>
+              <li>Pilote sans facturation</li>
             </ul>
             <a className="btn discret" href="/agences">
               Voir l'offre pour les agences
             </a>
           </article>
         </div>
+        <p className="encadre deux-tarifs">{DEUX_TARIFS}</p>
       </section>
 
       <section>

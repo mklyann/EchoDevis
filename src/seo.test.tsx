@@ -5,6 +5,7 @@ import { INTROUVABLE, PAGES } from "./pages";
 import { ROUTES, ouvrir } from "./routes";
 import { PUBLIQUES, ROBOTS, SITEMAP, donnees, metadonnees } from "./seo";
 import { GUIDES } from "./lib/guides";
+import { DEUX_TARIFS } from "./lib/questions";
 
 const SITE = "https://echodevis.fr";
 const ANCIENNE = /relance-devis-inky|vercel\.app|www\.echodevis/;
@@ -83,8 +84,13 @@ describe.each(PUBLIQUES)("%s", (chemin, page) => {
   });
 });
 
-it("n'annonce aux agences que leur tarif", () => {
-  expect(new Set(html["/agences"].match(/\d+\s€(?= par)/g))).toEqual(new Set(["15 €"]));
+it("nomme chaque tarif sur la page des agences, et explique les deux au même endroit", () => {
+  expect(html["/tarifs"]).toContain(DEUX_TARIFS.replace(/'/g, "&#x27;"));
+  const agences = html["/agences"].replace(/&#x27;/g, "'");
+  expect(agences).toContain(DEUX_TARIFS);
+  const reste = agences.replace(DEUX_TARIFS, "");
+  expect(reste).not.toMatch(/19\s€/);
+  expect(reste.match(/15\s€[^<.]*/g)).toEqual(Array(2).fill("15 € par entreprise cliente et par mois"));
 });
 
 it("n'utilise jamais deux fois le même titre ni la même description", () => {

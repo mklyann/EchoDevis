@@ -133,8 +133,8 @@ const CONFIANCE: Section[] = [
         Chaque relance se termine par un lien personnel. La page s'ouvre au nom de votre entreprise et le client confirme, pour ce devis ou pour
         tous. Ouvrir le lien ne suffit pas : certains antivirus ouvrent les liens tout seuls et le désinscriraient sans lui.
       </p>
-      <Capture nom="desinscription">
-        <a href="/demo/desinscription?d=demo-simulation">Essayer la page de désinscription</a>
+      <Capture nom="desinscription" lien="/demo/desinscription?d=demo-simulation">
+        Essayer la page de désinscription
       </Capture>
     </>,
     "arret",
@@ -159,8 +159,8 @@ const CONFIANCE: Section[] = [
         notamment sur l'information due aux particuliers, qui ont en principe{" "}
         <a href="https://www.dev-ix.fr/guides/droit-de-retractation-travaux">14 jours pour changer d'avis</a>.
       </p>
-      <Capture nom="signature">
-        <a href="/demo?vue=apercu">Ouvrir la page de signature</a>
+      <Capture nom="signature" lien="/demo?vue=apercu">
+        Ouvrir la page de signature
       </Capture>
     </>,
     "signature",

@@ -26,14 +26,14 @@ export function courrielHtml(marque: Marque, texte: string, lien: string, signer
   const corps = texte
     .split("\n")
     .map((l) => {
-      if (l.endsWith(lien)) return `<a href="${echapper(lien)}" style="color:#555555">Se désinscrire</a>`;
-      if (signer && l.endsWith(signer)) return `<a href="${echapper(signer)}" style="display:inline-block;padding:12px 18px;border-radius:6px;background:${couleur};color:${texteSur(couleur)};font-weight:bold;text-decoration:none">Lire et signer le devis</a>`;
+      if (l.endsWith(lien)) return `<a href="${echapper(lien)}" style="display:inline-block;padding:10px 0;color:#555555">Se désinscrire</a>`;
+      if (signer && l.endsWith(signer)) return `<a href="${echapper(signer)}" style="display:inline-block;padding:14px 18px;border-radius:6px;background:${couleur};color:${texteSur(couleur)};font-weight:bold;text-decoration:none">Lire et signer le devis</a>`;
       return echapper(l);
     })
     .join("<br>");
   return `<!doctype html>
 <html lang="fr">
-<body style="margin:0;padding:20px;background:#f3f3f3;color:#1c1c1c;font:16px/1.5 Arial,sans-serif">
+<body style="margin:0;padding:12px;background:#f3f3f3;color:#1c1c1c;font:16px/1.5 Arial,sans-serif">
 <div style="max-width:560px;margin:0 auto;background:#ffffff;border-top:8px solid ${couleur};padding:24px">
 ${entete(marque)}
 <p style="margin:24px 0 0">${corps}</p>
@@ -78,7 +78,7 @@ function corpsClient(marque: Marque, contenu: string) {
 .arret .bas { margin: 0; text-align: center; font-size: 15px; color: #555555; }
 .arret .picto { display: block; margin-bottom: 14px; }
 .arret h1 { font: 700 26px/1.25 system-ui, sans-serif; margin: 0 0 10px; }
-.arret a { color: inherit; }
+.arret a { color: inherit; padding-block: 12px; }
 .arret p { margin: 0 0 20px; }
 .arret form { display: grid; gap: 16px; justify-items: start; margin-bottom: 20px; }
 .arret button { font: inherit; min-height: 48px; padding: 10px 18px; border: 1px solid #767676; border-radius: 12px; background: #ffffff; color: #1c1c1c; text-align: left; cursor: pointer; }
@@ -106,6 +106,12 @@ function corpsClient(marque: Marque, contenu: string) {
 .arret .empreinte { overflow-wrap: anywhere; }
 .arret dd.empreinte { font-size: 15px; font-weight: 400; }
 .arret .petit { font-size: 15px; color: #444444; }
+@media (max-width: 600px) {
+  .arret { padding: 10px 8px 16px; }
+  .arret .marque { padding: 16px; }
+  .arret .contenu { padding: 20px 16px 4px; }
+  .arret .petit, .arret dt, .arret dd.empreinte, .arret .bas { font-size: 16px; }
+}
 .arret button:focus-visible, .arret input:focus-visible, .arret a:focus-visible { outline: 3px solid #1c1c1c; outline-offset: 2px; }
 </style>
 <main class="arret"><div><div class="marque">${marque.nom ? entete(marque) : NOTRE_MARQUE}</div><div class="contenu">${contenu}</div></div><p class="bas">${marque.nom ? echapper(marque.nom) : "ÉchoDevis"}</p></main>`;

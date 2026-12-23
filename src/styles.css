@@ -172,6 +172,26 @@ textarea:focus {
   color: var(--accent);
 }
 
+/* Au doigt, un lien dans une phrase se touche sur 44 px sans écarter les lignes. */
+@media (max-width: 1023px), (pointer: coarse) {
+  :where(:is(main, .bandeau-demo, .etroit, .apercu) :is(p, li, dd, td) a:not(.btn)) {
+    padding-block: 14px;
+  }
+
+  strong > a {
+    padding-inline: 3px;
+    margin-inline: -3px;
+  }
+}
+
+/* Le logo mène à l'accueil. */
+.entete a:has(> .logo),
+.bandeau-demo a:has(> .logo) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 a:focus-visible,
 button:focus-visible,
 summary:focus-visible,
@@ -1159,8 +1179,8 @@ label.case input {
 }
 
 .couleurs button {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border: 3px solid var(--surface);
   border-radius: 50%;
   cursor: pointer;
@@ -1197,8 +1217,26 @@ label.case input {
   margin: 0;
 }
 
-.atelier figcaption {
-  margin-bottom: 8px;
+/* La barre d'un cadre : ce qu'il contient est une image de la page, pas la page. */
+.barre-cadre {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin: 0;
+  padding: 10px 16px;
+  background: var(--marine);
+  border-radius: 18px 18px 0 0;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.barre-cadre small {
+  color: #d5dbe7;
+  font-size: 14px;
+  font-weight: 400;
 }
 
 .atelier iframe {
@@ -1206,7 +1244,8 @@ label.case input {
   width: 100%;
   height: 620px;
   border: 1px solid var(--bord-carte);
-  border-radius: 18px;
+  border-top: 0;
+  border-radius: 0 0 18px 18px;
   background: #fff;
 }
 
@@ -1252,11 +1291,26 @@ label.case input {
   .apercu {
     padding: 20px;
   }
+
+  .app:not(.accueil) .apercu {
+    margin-inline: -20px;
+    border-radius: 0;
+  }
+
+  .atelier figure {
+    margin-inline: -12px;
+  }
 }
 
 .pile-form input[type="color"] {
   height: 44px;
   padding: 4px;
+}
+
+@media (min-width: 761px) {
+  .court {
+    display: none;
+  }
 }
 
 .onglets {
@@ -1748,8 +1802,21 @@ label.case input {
 
 @media (max-width: 760px) {
   .onglet .large,
+  .entete .btn .large,
   .hero .btn .large {
     display: none;
+  }
+
+  /* Les actions tiennent sur une ligne, à hauteur de doigt. */
+  .app > .entete .actions {
+    gap: 6px;
+    width: 100%;
+  }
+
+  .app > .entete .actions .btn {
+    flex: 1 0 auto;
+    padding-inline: 9px;
+    font-size: clamp(13px, 3.9vw, 16px);
   }
 
   .accueil .hero {
@@ -2424,7 +2491,7 @@ p.encadre {
   color: var(--texte);
 }
 
-/* La capture sort par le bas du bandeau, qui garde ainsi la hauteur de son texte. */
+/* La capture se fond dans le bas du bandeau, qui garde ainsi la hauteur de son texte. */
 .tete.double {
   overflow: hidden;
 }
@@ -2434,7 +2501,9 @@ p.encadre {
   flex-direction: column;
   gap: 14px;
   align-self: stretch;
+  margin-bottom: -44px;
   contain: size;
+  mask-image: linear-gradient(#000 55%, transparent 98%);
 }
 
 .tete .capture figcaption {
@@ -2522,7 +2591,8 @@ p.encadre {
   margin-bottom: 32px;
 }
 
-.avec-sommaire .parcours {
+.avec-sommaire .parcours,
+.demande .parcours {
   grid-template-columns: 1fr;
 }
 
@@ -2536,7 +2606,8 @@ p.encadre {
   grid-row: span 2;
 }
 
-.avec-sommaire .parcours > li:not(:last-child)::after {
+.avec-sommaire .parcours > li:not(:last-child)::after,
+.demande .parcours > li:not(:last-child)::after {
   top: 100%;
   left: 36px;
   width: 0;
@@ -2574,14 +2645,30 @@ p.encadre {
   font-weight: 400;
 }
 
-.capture figcaption a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
-
 .bloc > p + .capture {
   margin-top: 20px;
+}
+
+/* Toute l'image mène à la vraie page : toucher un bouton dessiné dessus l'ouvre aussi. */
+.capture > a {
+  display: block;
+  max-width: 420px;
+  margin-inline: auto;
+}
+
+.capture > a img {
+  max-width: none;
+  border-top: 0;
+  border-radius: 0 0 18px 18px;
+}
+
+.capture .appel-cadre {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 6px;
+  text-decoration: underline;
 }
 
 /* Le texte à gauche, la capture à droite sur toute la hauteur. */
@@ -2644,6 +2731,7 @@ p.encadre {
 /* Tarifs */
 /* Titre, prix, phrase, liste et bouton : cinq rangs communs aux trois cartes. */
 .offres > .bloc {
+  border-width: 2px;
   position: relative;
   display: grid;
   grid-row: span 5;
@@ -2656,6 +2744,8 @@ p.encadre {
 }
 
 .offres .encadre {
+  align-content: start;
+  padding: 16px 18px;
   background: var(--clair);
   border-color: var(--bord-carte);
 }
@@ -2672,7 +2762,15 @@ p.encadre {
 }
 
 .offres .principale {
-  border: 2px solid var(--or);
+  border-color: var(--or);
+}
+
+.deux-tarifs {
+  margin-top: 18px;
+}
+
+.accueil .demande .parcours {
+  margin-top: 28px;
 }
 
 .offres .montant {
@@ -2752,10 +2850,7 @@ p.encadre {
 }
 
 .fleche {
-  margin-top: auto;
-  padding-top: 10px;
   color: #b9862f;
-  font-size: 22px;
 }
 
 /* Sommaire : en tête de page, puis dans une colonne qui suit la lecture. */
@@ -2802,6 +2897,15 @@ p.encadre {
 @media (max-width: 1023px) {
   .sommaire a {
     min-height: 52px;
+    gap: 12px;
+    font-size: 16px;
+    text-decoration: none;
+  }
+
+  .sommaire a::after {
+    content: "→" / "";
+    margin-left: auto;
+    color: #b9862f;
   }
 
   .sommaire li + li {

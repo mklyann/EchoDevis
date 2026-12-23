@@ -5,26 +5,60 @@ import demoAvif from "../captures/demo.avif";
 import demo from "../captures/demo.webp";
 import desinscriptionAvif from "../captures/desinscription.avif";
 import desinscription from "../captures/desinscription.webp";
+import desinscriptionMobileAvif from "../captures/desinscription-mobile.avif";
+import desinscriptionMobile from "../captures/desinscription-mobile.webp";
 import signatureAvif from "../captures/signature.avif";
 import signature from "../captures/signature.webp";
+import signatureMobileAvif from "../captures/signature-mobile.avif";
+import signatureMobile from "../captures/signature-mobile.webp";
 
-const IMAGES = {
-  courriel: [courrielAvif, courriel, "L'e-mail de relance reçu par le client, au nom de l'entreprise de démonstration"],
-  demo: [demoAvif, demo, "La liste des relances à envoyer dans la démo"],
-  desinscription: [desinscriptionAvif, desinscription, "La page de désinscription, avec le choix d'arrêter pour ce devis ou pour tous"],
-  signature: [signatureAvif, signature, "La page de signature entière : le devis, le nom à écrire, l'accord à cocher et le bouton"],
+type Image = { avif: string; webp: string; largeur: number; hauteur: number };
+
+// Captures de la démo, enregistrées au double pour les écrans fins. Sur mobile, une version prise à la largeur d'un téléphone garde un texte lisible.
+const IMAGES: Record<"courriel" | "demo" | "desinscription" | "signature", Image & { alt: string; mobile?: Image }> = {
+  courriel: { avif: courrielAvif, webp: courriel, largeur: 390, hauteur: 720, alt: "L'e-mail de relance reçu par le client, au nom de l'entreprise de démonstration" },
+  demo: { avif: demoAvif, webp: demo, largeur: 390, hauteur: 720, alt: "La liste des relances à envoyer dans la démo" },
+  desinscription: {
+    avif: desinscriptionAvif, webp: desinscription, largeur: 390, hauteur: 720,
+    mobile: { avif: desinscriptionMobileAvif, webp: desinscriptionMobile, largeur: 330, hauteur: 690 },
+    alt: "La page de désinscription, avec le choix d'arrêter pour ce devis ou pour tous",
+  },
+  signature: {
+    avif: signatureAvif, webp: signature, largeur: 390, hauteur: 986,
+    mobile: { avif: signatureMobileAvif, webp: signatureMobile, largeur: 330, hauteur: 843 },
+    alt: "La page de signature : le devis, le nom à écrire, l'accord à cocher et le bouton",
+  },
 };
 
-// Captures de la démo, 390 × 720 affichés, sauf la page de signature, montrée en entier. Enregistrées au double pour les écrans fins. Jamais chargées avant d'approcher de l'écran.
-export default function Capture({ nom, children }: { nom: keyof typeof IMAGES; children: ReactNode }) {
-  const [avif, webp, alt] = IMAGES[nom];
+const PETIT = "(max-width: 760px)";
+
+// Jamais chargées avant d'approcher de l'écran. Avec un lien, toute l'image mène à la vraie page.
+export default function Capture({ nom, lien, children }: { nom: keyof typeof IMAGES; lien?: string; children: ReactNode }) {
+  const { avif, webp, largeur, hauteur, alt, mobile } = IMAGES[nom];
+  const image = (
+    <picture>
+      {mobile && <source media={PETIT} srcSet={mobile.avif} type="image/avif" width={mobile.largeur} height={mobile.hauteur} />}
+      {mobile && <source media={PETIT} srcSet={mobile.webp} width={mobile.largeur} height={mobile.hauteur} />}
+      <source srcSet={avif} type="image/avif" />
+      <img src={webp} width={largeur} height={hauteur} loading="lazy" decoding="async" alt={alt} />
+    </picture>
+  );
   return (
     <figure className="capture">
-      <picture>
-        <source srcSet={avif} type="image/avif" />
-        <img src={webp} width={390} height={nom === "signature" ? 1022 : 720} loading="lazy" decoding="async" alt={alt} />
-      </picture>
-      <figcaption>{children}</figcaption>
+      {lien ? (
+        <a href={lien}>
+          <span className="barre-cadre">
+            Image d'exemple {nom === "signature" && <small className="court">Extrait</small>}
+          </span>
+          {image}
+          <span className="appel-cadre">{children}</span>
+        </a>
+      ) : (
+        <>
+          {image}
+          <figcaption>{children}</figcaption>
+        </>
+      )}
     </figure>
   );
 }

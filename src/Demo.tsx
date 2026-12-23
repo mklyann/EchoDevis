@@ -51,10 +51,11 @@ export default function Demo() {
       actions={
         <>
           <button className="btn discret" onClick={() => setPanneau("sequence")}>
-            Lancer une séquence
+            <span className="large">Lancer une séquence</span>
+            <span className="court">Séquence</span>
           </button>
           <button className="btn discret" onClick={() => setPanneau("apercu")}>
-            Aperçu client
+            Aperçu<span className="large"> client</span>
           </button>
         </>
       }

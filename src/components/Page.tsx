@@ -7,7 +7,7 @@ import Sommaire, { Entrees } from "./Sommaire";
 
 export function Appel({ agences }: { agences?: boolean }) {
   const [titre, phrase, lien, action] = agences
-    ? ["Pilote gratuit et sans engagement", "Puis à partir de 15 € par client et par mois, le tarif prévu pour les agences.", "#pilote", "Demander un pilote"]
+    ? ["Pilote gratuit et sans engagement", "Puis à partir de 15 € par entreprise cliente et par mois.", "#pilote", "Demander un pilote"]
     : ["Gratuit pendant la phase de test", "Puis 19 € par mois, sans engagement.", DEMANDE_ACCES, "Demander un accès"];
   return (
     <section className="appel bande">

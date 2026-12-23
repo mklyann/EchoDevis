@@ -5,6 +5,7 @@ import { ALire } from "./components/Cartes";
 import { PLAFOND } from "./components/Limites";
 import Icone, { NomIcone } from "./components/Icone";
 import Page from "./components/Page";
+import { DEUX_TARIFS } from "./lib/questions";
 
 const SCHEMA: [string, string, NomIcone][] = [
   ["Votre agence", "Gère les devis et les relances de ses clients artisans.", "agence"],
@@ -80,14 +81,9 @@ export default function Agences() {
       <ApercuClient />
 
       <section>
-        <h2>À partir de 15 € par client et par mois</h2>
+        <h2>À partir de 15 € par entreprise cliente et par mois</h2>
         <p>Tarif partenaire prévu après la phase de test. Le pilote est gratuit et sans engagement.</p>
-        <h3>Comment ça commence</h3>
-        <ol className="parcours">
-          <li className="bloc">Vous envoyez la demande ci-dessous. Nous répondons par e-mail sous 2 jours ouvrés, avec votre accès et une date pour en parler.</li>
-          <li className="bloc">Vous vous connectez à <a href="/app">votre espace</a>, puis « Ouvrir l'espace agence ». Il s'ouvre tout de suite.</li>
-          <li className="bloc">Vous créez chaque entreprise cliente avec son nom, son logo, sa couleur et son adresse de réponse, 5 au plus pendant le test.</li>
-        </ol>
+        <p className="encadre deux-tarifs">{DEUX_TARIFS}</p>
         <div className="bloc">
           <h3>Ce que le pilote comprend, et ce qu'il ne comprend pas encore</h3>
           <ul>
@@ -106,6 +102,12 @@ export default function Agences() {
       <section id="pilote" className="demande">
         <div>
           <h2>Demander un pilote</h2>
+          <h3>Comment ça commence</h3>
+          <ol className="parcours">
+            <li className="bloc">Vous envoyez votre demande. Nous répondons par e-mail sous 2 jours ouvrés, avec votre accès et une date pour en parler.</li>
+            <li className="bloc">Vous vous connectez à <a href="/app">votre espace</a>, puis « Ouvrir l'espace agence ». Il s'ouvre tout de suite.</li>
+            <li className="bloc">Vous créez chaque entreprise cliente avec son nom, son logo, sa couleur et son adresse de réponse, 5 au plus pendant le test.</li>
+          </ol>
           <p>Vous avez déjà un compte ? Le bouton est dans vos réglages, sans rien nous demander.</p>
         </div>
         <form className="pile-form bloc" onSubmit={demander}>

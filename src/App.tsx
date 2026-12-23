@@ -132,10 +132,10 @@ export default function App({ store, artisan, entete, actions, depart, children 
         <div>{entete}</div>
         <div className="actions">
           <button className="btn" onClick={() => setFenetre("devis")}>
-            Nouveau devis
+            Nouveau<span className="large"> devis</span>
           </button>
           <button className="btn discret" onClick={() => setFenetre("import")}>
-            Importer des devis
+            Importer<span className="large"> des devis</span>
           </button>
           {actions}
         </div>

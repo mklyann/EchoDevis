@@ -24,7 +24,7 @@ export default function Tarifs() {
     <Page
       chemin="/tarifs"
       surtitre="Tarifs"
-      titre={<>Le prix d'ÉchoDevis&nbsp;: <br />gratuit pendant le test, puis 19&nbsp;€ par mois</>}
+      titre={<>Le prix d'ÉchoDevis&nbsp;: gratuit pendant le test, puis 19&nbsp;€ par mois</>}
       phrase="Un seul prix par entreprise, sans engagement. Rien ne sera facturé sans votre accord."
     >
       <section>

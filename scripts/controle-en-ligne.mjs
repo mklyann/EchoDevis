@@ -19,6 +19,9 @@ verifier("robots.txt écarte l'espace connecté", ["/app$", "/app/", "/app?"].ev
 const plan = await (await lire(`${base}/sitemap.xml`)).text();
 const pages = [...plan.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
 verifier("sitemap.xml ne contient que des pages publiques", pages.length > 0 && pages.every((p) => p.startsWith(`${SITE}/`) && !/\/(app|api|compte)\b|desinscription/.test(p)), `${pages.length} adresses`);
+const etrangeres = ["/guides/regles-relance", "/conditions-utilisation"];
+const etats = await Promise.all(etrangeres.map(async (c) => (await lire(base + c)).status));
+verifier("/cgu est au plan du site, les adresses qui n'existent pas n'y sont pas", pages.includes(`${SITE}/cgu`) && etrangeres.every((c, i) => !pages.includes(SITE + c) && etats[i] === 404));
 
 const liens = new Set();
 await Promise.all(
@@ -26,8 +29,14 @@ await Promise.all(
     const reponse = await lire(page.replace(SITE, base));
     const html = await reponse.text();
     const canonique = html.match(/<link rel="canonical" href="(.*?)"/)?.[1];
-    const ok = reponse.status === 200 && canonique === page && html.match(/<h1[\s>]/g)?.length === 1 && !html.includes(ANCIENNE) && !/name="robots" content="noindex/.test(html);
-    verifier(`${page.replace(SITE, "")} répond, adresse canonique et H1 uniques`, ok, ok ? "" : `${reponse.status} ${canonique}`);
+    const balise = (nom) => html.match(new RegExp(`(?:name|property)="${nom}" content="([^"]+)"`))?.[1];
+    const partage = balise("description") && balise("og:title") && balise("og:description") === balise("description") && balise("og:url") === page && balise("og:image") === `${SITE}/partage.jpg` && balise("twitter:card");
+    let types = [];
+    try {
+      types = JSON.parse(html.match(/ld\+json">(.*?)<\/script>/s)[1])["@graph"].map((n) => n["@type"]);
+    } catch {}
+    const ok = !!partage && types.includes("Organization") && reponse.status === 200 && canonique === page && html.match(/<h1[\s>]/g)?.length === 1 && !html.includes(ANCIENNE) && !/name="robots" content="noindex/.test(html);
+    verifier(`${page.replace(SITE, "")} répond, balises, données structurées et H1 en ordre`, ok, ok ? "" : `${reponse.status} ${canonique}`);
     for (const [, lien] of html.matchAll(/<a [^>]*href="(\/[^"#]*)/g)) liens.add(lien.replaceAll("&amp;", "&"));
   }),
 );

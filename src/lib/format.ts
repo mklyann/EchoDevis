@@ -1,8 +1,8 @@
 import type { Devis } from "./types.js";
 
-const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
-
-export const formatEuros = (n: number) => euros.format(n);
+// L'espace fine du navigateur se voit à peine : « 1640 € ». L'espace insécable ordinaire la remplace.
+export const formatEuros = (n: number, decimales = 0) =>
+  n.toLocaleString("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: decimales, maximumFractionDigits: decimales }).replace(/\u202f/g, "\u00a0");
 export const formatPercent = (ratio: number) => `${Math.round(ratio * 100)} %`;
 export const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 

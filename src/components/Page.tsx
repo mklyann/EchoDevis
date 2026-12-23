@@ -5,14 +5,17 @@ import Icone, { NomIcone } from "./Icone";
 import PiedDePage from "./PiedDePage";
 import Sommaire, { Entrees } from "./Sommaire";
 
-export function Appel() {
+export function Appel({ agences }: { agences?: boolean }) {
+  const [titre, phrase, lien, action] = agences
+    ? ["Pilote gratuit et sans engagement", "Puis à partir de 15 € par client et par mois, le tarif prévu pour les agences.", "#pilote", "Demander un pilote"]
+    : ["Gratuit pendant la phase de test", "Puis 19 € par mois, sans engagement.", DEMANDE_ACCES, "Demander un accès"];
   return (
     <section className="appel bande">
-      <h2>Gratuit pendant la phase de test</h2>
-      <p>Puis 19 € par mois, sans engagement.</p>
+      <h2>{titre}</h2>
+      <p>{phrase}</p>
       <div className="actions">
-        <a className="btn clair" href={DEMANDE_ACCES}>
-          Demander un accès
+        <a className="btn clair" href={lien}>
+          {action}
         </a>
         <a className="btn contour" href="/demo">
           Essayer la démo
@@ -74,7 +77,7 @@ export default function Page({ chemin, surtitre, titre, phrase, icone, clair, ac
         ) : (
           children
         )}
-        <Appel />
+        <Appel agences={chemin === "/agences"} />
       </main>
       <PiedDePage />
     </div>

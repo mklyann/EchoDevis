@@ -24,7 +24,7 @@ export default function Cartes({ cartes }: { cartes: Carte[] }) {
 
 const RUBRIQUES: Record<string, Omit<Carte, "lien">> = {
   "/fonctionnement": { titre: "Le parcours d'un devis, étape par étape", texte: "Calendrier des relances, intégrations, données et limites actuelles.", icone: "courrier" },
-  "/tarifs": { titre: "Comparer les prix des logiciels de relance", texte: "Gratuit pendant le test, puis un seul prix par entreprise, sans engagement.", icone: "prix" },
+  "/tarifs": { titre: "Comparer les prix des logiciels de relance", texte: "Pour un artisan : gratuit pendant le test, puis un seul prix par entreprise, sans engagement.", icone: "prix" },
   "/guides": { titre: "Des e-mails de relance à copier, par métier", texte: "Trois modèles par métier, les hésitations des clients et les erreurs à éviter.", icone: "journal" },
   "/agences": { titre: "La relance de devis à revendre, pour les agences", texte: "Gérez les relances de vos clients artisans depuis un seul espace, à votre prix.", icone: "agence" },
   "/confiance": { titre: "Accord du client et désinscription", texte: "Ce qu'il faut respecter avant d'écrire à un client, et ce qu'ÉchoDevis garde.", icone: "bouclier" },

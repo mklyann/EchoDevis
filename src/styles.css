@@ -2574,6 +2574,12 @@ p.encadre {
   font-weight: 400;
 }
 
+.capture figcaption a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 .bloc > p + .capture {
   margin-top: 20px;
 }
@@ -2790,6 +2796,17 @@ p.encadre {
   border-color: var(--or);
   background: #faedcf;
   font-weight: 650;
+}
+
+/* Au doigt, chaque ligne se voit comme une cible. */
+@media (max-width: 1023px) {
+  .sommaire a {
+    min-height: 52px;
+  }
+
+  .sommaire li + li {
+    border-top: 1px solid var(--bord);
+  }
 }
 
 @media (min-width: 1024px) {

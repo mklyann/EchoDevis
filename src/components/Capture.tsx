@@ -22,7 +22,7 @@ export default function Capture({ nom, children }: { nom: keyof typeof IMAGES; c
     <figure className="capture">
       <picture>
         <source srcSet={avif} type="image/avif" />
-        <img src={webp} width={390} height={nom === "signature" ? 982 : 720} loading="lazy" decoding="async" alt={alt} />
+        <img src={webp} width={390} height={nom === "signature" ? 1022 : 720} loading="lazy" decoding="async" alt={alt} />
       </picture>
       <figcaption>{children}</figcaption>
     </figure>

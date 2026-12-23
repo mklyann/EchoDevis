@@ -85,21 +85,23 @@ function corpsClient(marque: Marque, contenu: string) {
 .arret button.principal { background: ${couleur}; border-color: ${couleur}; color: ${texteSur(couleur)}; font-weight: 600; }
 .arret button.signer { width: 100%; min-height: 58px; font-size: 19px; text-align: center; box-shadow: 0 12px 24px -14px rgba(11, 27, 58, .6); }
 .arret label { display: grid; gap: 6px; width: 100%; box-sizing: border-box; }
-.arret label.coche { display: flex; gap: 10px; align-items: start; }
+.arret label.coche { display: flex; gap: 12px; align-items: center; margin-top: 14px; padding: 26px 16px 16px; border: 1px solid #767676; border-radius: 16px; cursor: pointer; }
 .arret input { font: inherit; }
 .arret input[type="text"] { min-height: 48px; box-sizing: border-box; width: 100%; padding: 8px 12px; border: 1px solid #767676; border-radius: 12px; }
-.arret input[type="checkbox"] { width: 22px; height: 22px; margin: 2px 0 0; flex: none; }
+.arret input[type="checkbox"] { width: 30px; height: 30px; margin: 0; flex: none; }
 .arret .etapes { counter-reset: etape; }
 .arret .etape { position: relative; counter-increment: etape; }
 .arret .etape::before { content: counter(etape); flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #d1a557; color: #0b1b3a; font-weight: 700; }
 .arret div.etape { padding-top: 15px; }
-.arret div.etape::before { position: absolute; left: 18px; top: 0; }
+.arret div.etape::before, .arret label.coche::before { position: absolute; left: 18px; top: 0; }
+.arret label.coche::before { top: -15px; }
 .arret div.etape dl { padding-top: 26px; }
 .arret label.etape { grid-template-columns: 30px 1fr; align-items: center; column-gap: 12px; }
 .arret label.etape input[type="text"] { grid-column: 1 / -1; }
 .arret dl { margin: 0 0 16px; padding: 16px 18px 4px; background: #fbf5ea; border: 1px solid #e6dbc7; border-radius: 16px; }
 .arret dt { color: #555555; font-size: 15px; }
 .arret dd { margin: 0 0 12px; font-weight: 600; }
+.arret dd:last-child { word-spacing: .12em; }
 .arret .avertissement { border: 2px solid #8a4b00; border-radius: 12px; padding: 12px 14px; }
 .arret .empreinte { overflow-wrap: anywhere; }
 .arret dd.empreinte { font-size: 15px; font-weight: 400; }

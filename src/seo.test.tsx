@@ -83,6 +83,10 @@ describe.each(PUBLIQUES)("%s", (chemin, page) => {
   });
 });
 
+it("n'annonce aux agences que leur tarif", () => {
+  expect(new Set(html["/agences"].match(/\d+\s€(?= par)/g))).toEqual(new Set(["15 €"]));
+});
+
 it("n'utilise jamais deux fois le même titre ni la même description", () => {
   expect(doublons(PUBLIQUES.map(([, p]) => p.titre))).toEqual([]);
   expect(doublons(PUBLIQUES.map(([, p]) => p.description))).toEqual([]);

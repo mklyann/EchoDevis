@@ -4,7 +4,7 @@ import { envoyerCourriel } from "./_courriel.js";
 import { EtapeSignature, Marque, courrielHtml, pageSignature } from "../src/lib/marque.js";
 import { lienSignature } from "../src/lib/modeles.js";
 import type { Entreprise } from "../src/lib/db.js";
-import { nomPropre, travauxPropre } from "../src/lib/format.js";
+import { formatEuros, nomPropre, travauxPropre } from "../src/lib/format.js";
 import { tamponner } from "./_tampon.js";
 import { SIGNATURE_EN_TEST, formatHeure, signatureOuverte } from "../src/lib/signature.js";
 
@@ -13,7 +13,6 @@ const page = (etape: EtapeSignature, marque = ANONYME, status = 200) =>
   new Response(pageSignature(marque, etape), { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY" } });
 const message = (texte: string, status: number, marque?: Marque) => page({ etape: "message", texte }, marque, status);
 
-const euros = (n: number) => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(n);
 const panne = () => message("Une erreur est survenue, rien n'a été signé. Réessayez plus tard.", 500);
 
 type Ligne = {
@@ -63,7 +62,7 @@ const signe = (id: string, s: NonNullable<Ligne["signatures"]>, copie?: string):
 });
 
 const signer = (id: string, devis: Ligne, empreinte: string, erreur?: string): EtapeSignature => ({
-  etape: "signer", numero: devis.numero, travaux: travauxPropre(devis.travaux), montant: euros(Number(devis.montant)), lienPdf: lienPdf(id), empreinte, test: SIGNATURE_EN_TEST, erreur,
+  etape: "signer", numero: devis.numero, travaux: travauxPropre(devis.travaux), montant: formatEuros(Number(devis.montant), 2), lienPdf: lienPdf(id), empreinte, test: SIGNATURE_EN_TEST, erreur,
 });
 
 // Le PDF avec la mention de signature en haut de chaque page, jamais l'original à sa place.
@@ -134,7 +133,7 @@ export async function POST(request: Request) {
       if (error) throw error;
       const texte = [
         ...(SIGNATURE_EN_TEST ? ["Ceci est un essai : cette signature n'engage personne.", ""] : []),
-        `Le devis ${preuve!.numero} (${travauxPropre(preuve!.travaux)}, ${euros(Number(preuve!.montant))} TTC) a été signé en ligne par ${nomPropre(preuve!.signataire)} le ${formatHeure(preuve!.signe_le)}.`,
+        `Le devis ${preuve!.numero} (${travauxPropre(preuve!.travaux)}, ${formatEuros(Number(preuve!.montant), 2)} TTC) a été signé en ligne par ${nomPropre(preuve!.signataire)} le ${formatHeure(preuve!.signe_le)}.`,
         "",
         "Le devis signé est joint à ce message. Gardez-le.",
         "",

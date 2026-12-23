@@ -1,5 +1,9 @@
 import { expect, it } from "vitest";
-import { nomClient, nomPropre, prenomPropre, villePropre, travauxPropre } from "./format.js";
+import { formatEuros, nomClient, nomPropre, prenomPropre, villePropre, travauxPropre } from "./format.js";
+
+it("sépare les milliers par une espace bien visible", () => {
+  expect([formatEuros(1640), formatEuros(14170), formatEuros(770), formatEuros(1640.5, 2)]).toEqual(["1\u00a0640\u00a0€", "14\u00a0170\u00a0€", "770\u00a0€", "1\u00a0640,50\u00a0€"]);
+});
 
 it("remet les noms en forme sans toucher à ceux qui le sont déjà", () => {
   expect(["yann", "YANN", " jean-pierre ", "JeanPierre", "élodie", "Léa"].map(prenomPropre)).toEqual(["Yann", "Yann", "Jean-Pierre", "Jean Pierre", "Élodie", "Léa"]);

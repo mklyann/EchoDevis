@@ -2542,6 +2542,22 @@ label.case input {
   box-shadow: 0 0 0 4px var(--marine), 0 0 0 6px var(--or), 0 0 0 10px var(--marine), 0 0 0 12px var(--or);
 }
 
+/* Anneaux plus serrés sur mobile : douze par ligne sans se toucher, dès 320 px. */
+@media (max-width: 760px) {
+  .champ i {
+    width: 7px;
+    height: 7px;
+  }
+
+  .champ .n2 {
+    box-shadow: 0 0 0 2px var(--marine), 0 0 0 3.5px var(--or);
+  }
+
+  .champ .n3 {
+    box-shadow: 0 0 0 2px var(--marine), 0 0 0 3.5px var(--or), 0 0 0 6px var(--marine), 0 0 0 7.5px var(--or);
+  }
+}
+
 .champ ul {
   display: flex;
   flex-wrap: wrap;

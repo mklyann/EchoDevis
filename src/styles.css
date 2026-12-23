@@ -174,8 +174,26 @@ textarea:focus {
 
 /* Au doigt, un lien dans une phrase se touche sur 44 px sans écarter les lignes. */
 @media (max-width: 1023px), (pointer: coarse) {
-  :where(:is(main, .bandeau-demo, .etroit, .apercu, .app > p) a:not(.btn)):where(:is(p, li, dd, td) a) {
-    padding-block: 14px;
+  :where(:is(main, .bandeau-demo, .etroit, .apercu, .modale, .sequence, .app > p) a:not(.btn)):where(:is(p, li, dd, td) a) {
+    /* Au-dessus du texte voisin, sinon la ligne d'après recouvre la zone. */
+    position: relative;
+    padding-block: 16px;
+  }
+
+  .sequence summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* Des liens l'un sous l'autre : chacun sa ligne de 44 px. */
+  .moment li a {
+    display: inline-block;
+    padding-block: 10px;
+  }
+
+  .comparatif td:first-child {
+    z-index: 1;
   }
 
   strong > a {
@@ -386,10 +404,23 @@ label {
   color: var(--muted);
 }
 
+/* À 16 px au moins, l'iPhone n'agrandit pas la page quand on touche un champ. */
 label input,
 label textarea {
   color: var(--texte);
-  font-size: 15px;
+  font-size: 16px;
+}
+
+/* Safari donne au champ date sa propre largeur, plus large que le dialogue. Le calendrier du téléphone s'ouvre toujours. */
+input[type="date"] {
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+}
+
+input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
 }
 
 .boutons .muted {
@@ -573,7 +604,7 @@ select.statut.perdu {
 
 .grille {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -584,7 +615,7 @@ select.statut.perdu {
 @media (max-width: 760px) {
   .graphiques,
   .grille {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .carte-tete,
@@ -614,15 +645,20 @@ select.statut.perdu {
 
 label.case {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding-block: 8px;
   color: var(--texte);
-  font-size: 14px;
+  font-size: 15px;
+  cursor: pointer;
 }
 
 label.case input {
-  width: auto;
-  margin-top: 3px;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
 }
 
 .logo-client {
@@ -966,6 +1002,7 @@ label.case input {
   width: fit-content;
   padding: 4px 0;
   color: var(--or);
+  text-decoration: underline;
   cursor: pointer;
 }
 
@@ -2421,6 +2458,15 @@ label.case input {
   .liste-devis .menu {
     margin: 0;
   }
+
+  /* Où que tombe « Gérer » sur la ligne, son menu prend la largeur de la fiche. */
+  .liste-devis tr:has(.courantes > *) .menu {
+    position: static;
+  }
+
+  .liste-devis tr:has(.courantes > *) .menu > div {
+    right: 0;
+  }
 }
 
 /* Trois boutons sur une ligne dès 390 px. */
@@ -2448,6 +2494,10 @@ label.case input {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+
+  select.statut {
+    font-size: 16px;
   }
 }
 

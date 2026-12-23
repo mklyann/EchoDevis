@@ -48,7 +48,7 @@ export default function ImportDevis({ existants, today, onImporter, onPdf, onFer
       <p>
         <strong>Plusieurs devis en CSV</strong> : un fichier avec le nom du client, l'e-mail, les travaux, le montant, la date d'envoi et l'accord de relance (oui ou non).{" "}
         <a href={`data:text/csv;charset=utf-8,${encodeURIComponent("\uFEFF" + MODELE_CSV)}`} download="modele-devis.csv">
-          Télécharger le modèle
+          Télécharger le modèle CSV
         </a>
       </p>
       <label className="fichier">

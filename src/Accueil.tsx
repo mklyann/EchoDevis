@@ -1,10 +1,10 @@
-import { useEffect, useRef } from "react";
 import { todayIso } from "./lib/dates";
 import { genererDemo, ARTISAN_DEMO } from "./lib/demo";
 import { QUESTIONS } from "./lib/questions";
 import { desinscription, lienDesinscription, relanceModele } from "./lib/modeles";
 import Champ from "./components/Champ";
 import EnTete from "./components/EnTete";
+import Lecteur from "./components/Lecteur";
 import CartesGuides from "./components/CartesGuides";
 import Faq from "./components/Faq";
 import { Appel } from "./components/Page";
@@ -26,24 +26,8 @@ const ETAPES = [
 ];
 
 export default function Accueil() {
-  const video = useRef<HTMLVideoElement>(null);
   // La vidéo carrée est choisie à l'ouverture, avec son affiche. Le HTML écrit d'avance n'en connaît aucune, pour ne pas en charger deux.
   const carree = typeof matchMedia === "undefined" ? undefined : matchMedia("(max-width: 760px)").matches;
-
-  // Rien n'est téléchargé avant que la vidéo soit à moitié visible. Sans le son, sinon les navigateurs refusent la lecture.
-  useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const vue = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        vue.disconnect();
-        video.current?.play().catch(() => {});
-      },
-      { threshold: 0.5 },
-    );
-    vue.observe(video.current!);
-    return () => vue.disconnect();
-  }, []);
 
   return (
     <div className="app accueil">
@@ -112,18 +96,13 @@ export default function Accueil() {
 
         <section id="video">
           <h2>ÉchoDevis en 45 secondes</h2>
-          <div className={carree ? "lecteur carre" : "lecteur"}>
-            <video
-              ref={video}
-              src={carree ? "/demo-mobile.mp4" : "/demo.mp4"}
-              poster={carree === undefined ? undefined : carree ? afficheCarree : affiche}
-              aria-label="Présentation d'ÉchoDevis en 45 secondes, sans paroles : tout est écrit à l'écran"
-              controls
-              muted
-              playsInline
-              preload="none"
-            />
-          </div>
+          <Lecteur
+            src={carree ? "/demo-mobile.mp4" : "/demo.mp4"}
+            affiche={carree === undefined ? undefined : carree ? afficheCarree : affiche}
+            duree={45}
+            carre={carree}
+            titre="Présentation d'ÉchoDevis en 45 secondes, sans paroles : tout est écrit à l'écran"
+          />
           <p className="muted">Exemple fictif, sans paroles. Le son est coupé au départ.</p>
         </section>
 

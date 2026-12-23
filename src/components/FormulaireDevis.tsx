@@ -78,7 +78,14 @@ export default function FormulaireDevis({ numero, existants, lus, onValider, onA
         </label>
         <p className="muted petit">Sans cet accord, le devis est suivi mais ÉchoDevis ne le relancera jamais.</p>
         <div className="boutons">
-          <div role="alert">{erreur && <p className="erreur">{erreur}</p>}</div>
+          {/* L'erreur agrandit le pied : le formulaire remonte d'autant, pour ne rien cacher. */}
+          <div role="alert">
+            {erreur && (
+              <p className="erreur" ref={(e) => e?.closest("dialog")?.scrollBy(0, e.offsetHeight)}>
+                {erreur}
+              </p>
+            )}
+          </div>
           <button type="button" className="btn discret" onClick={onAnnuler}>
             Annuler
           </button>

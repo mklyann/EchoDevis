@@ -172,22 +172,35 @@ textarea:focus {
   color: var(--accent);
 }
 
-/* Un lien dans une phrase se touche ou se clique sur 44 px de haut, sans écarter les lignes. */
-:where(:is(main, .bandeau-demo, .etroit, .apercu, .modale, .sequence, .app > p) a:not(.btn)):where(:is(p, li, dd, td) a) {
-  /* Au-dessus du texte voisin, sinon la ligne d'après recouvre la zone. */
-  position: relative;
-  padding-block: calc(23px - 0.6em);
+:where(a, button, summary):focus-visible,
+.fichier input:focus-visible + .btn {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
-/* Au clavier, le contour reste au ras du texte. */
-:where(:is(p, li, dd, td) a:not(.btn)):focus-visible {
-  padding-block: 0;
+/* Un lien dans une phrase se touche ou se clique sur 44 px de haut, sans écarter les lignes. Celui d'une carte couvre déjà toute la carte. */
+:where(:is(main, .bandeau-demo, .etroit, .apercu, .modale, .sequence, .app > p) a:not(.btn)):where(:is(p, li, dd, td) a:not(h3 a)) {
+  /* Au-dessus du texte voisin, sinon la ligne d'après recouvre la zone. */
+  position: relative;
+  --zone: calc(23px - 0.6em);
+  padding-block: var(--zone);
+}
+
+/* Au clavier, le contour serre le texte sans réduire la zone : elle s'élargit sur les côtés, et une marge négative rend la place. */
+:where(:is(main, .bandeau-demo, .etroit, .apercu, .modale, .sequence, .app > p) a:not(.btn)):where(:is(p, li, dd, td) a:not(.sommaire a, h3 a)):focus-visible,
+button.lien:focus-visible {
+  outline-width: 2px;
+  outline-offset: calc(1px - var(--zone));
+  padding-inline: var(--zone);
+  margin-inline: calc(-1 * var(--zone));
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 /* Des liens l'un sous l'autre : chacun sa ligne de 44 px. */
 .moment li a {
+  --zone: 10px;
   display: inline-block;
-  padding-block: 10px;
 }
 
 @media (max-width: 1023px), (pointer: coarse) {
@@ -213,15 +226,6 @@ textarea:focus {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-}
-
-a:focus-visible,
-button:focus-visible,
-summary:focus-visible,
-video:focus-visible,
-.fichier input:focus-visible + .btn {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
 }
 
 /* Sur fond marine, le contour passe en doré. */
@@ -291,34 +295,113 @@ blockquote {
   font-size: 14px;
 }
 
-/* Le lecteur dépasse l'image de 72 px : les contrôles du navigateur se posent dessous, sans rien cacher. */
 .lecteur {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  margin-bottom: 88px;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 16px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #12275a;
+  --focus: var(--or);
 }
 
-.lecteur.carre {
+.lecteur video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #fef4e6;
+  cursor: pointer;
+}
+
+.lecteur.carre video {
   aspect-ratio: 1;
 }
 
-video {
-  position: absolute;
-  width: 100%;
-  height: calc(100% + 72px);
-  object-fit: contain;
-  object-position: top;
-  border-radius: 28px;
-  background: linear-gradient(#fef4e6 calc(100% - 73px), #12275a 0);
-}
-
-video:fullscreen {
-  object-position: center;
+.lecteur:fullscreen {
+  border-radius: 0;
   background: #000;
 }
 
-video::-webkit-media-controls-panel {
-  background-image: none;
+.lecteur:fullscreen video {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+  background: #000;
+}
+
+.commandes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 14px;
+  color: #fff;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.commandes button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.commandes button:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.commandes :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+/* Le curseur a 44 px de côté pour le doigt, seul son point central est dessiné. */
+.commandes input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  appearance: none;
+  cursor: pointer;
+  background: linear-gradient(to right, var(--or) calc(8px + var(--lu) * (100% - 16px)), rgba(255, 255, 255, 0.4) 0) center / calc(100% - 28px) 4px no-repeat;
+}
+
+/* Sur téléphone, la barre a sa propre ligne sous les boutons. */
+.carre .commandes {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.carre .commandes input {
+  order: 1;
+  flex-basis: 100%;
+}
+
+.carre .commandes span {
+  margin-right: auto;
+}
+
+.commandes input::-webkit-slider-thumb {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  background: radial-gradient(circle, #fff 8px, transparent 8.5px);
+}
+
+.commandes input::-moz-range-thumb {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: radial-gradient(circle, #fff 8px, transparent 8.5px);
 }
 
 .barre {
@@ -596,8 +679,9 @@ select.statut {
 }
 
 button.lien {
-  margin: -13px 0;
-  padding: 13px 0;
+  --zone: 13px;
+  margin-block: calc(-1 * var(--zone));
+  padding-block: var(--zone);
 }
 
 .a-venir {
@@ -718,7 +802,7 @@ label.case input {
 
 .retour-site nav {
   display: flex;
-  gap: 20px;
+  margin-inline: -10px;
 }
 
 .retour-site nav a {
@@ -726,9 +810,20 @@ label.case input {
   align-items: center;
   justify-content: center;
   min-width: 44px;
-  min-height: 44px;
+  min-height: 46px;
+  padding-inline: 10px;
   color: inherit;
   font-size: 15px;
+}
+
+/* Le contour ne descend pas sur le titre. */
+.retour-site a:focus-visible {
+  outline-width: 2px;
+  outline-offset: -8px;
+}
+
+.retour-site a:has(> .logo):focus-visible {
+  outline-offset: 0;
 }
 
 .logo {
@@ -1132,14 +1227,14 @@ label.case input {
 .modale:has(input) {
   max-height: calc(100dvh - 24px);
   overscroll-behavior: contain;
-  scroll-padding-bottom: 110px;
+  scroll-padding-bottom: 130px;
 }
 
 .modale:has(input) .boutons {
   position: sticky;
   z-index: 1;
   bottom: calc(-1 * var(--marge));
-  margin: 14px calc(-1 * var(--marge)) calc(-1 * var(--marge));
+  margin: 24px calc(-1 * var(--marge)) calc(-1 * var(--marge));
   padding: 14px var(--marge) 16px;
   background: var(--surface);
   border-top: 1px solid var(--bord);
@@ -2219,6 +2314,10 @@ label.case input {
   margin-right: 14px;
 }
 
+.autrement :is(a, .lien):focus-visible {
+  margin-right: calc(14px - var(--zone));
+}
+
 .modes {
   display: grid;
   gap: 12px;
@@ -2845,6 +2944,11 @@ label.case input {
   padding-left: 20px;
 }
 
+/* Deux liens l'un sous l'autre gardent chacun leurs 44 px. */
+.accueil .rubrique ul:not([class]):has(a) {
+  gap: 22px;
+}
+
 .accueil li::marker {
   color: #b9862f;
 }
@@ -3446,6 +3550,15 @@ p.encadre {
   position: absolute;
   inset: 0;
   border-radius: var(--radius);
+}
+
+.liens h3 a:focus-visible {
+  outline: none;
+}
+
+.liens h3 a:focus-visible::after {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .liens > .bloc:hover {

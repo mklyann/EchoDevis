@@ -95,15 +95,15 @@ export const PAGES: Record<string, Page> = {
     page: <Fonctionnement />,
     modifie: "2026-12-23",
   },
-  "/mentions-legales": { source: "Legal", titre: "Mentions légales, ÉchoDevis", description: "Éditeur, hébergement et statut du site ÉchoDevis, projet en phase de test.", page: <Mentions />, modifie: "2026-12-22" },
+  "/mentions-legales": { source: "Legal", titre: "Mentions légales, ÉchoDevis", description: "Éditeur, hébergement et statut du site ÉchoDevis, projet en phase de test.", page: <Mentions />, modifie: "2026-12-23" },
   "/confidentialite": {
     source: "Legal",
     titre: "Confidentialité, ÉchoDevis",
     description: "Données gardées par ÉchoDevis, prestataires, durée de conservation et droits des artisans et de leurs clients.",
     page: <Confidentialite />,
-    modifie: "2026-12-22",
+    modifie: "2026-12-23",
   },
-  "/cgu": { source: "Legal", titre: "Conditions d'utilisation, ÉchoDevis", description: "Conditions d'utilisation d'ÉchoDevis pendant la phase de test, et projet pour l'offre payante.", page: <Cgu />, modifie: "2026-12-22" },
+  "/cgu": { source: "Legal", titre: "Conditions d'utilisation, ÉchoDevis", description: "Conditions d'utilisation d'ÉchoDevis pendant la phase de test, et projet pour l'offre payante.", page: <Cgu />, modifie: "2026-12-23" },
   "/app": { source: "Espace", titre: "Mon espace, ÉchoDevis", page: null, prive: true },
   "/demo/desinscription": { source: "DemoDesinscription", titre: "Désinscription", page: null, prive: true },
 };

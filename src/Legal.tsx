@@ -311,7 +311,7 @@ const TEXTES = {
     h1: "Conditions d'utilisation d'ÉchoDevis",
     phrase: (
       <>
-        <strong className="badge">En vigueur le 22 décembre 2026</strong>, pour la phase de test d'ÉchoDevis.
+        <strong className="badge">En vigueur le 23 décembre 2026</strong>, pour la phase de test d'ÉchoDevis.
       </>
     ),
     sections: CGU,

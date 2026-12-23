@@ -126,7 +126,7 @@ export default function Fonctionnement() {
           <ul>
             <li>Les réponses des clients ne sont pas lues automatiquement : l'artisan indique lui-même qu'un client a répondu, ce qui arrête la séquence. Une désinscription, elle, l'arrête toute seule et l'artisan reçoit une alerte par e-mail, qu'il peut couper.</li>
             <li>Le journal montre les envois refusés par le service d'envoi, pas encore les adresses qui rejettent le message ensuite.</li>
-            <li>L'envoi par ÉchoDevis demande un domaine vérifié et s'arrête à {PLAFOND_JOUR} relances par jour et par entreprise. Les relances par SMS ne sont pas prévues dans cette version.</li>
+            <li>{`L'envoi par ÉchoDevis demande un domaine vérifié et s'arrête à ${PLAFOND_JOUR}\u00a0relances par jour et par entreprise. Les relances par SMS ne sont pas prévues dans cette version.`}</li>
             <li>L'import PDF lit le texte du fichier, pas une photo ni un scan. L'artisan vérifie chaque information avant d'enregistrer.</li>
             <li>La signature en ligne est à l'essai : elle ne s'ouvre que pour un devis que l'entreprise s'adresse à elle-même, en attendant l'avis d'un juriste.</li>
             <li>Un compte correspond à une entreprise, sauf pour les agences, qui en gèrent 5 au plus pendant le test. Pas encore de gestion d'équipe, ni d'accès séparé pour les clients d'une agence.</li>

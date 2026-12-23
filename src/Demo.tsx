@@ -27,7 +27,7 @@ export default function Demo() {
       entete={
         <>
           <Logo />
-          <h1>Démo : {ARTISAN_DEMO.entreprise}</h1>
+          <h1>{`Démo : ${ARTISAN_DEMO.entreprise}`}</h1>
           <p className="muted">
             Données fictives, sans compte.{store.reprise && " Vos changements d'aujourd'hui ont été gardés."}{" "}
             <button className="lien" onClick={() =>
@@ -55,7 +55,7 @@ export default function Demo() {
             <span className="court">Séquence</span>
           </button>
           <button className="btn discret" onClick={() => setPanneau("apercu")}>
-            Aperçu<span className="large"> client</span>
+            Aperçu<span className="large">{"\u00a0client"}</span>
           </button>
         </>
       }

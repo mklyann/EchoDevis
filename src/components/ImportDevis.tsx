@@ -62,7 +62,7 @@ export default function ImportDevis({ existants, today, onImporter, onPdf, onFer
         {lignes.length > 0 && (
           <>
             <p>
-              <strong>{devis.length} à importer</strong>, {pluriel(rejetes, "rejeté")}, {pluriel(doublons, "doublon")}.
+              <strong>{`${devis.length} à importer`}</strong>{`, ${pluriel(rejetes, "rejeté")}, ${pluriel(doublons, "doublon")}.`}
             </p>
             {devis.length > 0 && (
               <p className="muted petit">

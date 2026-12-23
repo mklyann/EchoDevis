@@ -90,7 +90,7 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
       </div>
 
       <p className="muted petit compte-devis">
-        {visibles.length} devis affiché{visibles.length > 1 ? "s" : ""}. {pluriel(dues, "relance")} à faire aujourd'hui{suivante && `, prochaine échéance le ${formatDate(suivante)}`}.
+        {`${visibles.length} devis affiché${visibles.length > 1 ? "s" : ""}. ${pluriel(dues, "relance")} à faire aujourd'hui`}{suivante && `, prochaine échéance le ${formatDate(suivante)}`}.
       </p>
       <div role="alert">{erreur && <p className="erreur">{erreur}</p>}</div>
       <div className="table-conteneur">
@@ -125,7 +125,7 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
                 <td className="nombre" data-label="Montant">{formatEuros(d.montant)}</td>
                 <td data-label="Envoyé le">{formatDate(d.dateEnvoi)}</td>
                 <td data-label="Relances">
-                  {d.relances.length} sur 3
+                  {`${d.relances.length} sur 3`}
                   {prochaines.has(d.id) && (
                     <div className="petit muted">
                       {prochaines.get(d.id)!.prevue === today ? "Prochaine : aujourd'hui" : `Prochaine le ${formatDate(prochaines.get(d.id)!.prevue)}`}

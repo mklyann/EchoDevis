@@ -11,7 +11,7 @@ export default function Cartes({ cartes }: { cartes: Carte[] }) {
           <Icone nom={icone} />
           <h3>
             <a href={lien}>
-              {titre}
+              <span>{titre}</span>
               <span className="fleche" aria-hidden="true">
                 {"\u00a0→"}
               </span>

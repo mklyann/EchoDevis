@@ -44,7 +44,7 @@ export default function Tarifs() {
             <p>Rien n'est facturé sans votre accord, et vous pouvez arrêter et supprimer votre compte.</p>
             <ul className="coches encadre">
               <li>Tout l'outil est compris</li>
-              <li>{PLAFOND_JOUR} e-mails de relance par jour</li>
+              <li>{`${PLAFOND_JOUR} e-mails de relance par jour`}</li>
               <li>Vous êtes prévenu avant la fin</li>
               <li>Sans engagement</li>
             </ul>

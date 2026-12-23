@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { CSSProperties, ReactNode } from "react";
 import courrielAvif from "../captures/courriel.avif";
 import courriel from "../captures/courriel.webp";
 import demoAvif from "../captures/demo.avif";
@@ -15,17 +15,18 @@ import signatureMobile from "../captures/signature-mobile.webp";
 type Image = { avif: string; webp: string; largeur: number; hauteur: number };
 
 // Captures de la démo, enregistrées au double pour les écrans fins. Sur mobile, une version prise à la largeur d'un téléphone garde un texte lisible.
-const IMAGES: Record<"courriel" | "demo" | "desinscription" | "signature", Image & { alt: string; mobile?: Image }> = {
-  courriel: { avif: courrielAvif, webp: courriel, largeur: 390, hauteur: 720, alt: "L'e-mail de relance reçu par le client, au nom de l'entreprise de démonstration" },
-  demo: { avif: demoAvif, webp: demo, largeur: 390, hauteur: 720, alt: "La liste des relances à envoyer dans la démo" },
+// coupe : hauteur montrée dans un bandeau, entre deux lignes de l'image.
+const IMAGES: Record<"courriel" | "demo" | "desinscription" | "signature", Image & { alt: string; mobile?: Image; coupe?: number }> = {
+  courriel: { avif: courrielAvif, webp: courriel, largeur: 390, hauteur: 720, coupe: 330, alt: "L'e-mail de relance reçu par le client, au nom de l'entreprise de démonstration" },
+  demo: { avif: demoAvif, webp: demo, largeur: 390, hauteur: 720, coupe: 218, alt: "La liste des relances à envoyer dans la démo" },
   desinscription: {
-    avif: desinscriptionAvif, webp: desinscription, largeur: 390, hauteur: 720,
-    mobile: { avif: desinscriptionMobileAvif, webp: desinscriptionMobile, largeur: 330, hauteur: 690 },
+    avif: desinscriptionAvif, webp: desinscription, largeur: 440, hauteur: 528,
+    mobile: { avif: desinscriptionMobileAvif, webp: desinscriptionMobile, largeur: 320, hauteur: 579 },
     alt: "La page de désinscription, avec le choix d'arrêter pour ce devis ou pour tous",
   },
   signature: {
-    avif: signatureAvif, webp: signature, largeur: 390, hauteur: 986,
-    mobile: { avif: signatureMobileAvif, webp: signatureMobile, largeur: 330, hauteur: 843 },
+    avif: signatureAvif, webp: signature, largeur: 520, hauteur: 1392,
+    mobile: { avif: signatureMobileAvif, webp: signatureMobile, largeur: 320, hauteur: 839 },
     alt: "La page de signature : le devis, le nom à écrire, l'accord à cocher et le bouton",
   },
 };
@@ -34,7 +35,7 @@ const PETIT = "(max-width: 760px)";
 
 // Jamais chargées avant d'approcher de l'écran. Avec un lien, toute l'image mène à la vraie page.
 export default function Capture({ nom, lien, children }: { nom: keyof typeof IMAGES; lien?: string; children: ReactNode }) {
-  const { avif, webp, largeur, hauteur, alt, mobile } = IMAGES[nom];
+  const { avif, webp, largeur, hauteur, alt, mobile, coupe } = IMAGES[nom];
   const image = (
     <picture>
       {mobile && <source media={PETIT} srcSet={mobile.avif} type="image/avif" width={mobile.largeur} height={mobile.hauteur} />}
@@ -44,7 +45,7 @@ export default function Capture({ nom, lien, children }: { nom: keyof typeof IMA
     </picture>
   );
   return (
-    <figure className="capture">
+    <figure className="capture" style={coupe ? ({ "--coupe": `${coupe}px` } as CSSProperties) : undefined}>
       {lien ? (
         <a href={lien}>
           <span className="barre-cadre">

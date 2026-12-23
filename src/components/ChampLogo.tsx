@@ -73,7 +73,7 @@ export default function ChampLogo({ choix, onChoix }: { choix: ChoixLogo; onChoi
       )}
       <div role="alert">{erreur && <p className="erreur">{erreur}</p>}</div>
       <p className="muted petit">
-        PNG, JPG, WebP ou SVG, {TAILLE_MAX_LOGO} Mo au plus. Un fond transparent ou blanc rend mieux dans les e-mails. Sans logo, votre nom et votre
+        {`PNG, JPG, WebP ou SVG, ${TAILLE_MAX_LOGO} Mo au plus. `}Un fond transparent ou blanc rend mieux dans les e-mails. Sans logo, votre nom et votre
         couleur suffisent.
       </p>
       {image ? (

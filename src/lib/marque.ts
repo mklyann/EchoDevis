@@ -158,6 +158,7 @@ const pageClient = (marque: Marque, titre: string, contenu: string) => `<!doctyp
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <meta name="robots" content="noindex">
 <title>${titre}${marque.nom && `, ${echapper(marque.nom)}`}</title>
 </head>

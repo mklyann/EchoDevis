@@ -1,15 +1,12 @@
-import { ReactNode } from "react";
 import { CONTACT } from "../lib/contact";
 import { METIERS } from "../lib/metiers";
 import Logo from "./Logo";
 
-const [boite, domaine] = CONTACT.split("@");
-
-const GROUPES: [string, [string, ReactNode][]][] = [
+const GROUPES: [string, [string, string][]][] = [
   [
     "Produit",
     [
-      ["/fonctionnement", "Fonctionnement et données"],
+      ["/fonctionnement", "Fonctionnement"],
       ["/tarifs", "Tarifs"],
       ["/agences", "Pour les agences"],
       ["/confiance", "Confiance"],
@@ -28,7 +25,7 @@ const GROUPES: [string, [string, ReactNode][]][] = [
   [
     "Contact",
     [
-      [`mailto:${CONTACT}`, <>{boite}@<wbr />{domaine}</>],
+      [`mailto:${CONTACT}`, CONTACT],
       ["https://yannmoukoulou.com", "Conçu par Yann Moukoulou"],
       ["https://linkedin.com/in/yann-moukoulou", "LinkedIn"],
       ["https://github.com/mklyann/EchoDevis", "Code source"],

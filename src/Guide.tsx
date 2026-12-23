@@ -63,7 +63,7 @@ export default function Guide({ guide }: { guide: Donnees }) {
         {guide.modeles.map(([objet, texte], i) => (
           <article key={JOURS[i]} id={`modele-${i + 1}`} className="bloc modele">
             <h3>
-              {JOURS[i]} : {objet}
+              {`${JOURS[i]} : ${objet}`}
             </h3>
             <blockquote>{insecable(texte)}</blockquote>
             <button className="btn discret" aria-label={`Copier le message ${JOURS[i]}`} onClick={() => copier(JOURS[i], `${objet}\n\n${texte}`)}>
@@ -99,9 +99,9 @@ export default function Guide({ guide }: { guide: Donnees }) {
       <section>
         <h2 id="compter">Compter ce que les relances apportent</h2>
         <p>
-          Exemple fictif, pour montrer le calcul : sur {envoyes} devis envoyés, {seuls} clients répondent sans relance et {relances} après une
-          relance. Cela fait {seuls + relances} réponses sur {envoyes}, soit {Math.round(((seuls + relances) / envoyes) * 100)} %, et {signes}{" "}
-          devis signés sur {envoyes}.
+          {`Exemple fictif, pour montrer le calcul : sur ${envoyes} devis envoyés, ${seuls} clients répondent sans relance et ${relances} après une
+          relance. Cela fait ${seuls + relances} réponses sur ${envoyes}, soit ${Math.round(((seuls + relances) / envoyes) * 100)}\u00a0%, et ${signes}
+          devis signés sur ${envoyes}.`}
         </p>
       </section>
 

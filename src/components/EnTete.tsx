@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useSyncExternalStore } from "react";
 import Logo from "./Logo";
 import Menu from "./Menu";
 
@@ -10,11 +10,20 @@ const RUBRIQUES = [
   ["/confiance", "Confiance"],
 ];
 
+// La session se lit sans charger Supabase, et se relit quand un autre onglet se connecte ou au retour en arrière.
+const session = () => Object.keys(localStorage).some((cle) => /^sb-.+-auth-token$/.test(cle));
+function suivre(relire: () => void) {
+  addEventListener("storage", relire);
+  addEventListener("pageshow", relire);
+  return () => {
+    removeEventListener("storage", relire);
+    removeEventListener("pageshow", relire);
+  };
+}
+
 // L'en-tête de toutes les pages publiques. chemin : la page ouverte, pour marquer sa rubrique.
 export default function EnTete({ chemin }: { chemin: string }) {
-  // Page écrite à la construction : la session n'est lue qu'ensuite, sans charger Supabase.
-  const [connecte, setConnecte] = useState(false);
-  useEffect(() => setConnecte(Object.keys(localStorage).some((cle) => /^sb-.+-auth-token$/.test(cle))), []);
+  const connecte = useSyncExternalStore(suivre, session, () => false);
 
   const liens = RUBRIQUES.map(([lien, nom]) => (
     <a key={lien} href={lien} aria-current={chemin === lien ? "page" : chemin.startsWith(`${lien}/`) ? "true" : undefined}>

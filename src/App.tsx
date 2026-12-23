@@ -123,7 +123,7 @@ export default function App({ store, artisan, entete, actions, depart, children 
     ["relances", `À relancer (${file.length})`],
     ["devis", "Devis"],
     ["journal", "Journal"],
-    ["tableau", <>Tableau<span className="large"> de bord</span></>],
+    ["tableau", <>Tableau<span className="large">{"\u00a0de bord"}</span></>],
   ];
 
   return (
@@ -132,10 +132,10 @@ export default function App({ store, artisan, entete, actions, depart, children 
         <div>{entete}</div>
         <div className="actions">
           <button className="btn" onClick={() => setFenetre("devis")}>
-            Nouveau<span className="large"> devis</span>
+            Nouveau<span className="large">{"\u00a0devis"}</span>
           </button>
           <button className="btn discret" onClick={() => setFenetre("import")}>
-            Importer<span className="large"> des devis</span>
+            Importer<span className="large">{"\u00a0des devis"}</span>
           </button>
           {actions}
         </div>

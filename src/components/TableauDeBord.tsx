@@ -7,16 +7,16 @@ export function Rapport({ s }: { s: ReturnType<typeof statistiques> }) {
   return (
     <div className="rapport">
       <span>
-        <strong>{s.relances}</strong> devis relancés sur {s.total}
+        <strong>{s.relances}</strong>{` devis relancés sur ${s.total}`}
       </span>
       <span>
-        <strong>{s.reponsesApresRelance}</strong> réponses sur {s.relances} devis relancés
+        <strong>{s.reponsesApresRelance}</strong>{` réponses sur ${s.relances} devis relancés`}
       </span>
       <span>
-        <strong>{s.signesApresRelance}</strong> signés sur {s.relances} devis relancés
+        <strong>{s.signesApresRelance}</strong>{` signés sur ${s.relances} devis relancés`}
       </span>
       <span>
-        <strong>{formatEuros(s.montantApresRelance)}</strong> pour ces {s.signesApresRelance} devis signés
+        <strong>{formatEuros(s.montantApresRelance)}</strong>{` pour ces ${s.signesApresRelance} devis signés`}
       </span>
     </div>
   );
@@ -60,7 +60,7 @@ export default function TableauDeBord({ devis }: { devis: Devis[] }) {
                     <div className="barre-v" style={{ height: `${taux * 100}%` }} />
                   </div>
                   <span className="muted petit">
-                    {m.reponses} sur {m.envoyes}
+                    {`${m.reponses} sur ${m.envoyes}`}
                   </span>
                   <span className="muted petit">{formatMonth(m.mois)}</span>
                 </div>
@@ -71,7 +71,7 @@ export default function TableauDeBord({ devis }: { devis: Devis[] }) {
         </figure>
 
         <figure className="graphique">
-          <figcaption>Relances reçues avant la réponse, sur {pluriel(s.reponses, "réponse")}</figcaption>
+          <figcaption>{`Relances reçues avant la réponse, sur ${pluriel(s.reponses, "réponse")}`}</figcaption>
           <div className="lignes">
             {s.parRelance.map((x) => (
               <div key={x.relances} className="ligne">
@@ -80,7 +80,7 @@ export default function TableauDeBord({ devis }: { devis: Devis[] }) {
                   <div className="barre-h" style={{ width: `${(x.reponses / maxRelance) * 100}%` }} />
                 </div>
                 <span className="petit">
-                  {x.reponses} sur {s.reponses}
+                  {`${x.reponses} sur ${s.reponses}`}
                 </span>
               </div>
             ))}

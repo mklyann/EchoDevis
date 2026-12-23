@@ -90,9 +90,9 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
       {file.length > 0 && (
         <div className="barre">
           <p>
-            {pluriel(relances.length, "relance")} à envoyer, {file.length - relances.length} devis à classer.
+            {`${pluriel(relances.length, "relance")} à envoyer, ${file.length - relances.length} devis à classer. `}
             <span className="muted petit envois">
-              Envois par ÉchoDevis aujourd'hui : {envois} sur {PLAFOND_JOUR}
+              {`Envois par ÉchoDevis aujourd'hui : ${envois} sur ${PLAFOND_JOUR}`}
               {complet
                 ? `. Plafond atteint : les relances restantes sont reportées à demain${envoiAuto ? "" : ", à valider"}. Vous pouvez aussi les envoyer depuis votre messagerie.`
                 : `, il en reste ${PLAFOND_JOUR - envois}.`}{" "}
@@ -121,22 +121,22 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
                   <strong>{nomClient(devis)}</strong>
                   <span className="muted"> {villePropre(devis.client.ville)}</span>
                   <p>
-                    {devis.travaux}, {formatEuros(devis.montant)}
+                    {`${devis.travaux}, ${formatEuros(devis.montant)}`}
                   </p>
                   <p className="muted petit">
-                    {devis.numero} envoyé le {formatDate(devis.dateEnvoi)}
+                    {`${devis.numero} envoyé le ${formatDate(devis.dateEnvoi)}`}
                     {devis.relances.length > 0 && `, ${pluriel(devis.relances.length, "relance")} déjà faite${devis.relances.length > 1 ? "s" : ""}`}
                   </p>
                 </div>
                 <div className="etiquette">
                   {action.type === "relance" ? (
                     <>
-                      Relance {action.numero}/3
+                      {`Relance ${action.numero}/3 `}
                       {complet && <span className="retard">Reportée à demain</span>}
-                      {action.retard > 0 && <span className="retard">Prévue le {formatDate(addDays(today, -action.retard))}, {action.retard} j de retard</span>}
+                      {action.retard > 0 && <span className="retard">{`Prévue le ${formatDate(addDays(today, -action.retard))}, ${action.retard}\u00a0j de retard`}</span>}
                     </>
                   ) : (
-                    <>Sans réponse depuis {action.jours} j</>
+                    `Sans réponse depuis ${action.jours}\u00a0j`
                   )}
                 </div>
               </div>
@@ -243,7 +243,7 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
           <ul>
             {aVenir.map((e) => (
               <li key={e.devis.id}>
-                <strong>{formatDate(e.prevue)}</strong> : relance {e.numero}/3, {nomClient(e.devis)}, devis {e.devis.numero}
+                <strong>{formatDate(e.prevue)}</strong>{` : relance ${e.numero}/3, ${nomClient(e.devis)}, devis ${e.devis.numero}`}
                 {e.decalee && <span className="muted"> (décalée : une seule relance par jour et par client)</span>}
               </li>
             ))}

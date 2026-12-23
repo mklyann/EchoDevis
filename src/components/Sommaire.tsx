@@ -24,7 +24,7 @@ export default function Sommaire({ entrees }: { entrees: Entrees }) {
           {entrees.map(([ancre, titre]) => (
             <li key={ancre}>
               <a href={`#${ancre}`} aria-current={actif === ancre ? "location" : undefined}>
-                {titre}
+                <span>{titre}</span>
               </a>
             </li>
           ))}

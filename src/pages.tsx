@@ -29,7 +29,7 @@ export type Page = {
 const demo = (
   <div className="app">
     <Logo />
-    <h1>Démo : {ARTISAN_DEMO.entreprise}</h1>
+    <h1>{`Démo : ${ARTISAN_DEMO.entreprise}`}</h1>
     <p className="muted">
       Données fictives, sans compte. Validez une relance, importez un devis en PDF, consultez le journal : aucun e-mail n'est envoyé.
     </p>

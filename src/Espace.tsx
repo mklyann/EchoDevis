@@ -169,7 +169,7 @@ function Connexion({ db }: { db: SupabaseClient }) {
       <Cadre>
         <h1>{etape === "code" ? "Entrez votre code" : "Ouvrez votre e-mail"}</h1>
         <p className="muted" role="status">
-          {envois > 1 ? "Nouvel e-mail" : "E-mail"} envoyé à {email}. Vérifiez aussi vos courriers indésirables.{" "}
+          {`${envois > 1 ? "Nouvel e-mail" : "E-mail"} envoyé à ${email}. Vérifiez aussi vos courriers indésirables. `}
           {etape === "code"
             ? `Ouvrez le lien, ou recopiez ici le code à ${demande!.chiffres} chiffres. Ils expirent dans ${VALIDITE_MINUTES} minutes. Si vous en recevez plusieurs, utilisez le dernier.`
             : "Ouvrez le lien qu'il contient pour vous connecter."}
@@ -547,7 +547,7 @@ function Plafond({ db, entreprise }: { db: SupabaseClient; entreprise: string })
 
   return (
     <p className="muted petit">
-      Plafond : {PLAFOND_JOUR} e-mails de relance par jour pour cette entreprise, devis d'essai compris
+      {`Plafond : ${PLAFOND_JOUR} e-mails de relance par jour pour cette entreprise, devis d'essai compris`}
       {envois !== null && `. Aujourd'hui, ${envois} envoyé${envois > 1 ? "s" : ""}, il en reste ${Math.max(0, PLAFOND_JOUR - envois)}`}.
     </p>
   );

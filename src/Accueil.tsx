@@ -121,7 +121,7 @@ export default function Accueil() {
           <h2>Ce que les relances rapportent</h2>
           <Rapport s={s} />
           <p className="muted petit">
-            Sur les {s.total} devis fictifs de la démo : {s.reponsesApresRelance} des {s.reponses} réponses arrivent après au moins une relance.
+            {`Sur les ${s.total} devis fictifs de la démo : ${s.reponsesApresRelance} des ${s.reponses} réponses arrivent après au moins une relance. `}
             Ce sont des données de démonstration, pas un résultat mesuré chez un client.
           </p>
         </section>

@@ -15,8 +15,8 @@ const INTERDITS: [string, (phrase: string) => boolean][] = [
 const trouver = (texte: string) =>
   texte.replace(/’/g, "'").split(/(?<=[.!?])\s+|\n/).flatMap((p) => INTERDITS.filter(([, f]) => f(p)).map(([famille]) => `${famille} : ${p.trim()}`));
 
-it.each(Object.entries(PAGES).filter(([, p]) => !p.prive))("%s ne promet rien que le produit ne tienne", (_, { titre, description, faq, page, dynamique }) => {
-  const corps = dynamique ? "" : renderToStaticMarkup(page).replace(/<\/?(p|li|h\d|d[tdl]|div|section|t[dhr]|label)\b[^>]*>/g, "\n").replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&quot;/g, '"');
+it.each(Object.entries(PAGES).filter(([, p]) => !p.prive))("%s ne promet rien que le produit ne tienne", (_, { titre, description, faq, page }) => {
+  const corps = renderToStaticMarkup(page).replace(/<\/?(p|li|h\d|d[tdl]|div|section|t[dhr]|label)\b[^>]*>/g, "\n").replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&quot;/g, '"');
   expect(trouver([titre, description, ...(faq ?? []).flat(), corps].join("\n"))).toEqual([]);
 });
 

@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { todayIso } from "./lib/dates";
 import { genererDemo, ARTISAN_DEMO } from "./lib/demo";
-import { QUESTIONS } from "./Tarifs";
+import { QUESTIONS } from "./lib/questions";
 import { statistiques } from "./lib/stats";
 import { desinscription, lienDesinscription, relanceModele } from "./lib/modeles";
 import { Rapport } from "./components/TableauDeBord";
-import Logo from "./components/Logo";
+import EnTete from "./components/EnTete";
 import CartesGuides from "./components/CartesGuides";
 import Faq from "./components/Faq";
 import { Appel } from "./components/Page";
@@ -13,6 +13,7 @@ import PiedDePage from "./components/PiedDePage";
 import Limites from "./components/Limites";
 import Preuves from "./components/Preuves";
 import Sequence from "./components/Sequence";
+import affiche from "./captures/affiche.webp";
 
 const demo = genererDemo(todayIso());
 const s = statistiques(demo);
@@ -27,9 +28,6 @@ const ETAPES = [
 
 export default function Accueil() {
   const video = useRef<HTMLVideoElement>(null);
-  // Page écrite à la construction : la session n'est lue qu'ensuite, sans charger Supabase.
-  const [connecte, setConnecte] = useState(false);
-  useEffect(() => setConnecte(Object.keys(localStorage).some((cle) => /^sb-.+-auth-token$/.test(cle))), []);
 
   // Rien n'est téléchargé avant que la vidéo soit à moitié visible. Sans le son, sinon les navigateurs refusent la lecture.
   useEffect(() => {
@@ -48,130 +46,123 @@ export default function Accueil() {
 
   return (
     <div className="app accueil">
-      <header className="entete">
-        <Logo lien={false} />
-        <nav className="actions">
-          <a className="btn discret" href="/app">
-            {connecte ? "Mon espace" : "Se connecter"}
-          </a>
-          <a className="btn" href="/demo">
-            Essayer la démo
-          </a>
-        </nav>
-      </header>
+      <EnTete chemin="/" />
+      <main id="contenu" tabIndex={-1}>
+        <section className="hero bande">
+          <h1>Vos devis obtiennent enfin une réponse.</h1>
+          <p className="accroche">
+            ÉchoDevis repère vos devis en attente et prépare les relances à votre nom. Pour les artisans du bâtiment.
+          </p>
+          <div className="actions">
+            <a className="btn clair" href="/demo">
+              Essayer la démo<span className="large">, sans compte</span>
+            </a>
+            <a className="btn contour" href="#video">
+              Voir la vidéo
+            </a>
+          </div>
+          <p className="preuve">Gratuit pendant la phase de test, puis 19 €/mois, sans engagement. <a href="/tarifs">Comparer les prix</a></p>
+          <Sequence />
+        </section>
 
-      <section className="hero bande">
-        <h1>Vos devis obtiennent enfin une réponse.</h1>
-        <p className="accroche">
-          ÉchoDevis repère vos devis en attente et prépare les relances à votre nom. Pour les artisans du bâtiment.
+        <p className="constat">
+          Beaucoup de devis restent sans réponse parce que personne ne relance le client. Ici, la relance est déjà écrite.
         </p>
-        <div className="actions">
-          <a className="btn clair" href="/demo">
-            Essayer la démo<span className="large">, sans compte</span>
-          </a>
-          <a className="btn contour" href="#video">
-            Voir la vidéo
-          </a>
-        </div>
-        <p className="preuve">Gratuit pendant la phase de test, puis 19 €/mois, sans engagement. <a href="/tarifs">Comparer les prix</a></p>
-        <Sequence />
-      </section>
 
-      <p className="constat">
-        Beaucoup de devis restent sans réponse parce que personne ne relance le client. Ici, la relance est déjà écrite.
-      </p>
+        <section className="reste">
+          <h2>Ce qu'il vous reste à faire</h2>
+          <ol>
+            {ETAPES.map(([titre, texte]) => (
+              <li key={titre}>
+                <h3>{titre}</h3>
+                <p className="muted">{texte}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-      <section className="reste">
-        <h2>Ce qu'il vous reste à faire</h2>
-        <ol>
-          {ETAPES.map(([titre, texte]) => (
-            <li key={titre}>
-              <h3>{titre}</h3>
-              <p className="muted">{texte}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+        <section className="exemple">
+          <div>
+            <h2>Ce que reçoit votre client</h2>
+            <p>
+              Un message court, qui reprend son devis et ses travaux. Vous le relisez avant l'envoi, ou vous confiez les relances du matin à
+              ÉchoDevis, avec votre logo et votre couleur.
+            </p>
+          </div>
+          <article className="courrier">
+            <dl>
+              <dt>De</dt>
+              <dd>{ARTISAN_DEMO.entreprise}</dd>
+              <dt>À</dt>
+              <dd>
+                {`${devis.client.prenom} ${devis.client.nom}`}
+              </dd>
+              <dt>Objet</dt>
+              <dd>
+                <strong>{exemple.objet}</strong>
+              </dd>
+            </dl>
+            <p>
+              {exemple.texte.replace(desinscription(devis.id), "")}
+              <a href={lienDesinscription(devis.id)}>Se désinscrire</a>
+            </p>
+          </article>
+        </section>
 
-      <section className="exemple">
-        <div>
-          <h2>Ce que reçoit votre client</h2>
-          <p>
-            Un message court, qui reprend son devis et ses travaux. Vous le relisez avant l'envoi, ou vous confiez les relances du matin à
-            ÉchoDevis, avec votre logo et votre couleur.
+        <section id="video">
+          <h2>L'outil en 34 secondes</h2>
+          <video ref={video} poster={affiche} width={1280} height={720} aria-label="Présentation d'ÉchoDevis en 34 secondes, sans paroles" controls muted playsInline preload="none">
+            <source src="/demo-mobile.mp4" media="(max-width: 760px)" type="video/mp4" />
+            <source src="/demo.mp4" type="video/mp4" />
+          </video>
+        </section>
+
+        <section>
+          <h2>Ce que les relances rapportent</h2>
+          <Rapport s={s} />
+          <p className="muted petit">
+            Sur les {s.total} devis fictifs de la démo : {s.reponsesApresRelance} des {s.reponses} réponses arrivent après au moins une relance.
+            Ce sont des données de démonstration, pas un résultat mesuré chez un client.
           </p>
-        </div>
-        <article className="courrier">
-          <dl>
-            <dt>De</dt>
-            <dd>{ARTISAN_DEMO.entreprise}</dd>
-            <dt>À</dt>
-            <dd>
-              {`${devis.client.prenom} ${devis.client.nom}`}
-            </dd>
-            <dt>Objet</dt>
-            <dd>
-              <strong>{exemple.objet}</strong>
-            </dd>
-          </dl>
-          <p>
-            {exemple.texte.replace(desinscription(devis.id), "")}
-            <a href={lienDesinscription(devis.id)}>Se désinscrire</a>
-          </p>
-        </article>
-      </section>
+        </section>
 
-      <section id="video">
-        <h2>L'outil en 34 secondes</h2>
-        <video ref={video} src="/demo.mp4" poster="/demo.jpg" controls muted playsInline preload="none" />
-      </section>
+        <Preuves />
 
-      <section>
-        <h2>Ce que les relances rapportent</h2>
-        <Rapport s={s} />
-        <p className="muted petit">
-          Sur les {s.total} devis fictifs de la démo : {s.reponsesApresRelance} des {s.reponses} réponses arrivent après au moins une relance.
-          Ce sont des données de démonstration, pas un résultat mesuré chez un client.
-        </p>
-      </section>
+        <section>
+          <h2>Ce qu'il faut savoir avant de commencer</h2>
+          <Limites />
+        </section>
 
-      <Preuves />
+        <section className="deux">
+          <div className="bloc">
+            <h2>Vous gardez la main</h2>
+            <p>
+              Par défaut, vous validez chaque relance : le message complet s'affiche, vous le modifiez, et votre client ne reçoit rien sans votre clic. L'envoi
+              automatique est un choix, que vous pouvez annuler à tout moment.
+            </p>
+            <p>
+              <a href="/demo">Valider une relance dans la démo</a>
+            </p>
+          </div>
+          <div className="bloc">
+            <h2>Vous êtes une agence ?</h2>
+            <p>Proposez la relance de devis à vos clients artisans, avec leur nom, leur logo et leur couleur, à votre prix.</p>
+            <p>
+              <a href="/agences">Voir l'offre pour les agences</a>
+            </p>
+          </div>
+        </section>
 
-      <section>
-        <h2>Ce qu'il faut savoir avant de commencer</h2>
-        <Limites />
-      </section>
+        <section>
+          <h2>Des e-mails de relance à copier, par métier</h2>
+          <p>Trois modèles par métier, les hésitations des clients et les erreurs à éviter. Ils sont gratuits, même sans utiliser ÉchoDevis.</p>
+          <CartesGuides />
+        </section>
 
-      <section className="deux">
-        <div className="bloc">
-          <h2>Vous gardez la main</h2>
-          <p>
-            Par défaut, vous validez chaque relance : le message complet s'affiche, vous le modifiez, et votre client ne reçoit rien sans votre clic. L'envoi
-            automatique est un choix, que vous pouvez annuler à tout moment.
-          </p>
-          <p>
-            <a href="/demo">Valider une relance dans la démo</a>
-          </p>
-        </div>
-        <div className="bloc">
-          <h2>Vous êtes une agence ?</h2>
-          <p>Proposez la relance de devis à vos clients artisans, avec leur nom, leur logo et leur couleur, à votre prix.</p>
-          <p>
-            <a href="/agences">Voir l'offre pour les agences</a>
-          </p>
-        </div>
-      </section>
+        <Faq questions={QUESTIONS} />
 
-      <section>
-        <h2>Des e-mails de relance à copier, par métier</h2>
-        <p>Trois modèles par métier, les hésitations des clients et les erreurs à éviter. Ils sont gratuits, même sans utiliser ÉchoDevis.</p>
-        <CartesGuides />
-      </section>
-
-      <Faq questions={QUESTIONS} />
-
-      <Appel />
-
+        <Appel />
+      </main>
       <PiedDePage />
     </div>
   );

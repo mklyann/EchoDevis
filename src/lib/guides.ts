@@ -1,9 +1,7 @@
-export type Guide = {
-  slug: string;
-  metier: string;
-  titre: string;
+import { METIERS, Metier } from "./metiers";
+
+export type Guide = Metier & {
   seo: [string, string];
-  resume: string;
   intro: string;
   moment: string;
   modeles: [string, string][];
@@ -14,15 +12,15 @@ export type Guide = {
   faq: [string, string][];
 };
 
+// À changer à la main quand le contenu des guides change : la page, le sitemap et les données structurées les reprennent.
+export const PUBLIE = "2026-12-22";
+export const MODIFIE = "2026-12-23";
+
 export const JOURS = ["J+1", "J+3", "J+7"];
 
-export const GUIDES: Guide[] = [
-  {
-    slug: "plombier-chauffagiste",
-    metier: "Plombier, chauffagiste",
-    titre: "Relancer un devis de plomberie ou de chauffage",
+const CONTENUS: Record<string, Omit<Guide, keyof Metier>> = {
+  "plombier-chauffagiste": {
     seo: ["Relancer un devis de plomberie : 3 modèles d'e-mails", "Modèles d'e-mails à copier pour relancer un devis de plomberie ou de chauffage à J+1, J+3 et J+7, et réponses aux hésitations des clients."],
-    resume: "Distinguer la panne du projet, et répondre aux questions sur la marque ou la capacité.",
     intro: "Un chauffe-eau en panne et une salle de bains à refaire ne se relancent pas de la même façon. Dans le premier cas, le client appelle le premier plombier disponible. Dans le second, il compare et il lui faut du temps.",
     moment: "Pour une fuite ou une panne, téléphonez le jour même : un e-mail trois jours plus tard arrive trop tard. Pour une chaudière, une pompe à chaleur ou une salle de bains, l'e-mail convient bien, car le client peut relire le devis tranquillement et vous répondre le soir.",
     modeles: [
@@ -43,12 +41,8 @@ export const GUIDES: Guide[] = [
       ["Puis-je proposer un appareil moins cher dans la relance ?", "Oui, si vous dites ce qui change : la capacité, la garantie ou la consommation. Joignez alors un second devis, pour que le client compare deux documents complets."],
     ],
   },
-  {
-    slug: "electricien",
-    metier: "Électricien",
-    titre: "Relancer un devis d'électricité",
+  electricien: {
     seo: ["Relancer un devis d'électricien : e-mails prêts à copier", "Comment relancer un devis d'électricité que le client n'a pas compris : trois e-mails à copier, les questions fréquentes et les erreurs à éviter."],
-    resume: "Expliquer un devis technique et distinguer le nécessaire de ce qui peut attendre.",
     intro: "Tableau, différentiel, mise à la terre : un devis d'électricité est difficile à lire pour un particulier. Beaucoup de clients ne répondent pas parce qu'ils n'osent pas dire qu'ils n'ont pas compris.",
     moment: "Servez-vous de la première relance pour proposer une explication, pas pour demander une décision. La deuxième peut classer les travaux par priorité. Si vous avez constaté un danger pendant la visite, n'attendez pas une relance : écrivez-le au client tout de suite.",
     modeles: [
@@ -69,12 +63,8 @@ export const GUIDES: Guide[] = [
       ["Que faire si le client a un devis moins cher ?", "Proposez-lui de comparer les deux devis ligne par ligne : le nombre de circuits, le matériel et la remise en état. Les écarts viennent souvent de ce qui n'est pas compté."],
     ],
   },
-  {
-    slug: "peintre",
-    metier: "Peintre",
-    titre: "Relancer un devis de peinture",
+  peintre: {
     seo: ["Relancer un devis de peinture : modèles J+1, J+3, J+7", "Teintes, nombre de pièces, dates : comment relancer un devis de peinture avec une question simple. Trois e-mails à copier pour artisan peintre."],
-    resume: "Poser une question facile, sur les teintes ou le nombre de pièces.",
     intro: "Le client d'un peintre a rarement une urgence. Il hésite sur les couleurs, se demande s'il ferait le travail lui-même, puis passe à autre chose. Une question facile suffit souvent à relancer la conversation.",
     moment: "Le soir ou en fin de semaine, quand le client est chez lui devant ses murs. Si vous avez laissé un nuancier, parlez-en dès le premier message : c'est une bonne raison d'écrire.",
     modeles: [
@@ -95,12 +85,8 @@ export const GUIDES: Guide[] = [
       ["Que répondre à un client qui veut attendre le printemps ?", "Demandez-lui le mois qu'il préfère et s'il accepte que vous lui réécriviez à ce moment-là. Notez sa réponse."],
     ],
   },
-  {
-    slug: "menuisier",
-    metier: "Menuisier",
-    titre: "Relancer un devis de menuiserie",
+  menuisier: {
     seo: ["Relancer un devis de menuiserie : fenêtres, portes, escaliers", "Délai de fabrication, choix du matériau : trois e-mails à copier pour relancer un devis de menuiserie sans exagérer l'urgence."],
-    resume: "Rappeler le délai de fabrication, sans l'exagérer.",
     intro: "Une fenêtre ou un escalier se fabrique sur mesure. Le client découvre souvent trop tard que le délai commence à la commande, pas au devis. Le lui rappeler est utile, à condition de donner le vrai délai.",
     moment: "Vérifiez le délai de votre fournisseur ou de votre atelier avant d'écrire. Si le client a une date en tête, un emménagement ou une naissance par exemple, calculez avec lui la date limite de commande au lieu d'insister.",
     modeles: [
@@ -121,12 +107,8 @@ export const GUIDES: Guide[] = [
       ["Que faire quand le client attend l'accord de sa copropriété ?", "Demandez la date de la réponse et arrêtez les relances jusque-là. Proposez une fiche technique s'il en a besoin pour son dossier."],
     ],
   },
-  {
-    slug: "couvreur",
-    metier: "Couvreur",
-    titre: "Relancer un devis de toiture",
+  couvreur: {
     seo: ["Relancer un devis de toiture : e-mails pour couvreur", "Rassurer un client qui se méfie du démarchage : trois e-mails à copier pour relancer un devis de couverture, avec photos et date de visite."],
-    resume: "Rassurer un client qui compare et qui se méfie du démarchage.",
     intro: "Une toiture coûte cher, se voit mal depuis le sol et fait l'objet de démarchage abusif. Le client compare plusieurs devis et reste sur ses gardes. Votre relance doit montrer que vous répondez à sa demande.",
     moment: "Rappelez la date de votre visite dès la première phrase. Une tuile cassée ou une infiltration mérite un appel. Pour une réfection complète, laissez au client le temps de réunir ses autres devis.",
     modeles: [
@@ -147,4 +129,12 @@ export const GUIDES: Guide[] = [
       ["Le client doit d'abord voir son assurance, que faire ?", "Demandez-lui de quel document il a besoin et arrêtez les relances jusqu'à la réponse de l'assureur. Mettez une date dans votre agenda pour prendre des nouvelles."],
     ],
   },
+};
+
+// Le fil d'Ariane affiché, repris tel quel dans les données structurées.
+export const filGuides = (guide?: Metier): [string, string][] => [
+  ["/guides", "Guides de relance"],
+  ...(guide ? [[`/guides/${guide.slug}`, guide.metier] as [string, string]] : []),
 ];
+
+export const GUIDES: Guide[] = METIERS.map((m) => ({ ...m, ...CONTENUS[m.slug] }));

@@ -1,19 +1,9 @@
-import { ReactNode } from "react";
+import { Fragment, ReactNode } from "react";
 import { DEMANDE_ACCES } from "../lib/contact";
+import EnTete from "./EnTete";
 import Icone, { NomIcone } from "./Icone";
-import Logo from "./Logo";
-import Menu from "./Menu";
 import PiedDePage from "./PiedDePage";
-
-const LIENS = (
-  <>
-    <a href="/fonctionnement">Fonctionnement</a>
-    <a href="/tarifs">Tarifs</a>
-    <a href="/guides">Guides</a>
-    <a href="/agences">Agences</a>
-    <a href="/confiance">Confiance</a>
-  </>
-);
+import Sommaire, { Entrees } from "./Sommaire";
 
 export function Appel() {
   return (
@@ -32,32 +22,60 @@ export function Appel() {
   );
 }
 
-type Props = { surtitre: string; titre: ReactNode; phrase: ReactNode; icone: NomIcone; clair?: boolean; actions?: ReactNode; children?: ReactNode };
+type Props = {
+  chemin: string;
+  surtitre: string;
+  titre: ReactNode;
+  phrase: ReactNode;
+  icone: NomIcone;
+  clair?: boolean;
+  actions?: ReactNode;
+  // À droite du titre sur ordinateur, dessous sur mobile. Sans lui, le bandeau est centré.
+  visuel?: ReactNode;
+  // Pages parentes, de l'accueil à la page ouverte.
+  fil?: [chemin: string, nom: string][];
+  sommaire?: Entrees;
+  children?: ReactNode;
+};
 
 // Le gabarit des pages autour de l'accueil : en-tête, bandeau de titre, contenu, appel final et pied de page.
-export default function Page({ surtitre, titre, phrase, icone, clair, actions, children }: Props) {
+export default function Page({ chemin, surtitre, titre, phrase, icone, clair, actions, visuel, fil, sommaire, children }: Props) {
   return (
     <div className="app accueil vitrine">
-      <header className="entete">
-        <Logo />
-        <nav className="liens-site" aria-label="Pages du site">
-          {LIENS}
-        </nav>
-        <Menu titre="Menu">{LIENS}</Menu>
-        <a className="btn" href="/demo">
-          Voir la démo
-        </a>
-      </header>
-      <section className={clair ? "bande tete claire" : "bande tete"}>
-        <p className="surtitre">
-          <Icone nom={icone} /> {surtitre}
-        </p>
-        <h1>{titre}</h1>
-        <p className="accroche">{phrase}</p>
-        {actions && <div className="actions">{actions}</div>}
-      </section>
-      {children}
-      <Appel />
+      <EnTete chemin={chemin} />
+      <main id="contenu" tabIndex={-1}>
+        <section className={`bande tete${clair ? " claire" : ""}${visuel ? " double" : ""}`}>
+          <div>
+            {fil && (
+              <nav className="fil" aria-label="Fil d'Ariane">
+                <a href="/">Accueil</a>
+                {fil.map(([lien, nom]) => (
+                  <Fragment key={lien}>
+                    <span aria-hidden="true">/</span>
+                    {lien === chemin ? <span aria-current="page">{nom}</span> : <a href={lien}>{nom}</a>}
+                  </Fragment>
+                ))}
+              </nav>
+            )}
+            <p className="surtitre">
+              <Icone nom={icone} /> {surtitre}
+            </p>
+            <h1>{titre}</h1>
+            <p className="accroche">{phrase}</p>
+            {actions && <div className="actions">{actions}</div>}
+          </div>
+          {visuel}
+        </section>
+        {sommaire ? (
+          <div className="avec-sommaire">
+            <Sommaire entrees={sommaire} />
+            {children}
+          </div>
+        ) : (
+          children
+        )}
+        <Appel />
+      </main>
       <PiedDePage />
     </div>
   );

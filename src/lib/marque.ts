@@ -90,8 +90,13 @@ function corpsClient(marque: Marque, contenu: string) {
 .arret input[type="text"] { min-height: 48px; box-sizing: border-box; width: 100%; padding: 8px 12px; border: 1px solid #767676; border-radius: 12px; }
 .arret input[type="checkbox"] { width: 22px; height: 22px; margin: 2px 0 0; flex: none; }
 .arret .etapes { counter-reset: etape; }
-.arret .etape { position: relative; padding-left: 44px; counter-increment: etape; }
-.arret .etape::before { content: counter(etape); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #d1a557; color: #0b1b3a; font-weight: 700; }
+.arret .etape { position: relative; counter-increment: etape; }
+.arret .etape::before { content: counter(etape); flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #d1a557; color: #0b1b3a; font-weight: 700; }
+.arret div.etape { padding-top: 15px; }
+.arret div.etape::before { position: absolute; left: 18px; top: 0; }
+.arret div.etape dl { padding-top: 26px; }
+.arret label.etape { grid-template-columns: 30px 1fr; align-items: center; column-gap: 12px; }
+.arret label.etape input[type="text"] { grid-column: 1 / -1; }
 .arret dl { margin: 0 0 16px; padding: 16px 18px 4px; background: #fbf5ea; border: 1px solid #e6dbc7; border-radius: 16px; }
 .arret dt { color: #555555; font-size: 15px; }
 .arret dd { margin: 0 0 12px; font-weight: 600; }

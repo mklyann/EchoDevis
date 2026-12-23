@@ -1,9 +1,20 @@
 import { useState } from "react";
+import { ALire } from "./components/Cartes";
 import Faq from "./components/Faq";
 import CartesGuides from "./components/CartesGuides";
 import { NomIcone } from "./components/Icone";
 import Page from "./components/Page";
-import { Guide as Donnees, JOURS } from "./lib/guides";
+import { formatDate } from "./lib/dates";
+import { GUIDES, Guide as Donnees, JOURS, MODIFIE, PUBLIE, filGuides } from "./lib/guides";
+
+// Une ponctuation double ne passe jamais seule à la ligne.
+const insecable = (texte: string) => texte.replace(/ ([?!:;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+const le = (date: string) => <time dateTime={date}>{`${formatDate(date)} ${date.slice(0, 4)}`}</time>;
+
+export function ouvrirGuide(chemin: string) {
+  const guide = GUIDES.find((g) => chemin === `/guides/${g.slug}`);
+  return guide && { default: () => <Guide guide={guide} /> };
+}
 
 export default function Guide({ guide }: { guide: Donnees }) {
   const [copie, setCopie] = useState<{ jour: string; ok: boolean } | null>(null);
@@ -16,46 +27,45 @@ export default function Guide({ guide }: { guide: Donnees }) {
 
   return (
     <Page
+      chemin={`/guides/${guide.slug}`}
+      fil={filGuides(guide)}
       clair
       surtitre={guide.metier}
       icone={guide.slug as NomIcone}
       titre={guide.titre}
       phrase={guide.intro}
-      actions={<a href="/guides">Tous les guides de relance</a>}
-    >
-      <section>
-        <p className="encadre">{guide.resume}</p>
-        <div className="cartes">
-          <div className="bloc">
-            <h2>Quand relancer</h2>
-            <p>{guide.moment}</p>
-          </div>
-          <nav className="bloc" aria-label="Trois e-mails à copier">
-            <h2>Trois e-mails à copier</h2>
-            <ol className="sommaire">
-              {guide.modeles.map(([objet], i) => (
-                <li key={JOURS[i]}>
-                  <a href={`#modele-${i + 1}`}>
-                    <strong>{JOURS[i]}</strong> {objet}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
+      actions={
+        <p className="petit">
+          Publié par ÉchoDevis le {le(PUBLIE)}, mis à jour le {le(MODIFIE)}.
+        </p>
+      }
+      visuel={
+        <div className="bloc">
+          <h2>Quand relancer</h2>
+          <p className="encadre">{guide.resume}</p>
+          <p>{guide.moment}</p>
         </div>
-      </section>
-
+      }
+      sommaire={[
+        ...guide.modeles.map(([objet], i): [string, string] => [`modele-${i + 1}`, `${JOURS[i]} : ${objet}`]),
+        ["hesitations", "Ce qui fait hésiter le client"],
+        ["a-eviter", "À éviter"],
+        ["compter", "Compter ce que les relances apportent"],
+        ["questions", "Questions fréquentes"],
+      ]}
+    >
       <section className="pile">
+        <h2>Trois e-mails à copier</h2>
         <p>
           Comptez les jours à partir de l'envoi du devis, remplacez ce qui est entre crochets, et arrêtez dès que le client répond. Ajoutez une
           phrase pour qu'il puisse vous dire de ne plus lui écrire.
         </p>
         {guide.modeles.map(([objet, texte], i) => (
-          <article key={JOURS[i]} id={`modele-${i + 1}`} className="modele">
+          <article key={JOURS[i]} id={`modele-${i + 1}`} className="bloc modele">
             <h3>
               {JOURS[i]} : {objet}
             </h3>
-            <blockquote>{texte.replace(/ ([?!:;»])/g, "\u00a0$1")}</blockquote>
+            <blockquote>{insecable(texte)}</blockquote>
             <button className="btn discret" aria-label={`Copier le message ${JOURS[i]}`} onClick={() => copier(JOURS[i], `${objet}\n\n${texte}`)}>
               Copier
             </button>{" "}
@@ -67,52 +77,42 @@ export default function Guide({ guide }: { guide: Donnees }) {
       </section>
 
       <section>
-        <h2>Ce qui fait hésiter le client</h2>
+        <h2 id="hesitations">Ce qui fait hésiter le client</h2>
         <dl className="garanties">
           {guide.hesitations.map(([question, reponse]) => (
             <div key={question}>
-              <dt>{question}</dt>
+              <dt>{insecable(question)}</dt>
               <dd>{reponse}</dd>
             </div>
           ))}
         </dl>
-        <div className="encadre">
+        <div className="encadre" id="a-eviter">
           <h2>À éviter</h2>
           <ul>
             {guide.eviter.map((e) => (
-              <li key={e}>{e}</li>
+              <li key={e}>{insecable(e)}</li>
             ))}
           </ul>
         </div>
       </section>
 
       <section>
-        <h2>Compter ce que les relances apportent</h2>
+        <h2 id="compter">Compter ce que les relances apportent</h2>
         <p>
           Exemple fictif, pour montrer le calcul : sur {envoyes} devis envoyés, {seuls} clients répondent sans relance et {relances} après une
           relance. Cela fait {seuls + relances} réponses sur {envoyes}, soit {Math.round(((seuls + relances) / envoyes) * 100)} %, et {signes}{" "}
-          devis signés sur {envoyes}. Gardez toujours les deux nombres à côté du pourcentage : sur si peu de devis, un seul client le fait beaucoup
-          changer.
+          devis signés sur {envoyes}.
         </p>
       </section>
 
       <Faq questions={guide.faq} />
 
       <section>
-        <h2>Pour aller plus loin</h2>
+        <h2>Les guides des autres métiers</h2>
         <CartesGuides sauf={guide} />
-        <ul>
-          <li>
-            <a href="/confiance">Accord du client et désinscription : ce qu'il faut respecter</a>
-          </li>
-          <li>
-            <a href="/demo?vue=relances">Voir des relances déjà écrites dans la démo</a>
-          </li>
-          <li>
-            <a href="/tarifs">Comparer les prix des logiciels de relance de devis</a>
-          </li>
-        </ul>
       </section>
+
+      <ALire liens={["/confiance", "/demo", "/tarifs"]} />
     </Page>
   );
 }

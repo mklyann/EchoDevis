@@ -1,14 +1,29 @@
+import { ALire } from "./components/Cartes";
 import CartesGuides from "./components/CartesGuides";
 import Icone from "./components/Icone";
 import Page from "./components/Page";
+import { filGuides } from "./lib/guides";
 
 export default function Guides() {
   return (
     <Page
+      chemin="/guides"
+      fil={filGuides()}
       surtitre="Guides de relance"
       icone="journal"
       titre="Relancer un devis, métier par métier"
       phrase="Des conseils pour relancer sans insister, et ce qu'il faut vérifier côté légal. Ce n'est pas un conseil juridique : ces textes doivent encore être relus par un juriste."
+      visuel={
+        <article className="bloc">
+          <Icone nom="courrier" />
+          <h2>Trois messages, pas plus</h2>
+          <ul>
+            <li>J+1 : vérifier que le devis est arrivé et proposer votre aide.</li>
+            <li>J+3 : répondre à l'hésitation la plus probable, le prix, le délai ou un point technique.</li>
+            <li>J+7 : prévenir que vous n'écrirez plus, et laisser la porte ouverte.</li>
+          </ul>
+        </article>
+      }
     >
       <section>
         <h2>Les guides par métier</h2>
@@ -17,7 +32,7 @@ export default function Guides() {
       </section>
 
       <section className="pile">
-        <article className="bloc">
+        <article className="bloc" id="regles">
           <Icone nom="bouclier" />
           <h2>Les règles pour tous les métiers</h2>
           <ul>
@@ -53,18 +68,19 @@ export default function Guides() {
           </p>
         </article>
         <article className="bloc">
-          <Icone nom="courrier" />
-          <h2>Trois messages, pas plus</h2>
-          <ul>
-            <li>J+1 : vérifier que le devis est arrivé et proposer votre aide.</li>
-            <li>J+3 : répondre à l'hésitation la plus probable, le prix, le délai ou un point technique.</li>
-            <li>J+7 : prévenir que vous n'écrirez plus, et laisser la porte ouverte.</li>
-          </ul>
+          <Icone nom="journal" />
+          <h2>Compter ce que les relances apportent</h2>
+          <p>
+            Notez les devis envoyés, les réponses reçues sans relance, puis celles qui arrivent après une relance. Chaque guide montre le calcul sur
+            un exemple fictif. Gardez toujours les deux nombres à côté du pourcentage : sur peu de devis, un seul client le fait beaucoup changer.
+          </p>
         </article>
         <p>
-          <a href="/demo?vue=relances">Voir des relances déjà écrites dans la démo</a> ou <a href="/tarifs">comparer les prix des logiciels de relance</a>
+          <a href="/demo?vue=relances">Voir des relances déjà écrites dans la démo</a>
         </p>
       </section>
+
+      <ALire liens={["/confiance", "/fonctionnement", "/tarifs"]} />
     </Page>
   );
 }

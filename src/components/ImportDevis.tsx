@@ -58,7 +58,7 @@ export default function ImportDevis({ existants, today, onImporter, onPdf, onFer
       </label>
 
       <div aria-live="polite">
-        {erreur && <p className="erreur">{erreur}</p>}
+        {erreur && <p className="erreur" role="alert">{erreur}</p>}
         {lignes.length > 0 && (
           <>
             <p>

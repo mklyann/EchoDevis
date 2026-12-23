@@ -15,7 +15,7 @@ export default function Demo() {
   const { fenetre, confirmer } = useConfirmation();
   const [plafondSimule, setPlafondSimule] = useState(false);
   const [partie, setPartie] = useState(0);
-  const [panneau, setPanneau] = useState<"sequence" | "apercu" | null>(null);
+  const [panneau, setPanneau] = useState<"sequence" | "apercu" | null>(LIEN.get("vue") === "apercu" ? "apercu" : null);
 
   return (
     // Une nouvelle clé remonte l'application : recherche, onglet et brouillons repartent aussi à zéro.

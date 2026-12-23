@@ -1,29 +1,59 @@
+import { ReactNode } from "react";
 import { CONTACT } from "../lib/contact";
+import { METIERS } from "../lib/metiers";
 import Logo from "./Logo";
+
+const [boite, domaine] = CONTACT.split("@");
+
+const GROUPES: [string, [string, ReactNode][]][] = [
+  [
+    "Produit",
+    [
+      ["/fonctionnement", "Fonctionnement et données"],
+      ["/tarifs", "Tarifs"],
+      ["/agences", "Pour les agences"],
+      ["/confiance", "Confiance"],
+      ["/demo", "Démo sans compte"],
+    ],
+  ],
+  ["Ressources", [["/guides", "Guides de relance"], ...METIERS.map((m): [string, string] => [`/guides/${m.slug}`, m.metier])]],
+  [
+    "Légal",
+    [
+      ["/mentions-legales", "Mentions légales"],
+      ["/cgu", "Conditions d'utilisation"],
+      ["/confidentialite", "Confidentialité"],
+    ],
+  ],
+  [
+    "Contact",
+    [
+      [`mailto:${CONTACT}`, <>{boite}@<wbr />{domaine}</>],
+      ["https://yannmoukoulou.com", "Conçu par Yann Moukoulou"],
+      ["https://linkedin.com/in/yann-moukoulou", "LinkedIn"],
+      ["https://github.com/mklyann/EchoDevis", "Code source"],
+    ],
+  ],
+];
 
 export default function PiedDePage() {
   return (
     <footer className="pied">
-      <div>
-        <Logo surMarine />
-        <p>
-          Conçu par <a href="https://yannmoukoulou.com">Yann Moukoulou</a>, <a href="https://linkedin.com/in/yann-moukoulou">LinkedIn</a>
-        </p>
-        <p>
-          <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
-        </p>
+      <Logo surMarine />
+      <div className="groupes">
+        {GROUPES.map(([titre, liens]) => (
+          <nav key={titre} aria-label={titre}>
+            <p>{titre}</p>
+            <ul>
+              {liens.map(([lien, nom]) => (
+                <li key={lien}>
+                  <a href={lien}>{nom}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
       </div>
-      <nav aria-label="Pied de page">
-        <a href="/tarifs">Tarifs</a>
-        <a href="/guides">Guides de relance</a>
-        <a href="/agences">Pour les agences</a>
-        <a href="/confiance">Confiance</a>
-        <a href="/fonctionnement">Fonctionnement et données</a>
-        <a href="/mentions-legales">Mentions légales</a>
-        <a href="/cgu">Conditions d'utilisation</a>
-        <a href="/confidentialite">Confidentialité</a>
-        <a href="https://github.com/mklyann/EchoDevis">Code source</a>
-      </nav>
     </footer>
   );
 }

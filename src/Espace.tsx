@@ -377,8 +377,11 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
   if (agence && !entreprise && ouverte !== NOUVELLE)
     return (
       <EspaceAgence db={db} agence={agence} entreprises={entreprises} onOuvrir={aller} onCreer={() => aller(NOUVELLE)}>
-        {erreur && <p className="erreur">{erreur}</p>}
-        {suppression}
+        {erreur && <p className="erreur" role="alert">{erreur}</p>}
+        <section className="bloc a-part">
+          <h2>Supprimer le compte</h2>
+          {suppression}
+        </section>
         {fenetre}
       </EspaceAgence>
     );
@@ -466,7 +469,7 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
             Annuler
           </button>
         )}
-        {erreur && <p className="erreur">{erreur}</p>}
+        {erreur && <p className="erreur" role="alert">{erreur}</p>}
       </form>
       {entreprise && (
         <section id="essai" className="bloc" style={{ marginTop: 32 }}>
@@ -586,7 +589,7 @@ function Tableau({ db, entreprise, depart, onReglages, onListe }: TableauProps) 
           </>
         }
       >
-        {store.erreur && <p className="erreur">{store.erreur}</p>}
+        {store.erreur && <p className="erreur" role="alert">{store.erreur}</p>}
       </App>
     </div>
   );

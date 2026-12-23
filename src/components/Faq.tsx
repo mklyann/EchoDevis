@@ -1,13 +1,15 @@
 export default function Faq({ questions }: { questions: [string, string][] }) {
   return (
-    <section className="faq">
+    <section className="faq" id="questions">
       <h2>Questions fréquentes</h2>
-      {questions.map(([question, reponse]) => (
-        <details key={question} className="bloc">
-          <summary>{question}</summary>
-          <p>{reponse}</p>
-        </details>
-      ))}
+      <div>
+        {questions.map(([question, reponse]) => (
+          <details key={question} className="bloc">
+            <summary>{question}</summary>
+            <p>{reponse}</p>
+          </details>
+        ))}
+      </div>
     </section>
   );
 }

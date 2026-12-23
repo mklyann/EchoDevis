@@ -54,7 +54,7 @@ export default function Abonnement({ jeton }: { jeton: string }) {
           </>
         )}
       </div>
-      {erreur && <p className="erreur">{erreur}</p>}
+      {erreur && <p className="erreur" role="alert">{erreur}</p>}
     </section>
   );
 }

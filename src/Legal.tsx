@@ -1,4 +1,6 @@
 import { ReactNode } from "react";
+import Capture from "./components/Capture";
+import { ALire } from "./components/Cartes";
 import Icone, { NomIcone } from "./components/Icone";
 import Limites from "./components/Limites";
 import Page from "./components/Page";
@@ -7,6 +9,7 @@ import { CONTACT } from "./lib/contact";
 type Section = [titre: string, contenu: ReactNode, icone?: NomIcone];
 
 const ancre = (titre: string) => titre.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z]+/g, "-");
+const ancres = (sections: Section[]) => sections.map(([titre]): [string, string] => [ancre(titre), titre]);
 
 const MENTIONS: Section[] = [
   [
@@ -130,7 +133,9 @@ const CONFIANCE: Section[] = [
         Chaque relance se termine par un lien personnel. La page s'ouvre au nom de votre entreprise et le client confirme, pour ce devis ou pour
         tous. Ouvrir le lien ne suffit pas : certains antivirus ouvrent les liens tout seuls et le désinscriraient sans lui.
       </p>
-      <img className="capture" src="/captures/desinscription.webp" width={390} height={560} loading="lazy" alt="La page de désinscription, telle que la montre la démo" />
+      <Capture nom="desinscription">
+        La page de désinscription. <a href="/demo/desinscription?d=demo-simulation">L'essayer dans la démo</a>
+      </Capture>
     </>,
     "arret",
   ],
@@ -154,7 +159,9 @@ const CONFIANCE: Section[] = [
         notamment sur l'information due aux particuliers, qui ont en principe{" "}
         <a href="https://www.dev-ix.fr/guides/droit-de-retractation-travaux">14 jours pour changer d'avis</a>.
       </p>
-      <img className="capture" src="/captures/signature.webp" width={390} height={560} loading="lazy" alt="La page de signature, telle que la montre la démo" />
+      <Capture nom="signature">
+        Aperçu partiel. <a href="/demo?vue=apercu">Voir la page de signature entière</a>
+      </Capture>
     </>,
     "signature",
   ],
@@ -285,7 +292,7 @@ const CGU: Section[] = [
 ];
 
 const TEXTES = {
-  mentions: { titre: "Mentions légales", phrase: "Éditeur, hébergement et statut du site ÉchoDevis, projet en phase de test.", sections: MENTIONS },
+  "mentions-legales": { titre: "Mentions légales", phrase: "Éditeur, hébergement et statut du site ÉchoDevis, projet en phase de test.", sections: MENTIONS },
   confidentialite: {
     titre: "Confidentialité",
     phrase: "Données gardées par ÉchoDevis, prestataires, durée de conservation et droits des artisans et de leurs clients.",
@@ -304,12 +311,20 @@ const TEXTES = {
 
 export function Introuvable() {
   return (
-    <Page clair surtitre="ÉchoDevis" icone="limite" titre="Page introuvable" phrase="Cette adresse n'existe pas ou n'existe plus.">
-      <section>
-        <p>
-          <a href="/">Aller à l'accueil</a> ou <a href="/demo">essayer la démo</a>.
-        </p>
-      </section>
+    <Page
+      chemin=""
+      clair
+      surtitre="ÉchoDevis"
+      icone="limite"
+      titre="Page introuvable"
+      phrase="Cette adresse n'existe pas ou n'existe plus."
+      actions={
+        <a className="btn" href="/">
+          Aller à l'accueil
+        </a>
+      }
+    >
+      <ALire titre="Vous cherchiez peut-être" liens={["/demo", "/fonctionnement", "/tarifs", "/guides", "/confiance", "/agences"]} />
     </Page>
   );
 }
@@ -317,12 +332,12 @@ export function Introuvable() {
 export function Confiance() {
   return (
     <Page
+      chemin="/confiance"
       surtitre="Confiance"
       icone="bouclier"
       titre="Relancer sans déranger, et pouvoir le montrer"
       phrase="Cette page explique ce que fait ÉchoDevis. Ce n'est pas un conseil juridique, et aucun outil ne peut garantir votre conformité à votre place."
-    >
-      <section>
+      visuel={
         <ul className="faits">
           <li>
             <Icone nom="bouclier" /> Sans accord noté, aucun envoi.
@@ -337,7 +352,11 @@ export function Confiance() {
             <Icone nom="ia" /> L'IA ne reçoit jamais l'adresse e-mail du client.
           </li>
         </ul>
-        <div className="colonnes-blocs">
+      }
+      sommaire={ancres(CONFIANCE)}
+    >
+      <section>
+        <div className="pile">
           {CONFIANCE.map(([titre, contenu, icone]) => (
             <article key={titre} className="bloc" id={ancre(titre)}>
               <Icone nom={icone!} />
@@ -347,36 +366,54 @@ export function Confiance() {
           ))}
         </div>
       </section>
+
+      <ALire liens={["/fonctionnement", "/guides", "/tarifs"]} />
     </Page>
   );
 }
 
-export default function Legal({ page }: { page: keyof typeof TEXTES }) {
-  const { titre, phrase, sections } = TEXTES[page];
+function Legal({ chemin }: { chemin: keyof typeof TEXTES }) {
+  const { titre, phrase, sections } = TEXTES[chemin];
   return (
-    <Page clair surtitre="Informations légales" icone="journal" titre={titre} phrase={phrase}>
-      <section>
-        <div className="bloc texte">
-          <nav aria-label="Sommaire">
-            <ol className="sommaire">
-              {sections.map(([t]) => (
-                <li key={t}>
-                  <a href={`#${ancre(t)}`}>{t}</a>
+    <Page
+      chemin={`/${chemin}`}
+      clair
+      surtitre="Informations légales"
+      icone="journal"
+      titre={titre}
+      phrase={phrase}
+      visuel={
+        <div className="bloc">
+          <p className="encadre">
+            Contact : <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
+          </p>
+          <ul>
+            {Object.entries(TEXTES)
+              .filter(([c]) => c !== chemin)
+              .map(([c, t]) => (
+                <li key={c}>
+                  <a href={`/${c}`}>{t.titre}</a>
                 </li>
               ))}
-            </ol>
-          </nav>
+          </ul>
+        </div>
+      }
+      sommaire={ancres(sections)}
+    >
+      <section>
+        <div className="bloc texte">
           {sections.map(([t, contenu]) => (
             <div key={t}>
               <h2 id={ancre(t)}>{t}</h2>
               {contenu}
             </div>
           ))}
-          <p className="encadre">
-            Contact : <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
-          </p>
         </div>
       </section>
     </Page>
   );
 }
+
+export const Mentions = () => <Legal chemin="mentions-legales" />;
+export const Confidentialite = () => <Legal chemin="confidentialite" />;
+export const Cgu = () => <Legal chemin="cgu" />;

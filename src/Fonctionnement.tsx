@@ -1,4 +1,7 @@
 import { PLAFOND_JOUR } from "./lib/relances";
+import { ReactNode } from "react";
+import Capture from "./components/Capture";
+import { ALire } from "./components/Cartes";
 import Icone, { NomIcone } from "./components/Icone";
 import Page from "./components/Page";
 
@@ -9,36 +12,66 @@ const INTEGRATIONS: [string, string, string][] = [
   ["Rédaction (API Claude)", "En place, côté serveur. Sans clé API, l'outil utilise ses propres modèles de message.", ""],
 ];
 
-const PARCOURS: [string, string, NomIcone][] = [
+const PARCOURS: [string, ReactNode, NomIcone][] = [
   ["Dépôt", "Saisie à la main, import d'un devis en PDF ou d'un fichier CSV.", "depot"],
   ["Lecture", "L'import PDF lit le texte du fichier, pas une photo ni un scan. L'artisan vérifie chaque information avant d'enregistrer.", "lecture"],
-  ["Relances", "Trois relances au maximum (J+1, J+3, J+7), puis le devis est classé.", "courrier"],
-  ["Réponse", "La séquence s'arrête dès que l'artisan signale la réponse du client, quelle qu'elle soit, ou dès que le client se désinscrit.", "reponse"],
-  ["Signature", "La signature en ligne est à l'essai : elle ne s'ouvre que pour un devis que l'entreprise s'adresse à elle-même.", "signature"],
+  [
+    "Relances",
+    <>
+      <a href="/guides">Trois relances</a> au maximum (J+1, J+3, J+7), puis le devis est classé.
+    </>,
+    "courrier",
+  ],
+  [
+    "Réponse",
+    <>
+      La séquence s'arrête dès que l'artisan signale la réponse du client, quelle qu'elle soit, ou dès que{" "}
+      <a href="/confiance#comment-le-client-arrete">le client se désinscrit</a>.
+    </>,
+    "reponse",
+  ],
+  [
+    "Signature",
+    <>
+      <a href="/confiance#la-signature-en-ligne-encore-a-l-essai">La signature en ligne</a> est à l'essai : elle ne s'ouvre que pour un devis que
+      l'entreprise s'adresse à elle-même.
+    </>,
+    "signature",
+  ],
 ];
 
 export default function Fonctionnement() {
   return (
     <Page
+      chemin="/fonctionnement"
       surtitre="Fonctionnement"
       icone="courrier"
       titre="Fonctionnement et données"
       phrase="Calendrier des relances, intégrations, données et limites actuelles d'ÉchoDevis, y compris ce que l'outil ne fait pas encore."
+      visuel={<Capture nom="demo">La démo, avec des données fictives</Capture>}
+      sommaire={[
+        ["parcours", "Le parcours d'un devis"],
+        ["cadre-legal", "Cadre légal"],
+        ["integrations", "Intégrations"],
+        ["donnees", "Données"],
+        ["limites", "Limites actuelles"],
+      ]}
     >
       <section>
+        <h2 id="parcours">Le parcours d'un devis</h2>
         <ol className="parcours">
           {PARCOURS.map(([titre, texte, icone]) => (
             <li key={titre} className="bloc">
               <Icone nom={icone} />
-              <h2>{titre}</h2>
+              <h3>{titre}</h3>
               <p>{texte}</p>
             </li>
           ))}
         </ol>
       </section>
 
-      <section className="cote">
-        <article className="bloc">
+      <section>
+        <article className="bloc" id="cadre-legal">
           <Icone nom="bouclier" />
           <h2>Cadre légal</h2>
           <ul>
@@ -50,14 +83,10 @@ export default function Fonctionnement() {
             <li>Pour les particuliers, l'accord pour être recontacté par e-mail doit être recueilli au moment de la demande de devis. Les mentions sont à faire valider par un juriste avant un usage réel.</li>
           </ul>
         </article>
-        <figure>
-          <img className="capture" src="/captures/demo.webp" width={390} height={720} loading="lazy" alt="La liste des relances à envoyer dans la démo" />
-          <figcaption>La démo, avec des données fictives</figcaption>
-        </figure>
       </section>
 
       <section>
-        <h2>Intégrations</h2>
+        <h2 id="integrations">Intégrations</h2>
         <div className="table-conteneur">
           <table className="empilable">
             <thead>
@@ -78,7 +107,7 @@ export default function Fonctionnement() {
             </tbody>
           </table>
         </div>
-        <article className="bloc">
+        <article className="bloc" id="donnees">
           <Icone nom="donnees" />
           <h2>Données</h2>
           <p>
@@ -91,7 +120,7 @@ export default function Fonctionnement() {
       </section>
 
       <section>
-        <div className="limites">
+        <div className="limites" id="limites">
           <Icone nom="limite" />
           <h2>Limites actuelles</h2>
           <ul>
@@ -105,6 +134,8 @@ export default function Fonctionnement() {
           </ul>
         </div>
       </section>
+
+      <ALire liens={["/confiance", "/tarifs", "/guides"]} />
     </Page>
   );
 }

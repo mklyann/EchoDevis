@@ -29,7 +29,7 @@ function bilan(lignes: LigneDevis[]) {
 
 // Les entreprises clientes d'une agence, et où en sont leurs relances.
 export default function EspaceAgence({ db, agence, entreprises, onOuvrir, onCreer, children }: Props) {
-  const [bilans, setBilans] = useState<Record<string, ReturnType<typeof bilan>>>({});
+  const [bilans, setBilans] = useState<Record<string, ReturnType<typeof bilan>>>();
   const [erreur, setErreur] = useState("");
   const complet = entreprises.length >= (agence.max_entreprises ?? Infinity);
 
@@ -66,7 +66,7 @@ export default function EspaceAgence({ db, agence, entreprises, onOuvrir, onCree
           <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
         </p>
       )}
-      {erreur && <p className="erreur">{erreur}</p>}
+      {erreur && <p className="erreur" role="alert">{erreur}</p>}
       {entreprises.length === 0 ? (
         <p className="vide">Aucune entreprise pour l'instant. Créez la première avec son nom, son logo et sa couleur.</p>
       ) : (
@@ -84,7 +84,9 @@ export default function EspaceAgence({ db, agence, entreprises, onOuvrir, onCree
           </thead>
           <tbody>
             {entreprises.map((e) => {
-              const b = bilans[e.id];
+              const b = bilans?.[e.id];
+              const compte = (valeur: (b: ReturnType<typeof bilan>) => ReactNode) =>
+                b ? valeur(b) : bilans || erreur ? <span className="muted">Indisponible</span> : <span className="attente" role="img" aria-label="Chargement" />;
               return (
                 <tr key={e.id}>
                   <td className="titre">
@@ -94,10 +96,10 @@ export default function EspaceAgence({ db, agence, entreprises, onOuvrir, onCree
                   <td data-label="Envoi des relances">
                     <span className={e.envoi_auto ? "etat auto" : "etat"}>{e.envoi_auto ? "Automatique" : "Après validation"}</span>
                   </td>
-                  <td data-label="À relancer aujourd'hui">{b?.aRelancer ?? "..."}</td>
-                  <td data-label="Envois du jour">{b ? `${b.aujourdhui} sur ${PLAFOND_JOUR}` : "..."}</td>
-                  <td data-label="Relances envoyées en tout">{b?.envoyees ?? "..."}</td>
-                  <td data-label="Réponses, hors essais">{b ? `${b.reponses} sur ${b.devis} devis` : "..."}</td>
+                  <td data-label="À relancer aujourd'hui">{compte((b) => b.aRelancer)}</td>
+                  <td data-label="Envois du jour">{compte((b) => `${b.aujourdhui} sur ${PLAFOND_JOUR}`)}</td>
+                  <td data-label="Relances envoyées en tout">{compte((b) => b.envoyees)}</td>
+                  <td data-label="Réponses, hors essais">{compte((b) => `${b.reponses} sur ${b.devis} devis`)}</td>
                   <td>
                     <button className="btn" aria-label={`Ouvrir ${e.nom}`} onClick={() => onOuvrir(e.id)}>
                       Ouvrir

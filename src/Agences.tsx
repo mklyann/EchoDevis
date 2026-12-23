@@ -1,5 +1,7 @@
 import { FormEvent, useState } from "react";
 import ApercuClient from "./components/ApercuClient";
+import Capture from "./components/Capture";
+import { ALire } from "./components/Cartes";
 import { PLAFOND } from "./components/Limites";
 import Icone, { NomIcone } from "./components/Icone";
 import Page from "./components/Page";
@@ -39,6 +41,7 @@ export default function Agences() {
 
   return (
     <Page
+      chemin="/agences"
       surtitre="Pour les agences"
       icone="agence"
       titre="Revendez la relance de devis sous votre nom."
@@ -48,8 +51,10 @@ export default function Agences() {
           Demander un pilote
         </a>
       }
+      visuel={<Capture nom="courriel">L'e-mail que reçoit le client, avec des données fictives</Capture>}
     >
       <section>
+        <h2>Qui fait quoi</h2>
         <ol className="schema">
           {SCHEMA.map(([titre, texte, icone]) => (
             <li key={titre} className="bloc">
@@ -83,24 +88,26 @@ export default function Agences() {
           <li className="bloc">Vous vous connectez à <a href="/app">votre espace</a>, puis « Ouvrir l'espace agence ». Il s'ouvre tout de suite.</li>
           <li className="bloc">Vous créez chaque entreprise cliente avec son nom, son logo, sa couleur et son adresse de réponse, 5 au plus pendant le test.</li>
         </ol>
-        <p>Vous avez déjà un compte ? Le bouton est dans vos réglages, sans rien nous demander.</p>
         <div className="bloc">
           <h3>Ce que le pilote comprend, et ce qu'il ne comprend pas encore</h3>
-        <ul>
-          <li>Votre agence a un seul compte et gère elle-même les devis et les relances de ses clients artisans.</li>
-          <li>Vos clients artisans n'ont pas encore leur propre accès. L'espace que vous utilisez porte le nom ÉchoDevis.</li>
-          <li>
-            L'adresse d'envoi et les liens montrent echodevis.fr ; le nom affiché, le logo et la couleur restent ceux de l'entreprise cliente. Un envoi
-            100 % sous le domaine de chaque client n'est pas encore proposé.
-          </li>
-          <li>Plafond d'envoi pour chaque entreprise cliente : {PLAFOND}</li>
-          <li>Il n'y a pas de facturation : rien ne vous est demandé pendant le pilote.</li>
-        </ul>
+          <ul>
+            <li>Votre agence a un seul compte et gère elle-même les devis et les relances de ses clients artisans.</li>
+            <li>Vos clients artisans n'ont pas encore leur propre accès. L'espace que vous utilisez porte le nom ÉchoDevis.</li>
+            <li>
+              L'adresse d'envoi et les liens montrent echodevis.fr ; le nom affiché, le logo et la couleur restent ceux de l'entreprise cliente. Un envoi
+              100 % sous le domaine de chaque client n'est pas encore proposé.
+            </li>
+            <li>Plafond d'envoi pour chaque entreprise cliente : {PLAFOND}</li>
+            <li>Il n'y a pas de facturation : rien ne vous est demandé pendant le pilote.</li>
+          </ul>
         </div>
       </section>
 
-      <section id="pilote">
-        <h2>Demander un pilote</h2>
+      <section id="pilote" className="demande">
+        <div>
+          <h2>Demander un pilote</h2>
+          <p>Vous avez déjà un compte ? Le bouton est dans vos réglages, sans rien nous demander.</p>
+        </div>
         <form className="pile-form bloc" onSubmit={demander}>
           <label>
             Nom de l'agence
@@ -129,6 +136,8 @@ export default function Agences() {
           </p>
         </form>
       </section>
+
+      <ALire liens={["/tarifs", "/confiance", "/fonctionnement"]} />
     </Page>
   );
 }

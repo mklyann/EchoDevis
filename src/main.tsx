@@ -1,13 +1,6 @@
-import { StrictMode, Suspense } from "react";
+import { StrictMode, createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { INTROUVABLE, PAGES } from "./pages";
+import { ouvrir } from "./routes";
 import "./styles.css";
 
-const { titre, page } = PAGES[location.pathname.replace(/\/+$/, "") || "/"] ?? INTROUVABLE;
-document.title = titre;
-
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <Suspense>{page}</Suspense>
-  </StrictMode>,
-);
+ouvrir(location.pathname).then(({ default: Page }) => createRoot(document.getElementById("root")!).render(createElement(StrictMode, null, createElement(Page))));

@@ -108,8 +108,8 @@ export default function Accueil() {
         </section>
 
         <section id="video">
-          <h2>L'outil en 34 secondes</h2>
-          <video ref={video} poster={affiche} width={1280} height={720} aria-label="Présentation d'ÉchoDevis en 34 secondes, sans paroles" controls muted playsInline preload="none">
+          <h2>ÉchoDevis en 45 secondes</h2>
+          <video ref={video} poster={affiche} width={1280} height={720} aria-label="Présentation d'ÉchoDevis en 45 secondes, sans paroles : tout est écrit à l'écran" controls muted playsInline preload="none">
             <source src="/demo-mobile.mp4" media="(max-width: 760px)" type="video/mp4" />
             <source src="/demo.mp4" type="video/mp4" />
           </video>

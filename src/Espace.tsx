@@ -55,7 +55,7 @@ export default function Espace() {
 
 function Cadre({ children, entreprise }: { children: React.ReactNode; entreprise?: Entreprise }) {
   return (
-    <div className="app etroit">
+    <div className="app etroit espace">
       <LogoClient url={entreprise?.logo_url} sinon={<Logo />} />
       <div style={{ marginTop: 24 }}>{children}</div>
       <PiedDePage />
@@ -397,6 +397,7 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
         </nav>
       )}
       <form className="pile-form" onSubmit={enregistrer}>
+        <div className="bloc">
         <h2 id="identite">Identité</h2>
         <label>
           Nom de l'entreprise, affiché comme expéditeur
@@ -414,13 +415,16 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
           Adresse qui reçoit les réponses des clients
           <input name="email_reponse" type="email" required defaultValue={entreprise?.email_reponse ?? (agence ? "" : session.user.email)} />
         </label>
+        </div>
+        <div className="bloc">
         <h2 id="logo">Logo et couleur</h2>
         <ChampLogo choix={logo ?? { url: entreprise?.logo_url ?? "" }} onChoix={setLogo} />
         <label>
           Couleur
           <input name="couleur" type="color" defaultValue={entreprise?.couleur ?? "#1f5f4a"} />
         </label>
-        <fieldset className="modes" id="envoi">
+        </div>
+        <fieldset className="modes bloc" id="envoi">
           <legend>Envoi des relances</legend>
           <label>
             <input type="radio" name="envoi_auto" value="non" defaultChecked={!entreprise?.envoi_auto} />
@@ -442,7 +446,7 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
         </fieldset>
         {entreprise && <Plafond key={test?.texte} db={db} entreprise={entreprise.id} />}
         {avecAlertes && (
-          <fieldset className="modes" id="alertes">
+          <fieldset className="modes bloc" id="alertes">
             <legend>Alertes par e-mail</legend>
             {ALERTES.map(([cle, texte]) => (
               <label key={cle}>
@@ -465,7 +469,7 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
         {erreur && <p className="erreur">{erreur}</p>}
       </form>
       {entreprise && (
-        <section id="essai" style={{ marginTop: 32 }}>
+        <section id="essai" className="bloc" style={{ marginTop: 32 }}>
           <h2>Essayer comme un client</h2>
           <p className="muted">
             Recevez à {entreprise.email_reponse} un devis d'essai tel que votre client le verrait : signez-le, ou désinscrivez-vous. Les relances
@@ -491,7 +495,7 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
       )}
       {entreprise && !agence && <Abonnement jeton={session.access_token} />}
       {!agence && (!entreprise || avecAlertes) && (
-        <section id="agence" style={{ marginTop: 32 }}>
+        <section id="agence" className="bloc" style={{ marginTop: 32 }}>
           <h2>Vous êtes une agence ?</h2>
           <p className="muted">
             Gérez plusieurs entreprises depuis ce compte, chacune avec son nom, son logo, sa couleur et son adresse de réponse. Jusqu'à 5 pendant la
@@ -507,7 +511,7 @@ function AvecEntreprise({ db, session }: { db: SupabaseClient; session: Session 
         </section>
       )}
       {!agence && (
-        <section id="danger" style={{ marginTop: 32 }}>
+        <section id="danger" className="bloc" style={{ marginTop: 32 }}>
           <h2>Supprimer le compte</h2>
           {suppression}
         </section>
@@ -552,7 +556,7 @@ function Tableau({ db, entreprise, depart, onReglages, onListe }: TableauProps) 
   const store = useDevisSupabase(db, entreprise);
 
   return (
-    <div style={{ "--accent": entreprise.couleur, "--bouton": entreprise.couleur, "--bouton-texte": "#fff" } as CSSProperties}>
+    <div className="connecte" style={{ "--accent": entreprise.couleur, "--bouton": entreprise.couleur, "--bouton-texte": "#fff" } as CSSProperties}>
       <App
         store={store}
         depart={depart}

@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
+import Logo from "./components/Logo";
 import { useDevis } from "./useDevis";
 import { marqueDemo } from "./lib/demo";
 import { corpsArret } from "./lib/marque";
@@ -35,10 +36,13 @@ export default function DemoDesinscription() {
 
   return (
     <>
-      <p className="bandeau-demo">
-        Démo : voici la page que voit le client. <a href="/demo">Retour à la démo</a>
-      </p>
-      <div onSubmit={confirmer} dangerouslySetInnerHTML={{ __html: html }} />
+      <div className="bandeau-demo">
+        <Logo surMarine />
+        <p>
+          Démo : voici la page que voit le client. <a href="/demo">Retour à la démo</a>
+        </p>
+      </div>
+      <div className="sous-bandeau" onSubmit={confirmer} dangerouslySetInnerHTML={{ __html: html }} />
     </>
   );
 }

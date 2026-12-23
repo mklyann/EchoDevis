@@ -1,7 +1,6 @@
 import { ReactNode } from "react";
 import Faq from "./components/Faq";
-import Logo from "./components/Logo";
-import PiedDePage from "./components/PiedDePage";
+import Page from "./components/Page";
 import Limites from "./components/Limites";
 import Preuves from "./components/Preuves";
 import { CONTACT, DEMANDE_ACCES } from "./lib/contact";
@@ -26,23 +25,49 @@ const LOGICIELS: [ReactNode, ...string[]][] = [
 
 export default function Tarifs() {
   return (
-    <div className="app accueil agences tarifs">
-      <header className="entete">
-        <Logo />
-        <nav className="actions">
-          <a className="btn discret" href="/demo">
-            Essayer la démo
-          </a>
-        </nav>
-      </header>
-
+    <Page
+      surtitre="Tarifs"
+      icone="prix"
+      titre={<>Gratuit pendant le test, puis 19&nbsp;€ par mois.</>}
+      phrase="Un seul prix par entreprise, sans engagement. Rien ne sera facturé sans votre accord."
+      actions={
+        <a className="btn clair" href={DEMANDE_ACCES}>
+          Demander un accès
+        </a>
+      }
+    >
       <section>
-        <h1>Gratuit pendant le test, puis 19&nbsp;€ par mois.</h1>
-        <p className="accroche">Un seul prix par entreprise, sans engagement. Rien ne sera facturé sans votre accord.</p>
-        <div className="actions">
-          <a className="btn" href={DEMANDE_ACCES}>
-            Demander un accès
-          </a>
+        <div className="cartes offres">
+          <article className="bloc">
+            <h2>Phase de test</h2>
+            <p className="montant">Gratuit</p>
+            <p>Rien n'est facturé sans votre accord, et vous pouvez arrêter et supprimer votre compte.</p>
+          </article>
+          <article className="bloc principale">
+            <p className="badge">Gratuit pendant le test</p>
+            <h2>ÉchoDevis</h2>
+            <p className="montant">
+              19&nbsp;€ <small>par mois, après le test</small>
+            </p>
+            <p>Un seul prix par entreprise, sans engagement.</p>
+            <ul className="coches encadre">
+              <li>Relances validées ou automatiques</li>
+              <li>Import PDF et CSV</li>
+              <li>Journal</li>
+              <li>Désinscription</li>
+            </ul>
+            <a className="btn" href={DEMANDE_ACCES}>
+              Demander un accès
+            </a>
+          </article>
+          <article className="bloc">
+            <h2>Pour les agences</h2>
+            <p className="montant">
+              <small>À partir de</small> 15&nbsp;€ <small>par client et par mois</small>
+            </p>
+            <p>Tarif partenaire prévu après la phase de test. Le pilote est gratuit et sans engagement.</p>
+            <a href="/agences">Voir l'offre pour les agences</a>
+          </article>
         </div>
       </section>
 
@@ -57,7 +82,7 @@ export default function Tarifs() {
           Prix de l'offre mensuelle sans engagement qui comprend la relance de devis, pour une entreprise. Relevé le 22 décembre 2026 sur les
           pages publiques de chaque éditeur : le nom de chaque logiciel mène à la source.
         </p>
-        <div className="table-conteneur">
+        <div className="table-conteneur comparatif">
           <table className="empilable">
             <thead>
               <tr>
@@ -68,7 +93,7 @@ export default function Tarifs() {
             </thead>
             <tbody>
               {LOGICIELS.map((ligne, i) => (
-                <tr key={i}>
+                <tr key={i} className={i ? undefined : "nous"}>
                   {ligne.map((valeur, j) => (
                     <td key={j} data-label={COLONNES[j]} className={valeur === NI ? "muted" : undefined}>
                       {j ? valeur : <strong>{valeur}</strong>}
@@ -100,8 +125,6 @@ export default function Tarifs() {
       <Preuves />
 
       <Faq questions={QUESTIONS} />
-
-      <PiedDePage />
-    </div>
+    </Page>
   );
 }

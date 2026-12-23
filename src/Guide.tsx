@@ -1,8 +1,9 @@
 import { useState } from "react";
 import Faq from "./components/Faq";
-import Logo from "./components/Logo";
-import PiedDePage from "./components/PiedDePage";
-import { GUIDES, Guide as Donnees, JOURS } from "./lib/guides";
+import CartesGuides from "./components/CartesGuides";
+import { NomIcone } from "./components/Icone";
+import Page from "./components/Page";
+import { Guide as Donnees, JOURS } from "./lib/guides";
 
 export default function Guide({ guide }: { guide: Donnees }) {
   const [copie, setCopie] = useState<{ jour: string; ok: boolean } | null>(null);
@@ -14,32 +15,43 @@ export default function Guide({ guide }: { guide: Donnees }) {
   }
 
   return (
-    <div className="app accueil legal guide">
-      <header className="entete">
-        <Logo />
-        <nav className="actions">
-          <a className="btn discret" href="/demo">
-            Essayer la démo
-          </a>
-        </nav>
-      </header>
-      <article>
-        <p className="petit">
-          <a href="/guides">Tous les guides de relance</a>
-        </p>
-        <h1>{guide.titre}</h1>
-        <p>{guide.intro}</p>
+    <Page
+      clair
+      surtitre={guide.metier}
+      icone={guide.slug as NomIcone}
+      titre={guide.titre}
+      phrase={guide.intro}
+      actions={<a href="/guides">Tous les guides de relance</a>}
+    >
+      <section>
+        <p className="encadre">{guide.resume}</p>
+        <div className="cartes">
+          <div className="bloc">
+            <h2>Quand relancer</h2>
+            <p>{guide.moment}</p>
+          </div>
+          <nav className="bloc" aria-label="Trois e-mails à copier">
+            <h2>Trois e-mails à copier</h2>
+            <ol className="sommaire">
+              {guide.modeles.map(([objet], i) => (
+                <li key={JOURS[i]}>
+                  <a href={`#modele-${i + 1}`}>
+                    <strong>{JOURS[i]}</strong> {objet}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </div>
+      </section>
 
-        <h2>Quand relancer</h2>
-        <p>{guide.moment}</p>
-
-        <h2>Trois e-mails à copier</h2>
+      <section className="pile">
         <p>
           Comptez les jours à partir de l'envoi du devis, remplacez ce qui est entre crochets, et arrêtez dès que le client répond. Ajoutez une
           phrase pour qu'il puisse vous dire de ne plus lui écrire.
         </p>
         {guide.modeles.map(([objet, texte], i) => (
-          <section key={JOURS[i]} className="modele">
+          <article key={JOURS[i]} id={`modele-${i + 1}`} className="modele">
             <h3>
               {JOURS[i]} : {objet}
             </h3>
@@ -50,11 +62,13 @@ export default function Guide({ guide }: { guide: Donnees }) {
             <span role="status" className="petit">
               {copie?.jour === JOURS[i] && (copie.ok ? "Copié, avec son objet." : "La copie n'a pas marché : sélectionnez le texte à la main.")}
             </span>
-          </section>
+          </article>
         ))}
+      </section>
 
+      <section>
         <h2>Ce qui fait hésiter le client</h2>
-        <dl>
+        <dl className="garanties">
           {guide.hesitations.map(([question, reponse]) => (
             <div key={question}>
               <dt>{question}</dt>
@@ -62,14 +76,17 @@ export default function Guide({ guide }: { guide: Donnees }) {
             </div>
           ))}
         </dl>
+        <div className="encadre">
+          <h2>À éviter</h2>
+          <ul>
+            {guide.eviter.map((e) => (
+              <li key={e}>{e}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-        <h2>À éviter</h2>
-        <ul>
-          {guide.eviter.map((e) => (
-            <li key={e}>{e}</li>
-          ))}
-        </ul>
-
+      <section>
         <h2>Compter ce que les relances apportent</h2>
         <p>
           Exemple fictif, pour montrer le calcul : sur {envoyes} devis envoyés, {seuls} clients répondent sans relance et {relances} après une
@@ -77,10 +94,13 @@ export default function Guide({ guide }: { guide: Donnees }) {
           devis signés sur {envoyes}. Gardez toujours les deux nombres à côté du pourcentage : sur si peu de devis, un seul client le fait beaucoup
           changer.
         </p>
+      </section>
 
-        <Faq questions={guide.faq} />
+      <Faq questions={guide.faq} />
 
+      <section>
         <h2>Pour aller plus loin</h2>
+        <CartesGuides sauf={guide} />
         <ul>
           <li>
             <a href="/confiance">Accord du client et désinscription : ce qu'il faut respecter</a>
@@ -91,14 +111,8 @@ export default function Guide({ guide }: { guide: Donnees }) {
           <li>
             <a href="/tarifs">Comparer les prix des logiciels de relance de devis</a>
           </li>
-          {GUIDES.filter((g) => g !== guide).map((g) => (
-            <li key={g.slug}>
-              <a href={`/guides/${g.slug}`}>{g.titre}</a>
-            </li>
-          ))}
         </ul>
-      </article>
-      <PiedDePage />
-    </div>
+      </section>
+    </Page>
   );
 }

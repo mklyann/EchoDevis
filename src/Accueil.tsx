@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { todayIso } from "./lib/dates";
 import { genererDemo, ARTISAN_DEMO } from "./lib/demo";
-import { GUIDES } from "./lib/guides";
+import { QUESTIONS } from "./Tarifs";
 import { statistiques } from "./lib/stats";
 import { desinscription, lienDesinscription, relanceModele } from "./lib/modeles";
 import { Rapport } from "./components/TableauDeBord";
 import Logo from "./components/Logo";
-import { DEMANDE_ACCES } from "./lib/contact";
+import CartesGuides from "./components/CartesGuides";
+import Faq from "./components/Faq";
+import { Appel } from "./components/Page";
 import PiedDePage from "./components/PiedDePage";
 import Limites from "./components/Limites";
 import Preuves from "./components/Preuves";
@@ -141,7 +143,7 @@ export default function Accueil() {
       </section>
 
       <section className="deux">
-        <div>
+        <div className="bloc">
           <h2>Vous gardez la main</h2>
           <p>
             Par défaut, vous validez chaque relance : le message complet s'affiche, vous le modifiez, et votre client ne reçoit rien sans votre clic. L'envoi
@@ -151,7 +153,7 @@ export default function Accueil() {
             <a href="/demo">Valider une relance dans la démo</a>
           </p>
         </div>
-        <div>
+        <div className="bloc">
           <h2>Vous êtes une agence ?</h2>
           <p>Proposez la relance de devis à vos clients artisans, avec leur nom, leur logo et leur couleur, à votre prix.</p>
           <p>
@@ -163,27 +165,12 @@ export default function Accueil() {
       <section>
         <h2>Des e-mails de relance à copier, par métier</h2>
         <p>Trois modèles par métier, les hésitations des clients et les erreurs à éviter. Ils sont gratuits, même sans utiliser ÉchoDevis.</p>
-        <ul className="liens">
-          {GUIDES.map((g) => (
-            <li key={g.slug}>
-              <a href={`/guides/${g.slug}`}>{g.titre}</a>
-            </li>
-          ))}
-        </ul>
+        <CartesGuides />
       </section>
 
-      <section className="appel bande">
-        <h2>Gratuit pendant la phase de test</h2>
-        <p>Puis 19 € par mois, sans engagement.</p>
-        <div className="actions">
-          <a className="btn clair" href={DEMANDE_ACCES}>
-            Demander un accès
-          </a>
-          <a className="btn contour" href="/demo">
-            Essayer la démo
-          </a>
-        </div>
-      </section>
+      <Faq questions={QUESTIONS} />
+
+      <Appel />
 
       <PiedDePage />
     </div>

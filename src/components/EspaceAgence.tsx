@@ -44,7 +44,7 @@ export default function EspaceAgence({ db, agence, entreprises, onOuvrir, onCree
   }, [db]);
 
   return (
-    <div className="app">
+    <div className="app espace">
       <header className="entete">
         <div>
           <Logo lien={false} />
@@ -70,7 +70,7 @@ export default function EspaceAgence({ db, agence, entreprises, onOuvrir, onCree
       {entreprises.length === 0 ? (
         <p className="vide">Aucune entreprise pour l'instant. Créez la première avec son nom, son logo et sa couleur.</p>
       ) : (
-        <table className="empilable fiches">
+        <table className="empilable fiches entreprises">
           <thead>
             <tr>
               <th>Entreprise</th>
@@ -91,13 +91,15 @@ export default function EspaceAgence({ db, agence, entreprises, onOuvrir, onCree
                     <LogoClient url={e.logo_url} sinon={<span className="pastille" style={{ background: e.couleur }} />} />
                     <strong>{e.nom}</strong>
                   </td>
-                  <td data-label="Envoi des relances">{e.envoi_auto ? "Automatique" : "Après validation"}</td>
+                  <td data-label="Envoi des relances">
+                    <span className={e.envoi_auto ? "etat auto" : "etat"}>{e.envoi_auto ? "Automatique" : "Après validation"}</span>
+                  </td>
                   <td data-label="À relancer aujourd'hui">{b?.aRelancer ?? "..."}</td>
                   <td data-label="Envois du jour">{b ? `${b.aujourdhui} sur ${PLAFOND_JOUR}` : "..."}</td>
                   <td data-label="Relances envoyées en tout">{b?.envoyees ?? "..."}</td>
                   <td data-label="Réponses, hors essais">{b ? `${b.reponses} sur ${b.devis} devis` : "..."}</td>
                   <td>
-                    <button className="btn discret" aria-label={`Ouvrir ${e.nom}`} onClick={() => onOuvrir(e.id)}>
+                    <button className="btn" aria-label={`Ouvrir ${e.nom}`} onClick={() => onOuvrir(e.id)}>
                       Ouvrir
                     </button>
                   </td>

@@ -3,7 +3,8 @@ import Accueil from "./Accueil";
 import Agences from "./Agences";
 import Guide from "./Guide";
 import Guides from "./Guides";
-import Legal from "./Legal";
+import Fonctionnement from "./Fonctionnement";
+import Legal, { Confiance, Introuvable } from "./Legal";
 import Tarifs, { QUESTIONS } from "./Tarifs";
 import { GUIDES } from "./lib/guides";
 
@@ -40,7 +41,7 @@ export const PAGES: Record<string, Page> = {
   "/confiance": {
     titre: "Accord du client, désinscription et données, ÉchoDevis",
     description: "Relancer un devis dans les règles : accord du client, lien de désinscription, journal, hébergement en Europe et ce que l'IA reçoit ou non.",
-    page: <Legal page="confiance" />,
+    page: <Confiance />,
   },
   "/guides": {
     titre: "Comment relancer un devis : guides par métier, ÉchoDevis",
@@ -53,7 +54,7 @@ export const PAGES: Record<string, Page> = {
   "/fonctionnement": {
     titre: "Fonctionnement, intégrations et limites, ÉchoDevis",
     description: "Calendrier des relances, intégrations, données et limites actuelles d'ÉchoDevis, y compris ce que l'outil ne fait pas encore.",
-    page: <Legal page="fonctionnement" />,
+    page: <Fonctionnement />,
   },
   "/mentions-legales": { titre: "Mentions légales, ÉchoDevis", description: "Éditeur, hébergement et statut du site ÉchoDevis, projet en phase de test.", page: <Legal page="mentions" /> },
   "/confidentialite": {
@@ -66,4 +67,4 @@ export const PAGES: Record<string, Page> = {
   "/demo/desinscription": { titre: "Désinscription", page: <DemoDesinscription />, dynamique: true, prive: true },
 };
 
-export const INTROUVABLE: Page = { titre: "Page introuvable, ÉchoDevis", page: <Legal page="introuvable" />, prive: true };
+export const INTROUVABLE: Page = { titre: "Page introuvable, ÉchoDevis", page: <Introuvable />, prive: true };

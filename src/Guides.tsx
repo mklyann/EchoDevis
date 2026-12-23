@@ -2,27 +2,27 @@ import { ALire } from "./components/Cartes";
 import CartesGuides from "./components/CartesGuides";
 import Icone from "./components/Icone";
 import Page from "./components/Page";
+import Sequence, { Etape } from "./components/Sequence";
 import { filGuides } from "./lib/guides";
+
+const MESSAGES: Etape[] = [
+  { jour: "J+1", titre: "Vérifier", texte: "Le devis est arrivé ? Proposez votre aide." },
+  { jour: "J+3", titre: "Répondre à l'hésitation", texte: "Le prix, le délai ou un point technique." },
+  { jour: "J+7", titre: "Prévenir que vous n'écrirez plus", texte: "Et laisser la porte ouverte." },
+];
 
 export default function Guides() {
   return (
     <Page
       chemin="/guides"
       fil={filGuides()}
-      surtitre="Guides de relance"
-      icone="journal"
       titre="Relancer un devis, métier par métier"
       phrase="Des conseils pour relancer sans insister, et ce qu'il faut vérifier côté légal. Ce n'est pas un conseil juridique : ces textes doivent encore être relus par un juriste."
       visuel={
-        <article className="bloc">
-          <Icone nom="courrier" />
+        <div>
           <h2>Trois messages, pas plus</h2>
-          <ul>
-            <li>J+1 : vérifier que le devis est arrivé et proposer votre aide.</li>
-            <li>J+3 : répondre à l'hésitation la plus probable, le prix, le délai ou un point technique.</li>
-            <li>J+7 : prévenir que vous n'écrirez plus, et laisser la porte ouverte.</li>
-          </ul>
-        </article>
+          <Sequence etapes={MESSAGES} legende="" />
+        </div>
       }
     >
       <section>
@@ -32,7 +32,7 @@ export default function Guides() {
       </section>
 
       <section className="pile">
-        <article className="bloc" id="regles">
+        <article className="rubrique" id="regles">
           <Icone nom="bouclier" />
           <h2>Les règles pour tous les métiers</h2>
           <ul>
@@ -54,7 +54,7 @@ export default function Guides() {
             </li>
           </ul>
         </article>
-        <article className="bloc">
+        <article className="rubrique">
           <Icone nom="arret" />
           <h2>Accord et désinscription, en pratique</h2>
           <p>
@@ -67,7 +67,7 @@ export default function Guides() {
             <a href="/confiance">Confiance</a> explique comment ÉchoDevis applique ces deux règles.
           </p>
         </article>
-        <article className="bloc">
+        <article className="rubrique">
           <Icone nom="journal" />
           <h2>Compter ce que les relances apportent</h2>
           <p>

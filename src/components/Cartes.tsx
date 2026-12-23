@@ -1,6 +1,6 @@
 import Icone, { NomIcone } from "./Icone";
 
-export type Carte = { lien: string; titre: string; texte: string; icone: NomIcone };
+export type Carte = { lien: string; titre: string; texte: string; icone?: NomIcone };
 
 // Toute la carte se touche, le lien porte le titre.
 export default function Cartes({ cartes }: { cartes: Carte[] }) {
@@ -8,7 +8,7 @@ export default function Cartes({ cartes }: { cartes: Carte[] }) {
     <ul className="cartes liens">
       {cartes.map(({ lien, titre, texte, icone }) => (
         <li key={lien} className="bloc">
-          <Icone nom={icone} />
+          {icone && <Icone nom={icone} />}
           <h3>
             <a href={lien}>
               <span>{titre}</span>
@@ -25,12 +25,12 @@ export default function Cartes({ cartes }: { cartes: Carte[] }) {
 }
 
 const RUBRIQUES: Record<string, Omit<Carte, "lien">> = {
-  "/fonctionnement": { titre: "Le parcours d'un devis, étape par étape", texte: "Calendrier des relances, intégrations, données et limites actuelles.", icone: "courrier" },
-  "/tarifs": { titre: "Comparer les prix des logiciels de relance", texte: "Les tarifs pour un artisan et pour une agence, face à quatre autres logiciels.", icone: "prix" },
-  "/guides": { titre: "Des e-mails de relance à copier, par métier", texte: "Trois modèles par métier, les hésitations des clients et les erreurs à éviter.", icone: "journal" },
-  "/agences": { titre: "La relance de devis à revendre, pour les agences", texte: "Gérez les relances de vos clients artisans depuis un seul espace, à votre prix.", icone: "agence" },
-  "/confiance": { titre: "Accord du client et désinscription", texte: "Ce qu'il faut respecter avant d'écrire à un client, et ce qu'ÉchoDevis garde.", icone: "bouclier" },
-  "/demo": { titre: "Essayer la démo", texte: "Données fictives, sans compte. Aucun e-mail n'est envoyé.", icone: "lecture" },
+  "/fonctionnement": { titre: "Le parcours d'un devis, étape par étape", texte: "Calendrier des relances, intégrations, données et limites actuelles." },
+  "/tarifs": { titre: "Comparer les prix des logiciels de relance", texte: "Les tarifs pour un artisan et pour une agence, face à quatre autres logiciels." },
+  "/guides": { titre: "Des e-mails de relance à copier, par métier", texte: "Trois modèles par métier, les hésitations des clients et les erreurs à éviter." },
+  "/agences": { titre: "La relance de devis à revendre, pour les agences", texte: "Gérez les relances de vos clients artisans depuis un seul espace, à votre prix." },
+  "/confiance": { titre: "Accord du client et désinscription", texte: "Ce qu'il faut respecter avant d'écrire à un client, et ce qu'ÉchoDevis garde." },
+  "/demo": { titre: "Essayer la démo", texte: "Données fictives, sans compte. Aucun e-mail n'est envoyé." },
 };
 
 export function ALire({ titre = "À lire aussi", liens }: { titre?: string; liens: string[] }) {

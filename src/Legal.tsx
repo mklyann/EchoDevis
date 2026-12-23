@@ -314,8 +314,8 @@ export function Introuvable() {
     <Page
       chemin=""
       clair
-      surtitre="ÉchoDevis"
-      icone="limite"
+      sansAppel
+      surtitre="Erreur 404"
       titre="Page introuvable"
       phrase="Cette adresse n'existe pas ou n'existe plus."
       actions={
@@ -334,7 +334,6 @@ export function Confiance() {
     <Page
       chemin="/confiance"
       surtitre="Confiance"
-      icone="bouclier"
       titre="Relancer sans déranger, et pouvoir le montrer"
       phrase="Cette page explique ce que fait ÉchoDevis. Ce n'est pas un conseil juridique, et aucun outil ne peut garantir votre conformité à votre place."
       visuel={
@@ -358,7 +357,7 @@ export function Confiance() {
       <section>
         <div className="pile">
           {CONFIANCE.map(([titre, contenu, icone]) => (
-            <article key={titre} className="bloc" id={ancre(titre)}>
+            <article key={titre} className="rubrique" id={ancre(titre)}>
               <Icone nom={icone!} />
               <h2>{titre}</h2>
               {contenu}
@@ -378,13 +377,13 @@ function Legal({ chemin }: { chemin: keyof typeof TEXTES }) {
     <Page
       chemin={`/${chemin}`}
       clair
+      sansAppel
       surtitre="Informations légales"
-      icone="journal"
       titre={titre}
       phrase={phrase}
       visuel={
-        <div className="bloc">
-          <p className="encadre">
+        <div className="moment">
+          <p>
             Contact : <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
           </p>
           <ul>

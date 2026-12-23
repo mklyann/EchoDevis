@@ -9,6 +9,7 @@ import { verifierPdf } from "../lib/lirePdf";
 import { correspond } from "../lib/recherche";
 import { useConfirmation } from "./Confirmation";
 import Menu from "./Menu";
+import { PAGE } from "./Journal";
 import Recherche from "./Recherche";
 
 const options = STATUTS.map((s) => (
@@ -35,6 +36,7 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
   const [filtre, setFiltre] = useState<Statut | "tous">("tous");
   const { fenetre, confirmer } = useConfirmation();
   const [erreur, setErreur] = useState("");
+  const [nombre, setNombre] = useState(PAGE);
 
   function joindre(id: string) {
     const champ = Object.assign(document.createElement("input"), { type: "file", accept: ".pdf,application/pdf" });
@@ -67,7 +69,7 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
   // Les gestes courants : à portée de doigt sur les fiches du mobile, dans « Gérer » sur grand écran.
   const courantes = (d: Devis) => (
     <>
-      {prochaines.has(d.id) && prochaines.get(d.id)!.prevue <= today && <button onClick={() => onValider(d.numero)}>Relire la relance</button>}
+      {prochaines.has(d.id) && prochaines.get(d.id)!.prevue <= today && <button onClick={() => onValider(d.numero)}>Relire<span className="large"> la relance</span></button>}
       {d.signable && (
         <a href={lienSignature(d.id)} target="_blank" rel="noreferrer">
           Page de signature
@@ -90,7 +92,7 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
       </div>
 
       <p className="muted petit compte-devis">
-        {`${visibles.length} devis affiché${visibles.length > 1 ? "s" : ""}. ${pluriel(dues, "relance")} à faire aujourd'hui`}{suivante && `, prochaine échéance le ${formatDate(suivante)}`}.
+        {`${visibles.length} devis. ${pluriel(dues, "relance")} à faire aujourd'hui`}{suivante && `, prochaine échéance le ${formatDate(suivante)}`}.
       </p>
       <div role="alert">{erreur && <p className="erreur">{erreur}</p>}</div>
       <div className="table-conteneur">
@@ -110,7 +112,7 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
             </tr>
           </thead>
           <tbody>
-            {visibles.map((d) => (
+            {visibles.slice(0, nombre).map((d) => (
               <tr key={d.id}>
                 <td className="muted nombre" data-label="Devis">
                   {d.numero}
@@ -173,6 +175,11 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
         </table>
         {visibles.length === 0 && <p className="vide">{devis.some((d) => !d.supprimeLe) ? "Aucun devis ne correspond à cette recherche." : "Aucun devis. Ajoutez le premier avec « Nouveau devis », ou importez un PDF ou un fichier CSV."}</p>}
       </div>
+      {visibles.length > nombre && (
+        <button className="btn discret suite" onClick={() => setNombre(nombre + PAGE)}>
+          {`Afficher la suite (${visibles.length - nombre})`}
+        </button>
+      )}
       {fenetre}
     </section>
   );

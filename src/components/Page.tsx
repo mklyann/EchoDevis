@@ -27,10 +27,11 @@ export function Appel({ agences }: { agences?: boolean }) {
 
 type Props = {
   chemin: string;
-  surtitre: string;
+  // Avec un fil d'Ariane, la page ouverte en est le dernier maillon : pas de surtitre en plus.
+  surtitre?: string;
   titre: ReactNode;
   phrase: ReactNode;
-  icone: NomIcone;
+  icone?: NomIcone;
   clair?: boolean;
   actions?: ReactNode;
   // À droite du titre sur ordinateur, dessous sur mobile. Sans lui, le bandeau est centré.
@@ -38,11 +39,13 @@ type Props = {
   // Pages parentes, de l'accueil à la page ouverte.
   fil?: [chemin: string, nom: string][];
   sommaire?: Entrees;
+  // Pages légales : on y vient lire un texte, pas une offre.
+  sansAppel?: boolean;
   children?: ReactNode;
 };
 
 // Le gabarit des pages autour de l'accueil : en-tête, bandeau de titre, contenu, appel final et pied de page.
-export default function Page({ chemin, surtitre, titre, phrase, icone, clair, actions, visuel, fil, sommaire, children }: Props) {
+export default function Page({ chemin, surtitre, titre, phrase, icone, clair, actions, visuel, fil, sommaire, sansAppel, children }: Props) {
   return (
     <div className="app accueil vitrine">
       <EnTete chemin={chemin} />
@@ -55,14 +58,19 @@ export default function Page({ chemin, surtitre, titre, phrase, icone, clair, ac
                 {fil.map(([lien, nom]) => (
                   <Fragment key={lien}>
                     <span aria-hidden="true">/</span>
-                    {lien === chemin ? <span aria-current="page">{nom}</span> : <a href={lien}>{nom}</a>}
+                    {lien === chemin ? (
+                      <span className="surtitre" aria-current="page">
+                        {icone && <Icone nom={icone} />}
+                        {nom}
+                      </span>
+                    ) : (
+                      <a href={lien}>{nom}</a>
+                    )}
                   </Fragment>
                 ))}
               </nav>
             )}
-            <p className="surtitre">
-              <Icone nom={icone} /> {surtitre}
-            </p>
+            {surtitre && <p className="surtitre">{surtitre}</p>}
             <h1>{titre}</h1>
             <p className="accroche">{phrase}</p>
             {actions && <div className="actions">{actions}</div>}
@@ -77,7 +85,7 @@ export default function Page({ chemin, surtitre, titre, phrase, icone, clair, ac
         ) : (
           children
         )}
-        <Appel agences={chemin === "/agences"} />
+        {!sansAppel && <Appel agences={chemin === "/agences"} />}
       </main>
       <PiedDePage />
     </div>

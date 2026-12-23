@@ -203,7 +203,6 @@ summary:focus-visible,
 /* Sur fond marine, le contour passe en doré. */
 .bande:not(.claire),
 .pied,
-.limites,
 .simulation,
 .avis {
   --focus: var(--or);
@@ -317,6 +316,34 @@ video {
 
 .carte + .carte {
   border-top: 1px solid var(--bord);
+}
+
+/* Sur grand écran, une relance tient sur une bande : qui, quand, que faire. */
+@media (min-width: 1240px) {
+  .carte:not(:has(.brouillon)) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 28px;
+  }
+
+  .carte:not(:has(.brouillon)) .boutons {
+    margin: 0;
+  }
+
+  .carte:not(:has(.brouillon)) .carte-tete {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .carte:not(:has(.brouillon)) .etiquette {
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .carte .menu > div {
+    left: 0;
+  }
 }
 
 .carte-tete strong {
@@ -442,8 +469,9 @@ figcaption {
   border-radius: 999px;
 }
 
+/* Sans relance : le point de comparaison, en retrait. */
 .ligne:first-child .barre-h {
-  background: #d1a557;
+  background: #a3adc0;
 }
 
 table {
@@ -609,7 +637,15 @@ label.case input {
   display: block;
 }
 
-.app:not(.accueil) .entete a > .logo {
+.app:not(.accueil, .etroit) h1 {
+  font-size: 28px;
+}
+
+.app:not(.accueil) .entete {
+  align-items: flex-end;
+}
+
+.app:not(.accueil) .entete :is(.logo, .logo-client) {
   margin-bottom: 14px;
 }
 
@@ -642,12 +678,6 @@ label.case input {
   grid-template-columns: 48px 1fr;
   gap: 40px;
   padding-bottom: 26px;
-  animation: arrivee 0.5s ease-out backwards;
-}
-
-/* Sur l'accueil, la frise est visible dès le chargement : seule sa ligne se trace. */
-.semaine li {
-  animation: none;
 }
 
 .sequence li::before {
@@ -736,7 +766,7 @@ label.case input {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sequence li {
+  .simulation .sequence li {
     animation: none;
   }
 }
@@ -822,8 +852,23 @@ label.case input {
     padding: 18px;
   }
 
-  .carte .boutons .btn:not(.discret) {
-    flex: 1 0 100%;
+  /* Deux boutons par ligne, l'action principale sous le pouce. */
+  .carte .boutons {
+    gap: 6px;
+  }
+
+  .carte .boutons > * {
+    flex: 1 1 auto;
+    margin: 0;
+  }
+
+  .carte .boutons .btn {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+
+  .carte .menu .btn {
+    width: 100%;
   }
 }
 
@@ -870,6 +915,10 @@ label.case input {
   padding: 32px 36px;
 }
 
+.tableau .rapport {
+  justify-content: space-between;
+}
+
 .tableau .rapport strong {
   color: var(--or);
 }
@@ -880,6 +929,10 @@ label.case input {
 
 .simulation h2 {
   margin: 0;
+}
+
+.simulation .sequence li {
+  animation: arrivee 0.5s ease-out backwards;
 }
 
 .simulation .sequence {
@@ -919,14 +972,30 @@ label.case input {
 }
 
 .chiffres strong {
+  display: block;
   font-size: 30px;
   font-weight: 650;
   letter-spacing: -0.03em;
-  margin-right: 6px;
 }
 
 .filtres {
   justify-content: flex-start;
+}
+
+@media (max-width: 760px) {
+  .barre.filtres {
+    flex-flow: row wrap;
+    gap: 8px;
+  }
+
+  .filtres .recherche {
+    flex: 1 1 170px;
+    min-width: 0;
+  }
+
+  .filtres select {
+    max-width: 100%;
+  }
 }
 
 .recherche {
@@ -1312,6 +1381,32 @@ label.case input {
   .court {
     display: none;
   }
+}
+
+/* La recherche se place à côté des onglets. */
+@media (min-width: 1100px) {
+  .app > .onglets {
+    float: left;
+    margin-right: 24px;
+  }
+
+  .app:not(.accueil) > main {
+    padding-top: 32px;
+  }
+
+  .app > main > section > .filtres {
+    min-height: 52px;
+    margin-bottom: 24px;
+    justify-content: flex-end;
+  }
+
+  .app > main > section > :not(.filtres) {
+    clear: left;
+  }
+}
+
+.suite {
+  margin-top: 18px;
 }
 
 .onglets {
@@ -1723,23 +1818,26 @@ label.case input {
 .garanties {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
+  gap: 36px 48px;
   margin: 0 0 32px;
 }
 
 .garanties > div {
   padding-top: 18px;
-  border-top: 2px solid var(--or);
+  border-top: 1px solid #dccba9;
 }
 
 .garanties dt {
-  font-size: 21px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
   font-weight: 650;
   letter-spacing: -0.02em;
 }
 
 .garanties dd {
-  margin: 8px 0 0;
+  margin: 6px 0 0;
 }
 
 .appel h2 {
@@ -1750,21 +1848,6 @@ label.case input {
   color: #d5dbe7;
   margin-bottom: 28px;
   font-size: 21px;
-}
-
-.accueil .rapport {
-  justify-content: space-between;
-  gap: 24px 32px;
-  margin-bottom: 20px;
-  padding: 48px 56px;
-  background: var(--marine);
-  color: #fff;
-  border-radius: 36px;
-}
-
-.accueil .rapport strong {
-  color: var(--or);
-  font-size: clamp(40px, 3.9vw, 50px);
 }
 
 @media (max-width: 760px) {
@@ -1810,6 +1893,7 @@ label.case input {
 
 @media (max-width: 760px) {
   .onglet .large,
+  .courantes .large,
   .entete .btn .large,
   .hero .btn .large {
     display: none;
@@ -1888,20 +1972,13 @@ label.case input {
     font-size: 15px;
   }
 
-  .rapport,
-  .accueil .rapport {
+  .rapport {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 22px 16px;
   }
 
-  .accueil .rapport {
-    padding: 26px 22px;
-    border-radius: 28px;
-  }
-
-  .rapport strong,
-  .accueil .rapport strong {
+  .rapport strong {
     font-size: clamp(28px, 8.6vw, 36px);
   }
 
@@ -1929,19 +2006,63 @@ label.case input {
   color: var(--alerte);
 }
 
+.liste-devis td {
+  vertical-align: middle;
+}
+
+@media (min-width: 961px) {
+  .journal td:is([data-label="Devis"], [data-label="Statut"]) {
+    white-space: nowrap;
+  }
+}
+
+/* Une entrée tient en trois lignes : qui et quand, ce qui s'est passé, les références. */
 @media (max-width: 960px) {
-  .journal td {
-    padding: 4px 0;
+  .journal tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    padding: 14px 0;
+  }
+
+  .empilable.journal td {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    color: var(--muted);
+    text-align: left;
     overflow-wrap: anywhere;
   }
 
-  .journal td:last-child {
-    display: block;
-    text-align: left;
+  .empilable.journal td::before,
+  .journal td:is([data-label="Manuelle ou automatique"], [data-label="Statut"]) {
+    display: none;
   }
 
-  .journal td:last-child::before {
-    display: block;
+  .empilable.journal td[data-label="Client"] {
+    order: -2;
+    color: var(--texte);
+    font-size: 15px;
+    font-weight: 650;
+  }
+
+  .empilable.journal td[data-label="Date"] {
+    order: -1;
+  }
+
+  .empilable.journal td[data-label="Détail"] {
+    order: 0;
+    grid-column: 1 / -1;
+    color: var(--texte);
+    font-size: 15px;
+  }
+
+  .empilable.journal td:is([data-label="E-mail"], [data-label="Devis"]) {
+    order: 1;
+  }
+
+  .empilable.journal .echec td[data-label="Détail"] {
+    color: var(--alerte);
   }
 }
 
@@ -2103,9 +2224,12 @@ label.case input {
   }
 }
 
-.deux p,
-#reputation > p {
+.deux p {
   margin-bottom: 16px;
+}
+
+.accueil #reputation > p {
+  margin-bottom: 28px;
 }
 
 .accueil .hero .preuve a,
@@ -2188,6 +2312,7 @@ label.case input {
   }
 
   .liste-devis td[data-label="Travaux"] {
+    text-wrap: pretty;
     order: 3;
     grid-column: 1 / -1;
   }
@@ -2224,8 +2349,29 @@ label.case input {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     margin-top: 8px;
+  }
+
+  .liste-devis .menu .btn {
+    padding-inline: 14px;
+    font-size: 14px;
+  }
+
+  /* Rien d'autre à faire que « Gérer » : le bouton rejoint la ligne du statut. */
+  .liste-devis tr:not(:has(.courantes > *)) td[data-label="Relances"] {
+    grid-column: 1 / -1;
+  }
+
+  .liste-devis tr:not(:has(.courantes > *)) td:last-child {
+    grid-column: 2;
+    justify-content: flex-end;
+    margin: 0;
+  }
+
+  .liste-devis tr:not(:has(.courantes > *)) .menu > div {
+    left: auto;
+    right: 0;
   }
 
   .courantes {
@@ -2236,13 +2382,13 @@ label.case input {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    padding: 8px 14px;
+    padding: 8px 12px;
     border: 1px solid var(--bord);
     border-radius: 999px;
     background: none;
     color: inherit;
     font: inherit;
-    font-size: 15px;
+    font-size: 14px;
     text-decoration: none;
     cursor: pointer;
   }
@@ -2285,13 +2431,146 @@ label.case input {
 
 .accueil main section:not(.bande) {
   margin-inline: calc(50% - 50vw);
-  padding: 80px calc(50vw - 50%);
+  padding: 72px calc(50vw - 50%);
   border-radius: 0;
   background: var(--clair);
 }
 
 .accueil main section:not(.bande):nth-of-type(even) {
   background: var(--creme);
+}
+
+/* Sur l'accueil, les titres parlent fort. Dans les pages, ils rangent. */
+.vitrine main > :not(.bande) h2,
+.vitrine .nuit h2,
+.accueil .champ h2 {
+  margin-bottom: 20px;
+  font-size: clamp(26px, 3vw, 38px);
+}
+
+.vitrine main .rubrique h2,
+.vitrine main .bloc h2,
+.vitrine main .encadre h2 {
+  margin-bottom: 10px;
+  font-size: 24px;
+}
+
+/* Une section marine au milieu d'une page. */
+.accueil main .nuit {
+  padding-block: 72px;
+  text-align: left;
+}
+
+.nuit .icone {
+  --touche: var(--or);
+}
+
+.accueil .nuit li::marker {
+  color: var(--or);
+}
+
+.tete.double h2 {
+  margin-bottom: 12px;
+  font-size: 24px;
+  letter-spacing: -0.025em;
+}
+
+.moment {
+  padding-left: 28px;
+  border-left: 2px solid #b9862f;
+}
+
+.tete .sequence {
+  margin-top: 20px;
+}
+
+.tete .sequence li:last-child {
+  padding-bottom: 0;
+}
+
+.tete .sequence li:last-child::after {
+  display: none;
+}
+
+/* Un cercle par devis de la démo. */
+.accueil .champ {
+  padding-block: 72px;
+  text-align: left;
+}
+
+.champ > p {
+  max-width: 46em;
+  color: #d5dbe7;
+}
+
+.champ a {
+  color: inherit;
+}
+
+.cercles {
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  gap: 22px 0;
+  margin: 40px 0 32px;
+}
+
+.champ i {
+  width: 10px;
+  height: 10px;
+  margin: 8px;
+  border-radius: 50%;
+  background: var(--or);
+}
+
+@media (max-width: 760px) {
+  .cercles {
+    grid-template-columns: repeat(12, 1fr);
+    gap: 14px 0;
+    margin: 28px -4px 24px;
+  }
+}
+
+.champ .n0 {
+  background: #64718c;
+}
+
+.champ .n2 {
+  box-shadow: 0 0 0 4px var(--marine), 0 0 0 6px var(--or);
+}
+
+.champ .n3 {
+  box-shadow: 0 0 0 4px var(--marine), 0 0 0 6px var(--or), 0 0 0 10px var(--marine), 0 0 0 12px var(--or);
+}
+
+.champ ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.champ li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.champ li i {
+  flex: none;
+}
+
+.connexion {
+  display: grid;
+  place-items: center;
+  min-height: 62vh;
+  padding: 48px 0;
+}
+
+.connexion > .bloc {
+  width: min(100%, 480px);
+  padding: 32px;
 }
 
 .accueil section,
@@ -2304,9 +2583,8 @@ label.case input {
   margin-bottom: 16px;
 }
 
-/* Ce qui se clique se voit : texte souligné, bouton en pastille, carte en relief. Une carte d'information reste plate. */
-.bloc,
-.garanties > div {
+/* Une carte s'ouvre, se remplit ou montre un document. Une information se lit à même la page, sous un filet. */
+.bloc {
   padding: 24px;
   background: var(--surface);
   border: 1px solid var(--bord-carte);
@@ -2321,23 +2599,41 @@ label.case input {
 
 .icone {
   flex: none;
-  padding: 9px;
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
-  background: var(--accent-clair);
+  width: 28px;
+  height: 28px;
 }
 
-.garanties dt .icone,
-.bloc > .icone,
-.limites > .icone {
+.liens .icone {
   display: block;
+  width: 34px;
+  height: 34px;
   margin-bottom: 14px;
 }
 
-.cartes,
-.schema,
-.parcours {
+.rubrique {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  column-gap: 16px;
+}
+
+.rubrique > * {
+  grid-column: 2;
+}
+
+.rubrique > .icone {
+  grid-column: 1;
+}
+
+.table-conteneur + .rubrique {
+  margin-top: 48px;
+}
+
+.pile > .rubrique + .rubrique {
+  padding-top: 36px;
+  border-top: 1px solid #dccba9;
+}
+
+.cartes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
   gap: 18px;
@@ -2348,11 +2644,11 @@ label.case input {
 
 .pile {
   display: grid;
-  gap: 18px;
+  gap: 36px;
 }
 
 .bloc h2,
-.limites h2,
+.rubrique h2,
 .encadre h2 {
   margin: 0 0 12px;
   font-size: 24px;
@@ -2367,13 +2663,13 @@ label.case input {
 
 .bloc p + p,
 .bloc p + ul,
-.bloc ul + p {
+.bloc ul + p,
+.rubrique p + p,
+.moment p + p {
   margin-top: 12px;
 }
 
-.accueil .bloc ul:not([class]),
-.accueil .encadre ul:not([class]),
-.limites ul {
+.accueil :is(.bloc, .rubrique, .encadre, .inclus) ul:not([class]) {
   display: grid;
   gap: 8px;
   margin-bottom: 0;
@@ -2396,27 +2692,13 @@ p.encadre {
   font-weight: 500;
 }
 
-.bloc > .garanties {
-  margin: 0;
-}
-
-.bloc > .garanties > div {
-  background: var(--fond);
+/* Dans une rubrique, les filets suffisent à séparer. */
+.rubrique > .garanties {
+  margin: 8px 0 0;
 }
 
 .garanties + .encadre {
   margin-top: 18px;
-}
-
-/* Une étiquette, pas un bouton : coins droits et couleur qu'aucun bouton ne porte. */
-.badge {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 4px;
-  background: var(--marine);
-  color: #fff;
-  font-size: 14px;
-  font-weight: 650;
 }
 
 /* Bandeau de titre */
@@ -2429,15 +2711,10 @@ p.encadre {
 .tete .surtitre {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
+  gap: 10px;
+  margin-bottom: 14px;
   color: var(--or);
   font-weight: 650;
-}
-
-.tete .surtitre .icone {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
 }
 
 .tete h1 {
@@ -2471,7 +2748,6 @@ p.encadre {
 }
 
 .tete.claire .surtitre .icone {
-  background: var(--surface);
   color: var(--texte);
 }
 
@@ -2534,6 +2810,11 @@ p.encadre {
   font-size: 15px;
 }
 
+.fil .surtitre {
+  gap: 8px;
+  margin: 0;
+}
+
 .fil a {
   display: inline-flex;
   align-items: center;
@@ -2544,43 +2825,30 @@ p.encadre {
   color: inherit;
 }
 
-/* Étapes et schéma : la ligne dorée relie les cartes. */
-.parcours,
-.schema {
+/* Étapes : une ligne dorée continue, comme la frise de l'accueil. */
+.parcours {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   counter-reset: etape;
 }
 
-.parcours,
-.schema {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
-}
-
-.parcours {
-  row-gap: 26px;
-}
-
-/* Sur deux colonnes, une dernière carte seule prend toute la largeur. */
-@media (min-width: 638px) and (max-width: 945px) {
-  .cartes > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-}
-
-.parcours > li,
-.schema > li {
-  position: relative;
-}
-
 .parcours > li {
+  position: relative;
   counter-increment: etape;
-  padding-top: 32px;
+  min-height: 34px;
+  padding: 4px 0 32px 58px;
+}
+
+.parcours > li:last-child {
+  padding-bottom: 0;
 }
 
 .parcours > li::before {
   content: counter(etape);
   position: absolute;
-  top: -16px;
-  left: 20px;
+  top: 0;
+  left: 0;
   display: grid;
   place-items: center;
   width: 34px;
@@ -2592,50 +2860,113 @@ p.encadre {
   font-weight: 700;
 }
 
-.parcours > li:not(:last-child)::after,
-.schema > li:not(:last-child)::after {
+.parcours > li:not(:last-child)::after {
   content: "";
   position: absolute;
-  top: 50%;
-  left: 100%;
-  width: 20px;
-  border-top: 2px solid var(--or);
-}
-
-.schema {
-  margin-bottom: 32px;
-}
-
-.avec-sommaire .parcours,
-.demande .parcours {
-  grid-template-columns: 1fr;
-}
-
-.avec-sommaire .parcours > li {
-  display: grid;
-  grid-template-columns: 46px 1fr;
-  column-gap: 18px;
-}
-
-.avec-sommaire .parcours .icone {
-  grid-row: span 2;
-}
-
-.avec-sommaire .parcours > li:not(:last-child)::after,
-.demande .parcours > li:not(:last-child)::after {
-  top: 100%;
-  left: 36px;
-  width: 0;
-  height: 28px;
-  border-top: 0;
+  top: 34px;
+  bottom: 0;
+  left: 16px;
   border-left: 2px solid var(--or);
 }
 
-.schema > li {
+.parcours h3 {
+  margin-bottom: 4px;
+  font-size: 21px;
+  line-height: 28px;
+}
+
+/* Agence, artisan, client : trois points reliés. */
+.schema {
   display: grid;
-  justify-items: center;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 0 56px;
+  padding: 0;
+  list-style: none;
+}
+
+.schema > li {
+  position: relative;
+  display: grid;
+  align-content: start;
   gap: 4px;
-  text-align: center;
+  padding-right: 32px;
+}
+
+.schema .icone {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 12px;
+  padding: 14px;
+  border: 2px solid var(--or);
+  border-radius: 50%;
+  background: #faedcf;
+}
+
+.schema > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 28px;
+  left: 58px;
+  right: 0;
+  border-top: 2px solid var(--or);
+}
+
+.schema strong {
+  font-size: 20px;
+}
+
+/* Les trois e-mails d'un guide, à leur jour. Un anneau de plus à chaque relance. */
+.echelle .modele {
+  position: relative;
+  padding: 0 0 40px 112px;
+}
+
+.echelle .modele:last-child {
+  padding-bottom: 0;
+}
+
+.echelle .modele::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 74px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #b9862f;
+}
+
+.echelle .modele:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 40px;
+  bottom: 8px;
+  left: 79px;
+  border-left: 2px solid var(--or);
+}
+
+.echelle .modele:nth-of-type(2)::before {
+  box-shadow: 0 0 0 3px var(--clair), 0 0 0 5px #b9862f;
+}
+
+.echelle .modele:nth-of-type(3)::before {
+  box-shadow: 0 0 0 3px var(--clair), 0 0 0 5px #b9862f, 0 0 0 8px var(--clair), 0 0 0 10px #b9862f;
+}
+
+.echelle .jour {
+  position: absolute;
+  left: 0;
+  color: #7a4f00;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 30px;
+  letter-spacing: -0.03em;
+}
+
+.echelle h3 {
+  font-size: 20px;
+  line-height: 30px;
 }
 
 .capture {
@@ -2660,7 +2991,7 @@ p.encadre {
   font-weight: 400;
 }
 
-.bloc > p + .capture {
+.rubrique > p + .capture {
   margin-top: 20px;
 }
 
@@ -2688,36 +3019,15 @@ p.encadre {
 
 /* Le texte à gauche, la capture à droite. */
 @media (min-width: 761px) {
-  .bloc:has(> .capture) {
-    display: grid;
-    grid-template-columns: 1fr 300px;
-    grid-template-rows: 1fr repeat(5, auto) 1fr;
-    column-gap: 36px;
+  .rubrique:has(> .capture) {
+    grid-template-columns: 28px 1fr 300px;
+    grid-template-rows: repeat(5, auto) 1fr;
   }
 
-  /* Occupe la première ligne : le texte se centre face à la capture. */
-  .bloc:has(> .capture)::before {
-    content: "";
+  .rubrique > p + .capture {
+    grid-area: 1 / 3 / -1 / 4;
+    margin: 0 0 0 28px;
   }
-
-  .bloc > p + .capture {
-    grid-area: 1 / 2 / -1 / 3;
-    margin-top: 0;
-  }
-}
-
-.limites,
-.faits {
-  --touche: var(--or);
-  padding: 32px;
-  background: var(--marine);
-  color: #fff;
-  border-radius: 28px;
-}
-
-.limites .icone,
-.faits .icone {
-  background: rgba(255, 255, 255, 0.1);
 }
 
 .faits {
@@ -2725,11 +3035,12 @@ p.encadre {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   gap: 18px 24px;
   margin: 0;
+  padding: 0;
   list-style: none;
 }
 
-.tete .faits {
-  background: rgba(255, 255, 255, 0.07);
+.faits .icone {
+  --touche: var(--or);
 }
 
 .faits li {
@@ -2748,75 +3059,120 @@ p.encadre {
   font-weight: 500;
 }
 
-/* Tarifs */
-/* Titre, prix, phrase, liste et bouton : cinq rangs communs aux trois cartes. */
-.offres > .bloc {
-  border-width: 2px;
-  position: relative;
+/* Tarifs : deux offres, chacune avec ce qu'elle coûte pendant le test, puis ensuite. */
+.offres {
   display: grid;
-  grid-row: span 5;
-  grid-template-rows: subgrid;
-  gap: 14px;
+  gap: 18px;
+}
+
+.offres > .bloc {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 32px;
 }
 
 .offres > .bloc > * {
   margin: 0;
 }
 
-.offres .encadre {
-  align-content: start;
-  padding: 16px 18px;
-  background: var(--clair);
-  border-color: var(--bord-carte);
+.offres > .principale {
+  border: 2px solid var(--or);
 }
 
-.offres .principale .encadre {
-  background: #faedcf;
-  border-color: #e8cf9b;
+.offres .btn {
+  margin-top: auto;
 }
 
-.offres .principale .badge {
+.prix {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  padding: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.4;
+  list-style: none;
+}
+
+.prix li {
+  position: relative;
+  padding: 26px 16px 0 0;
+}
+
+.prix li::before {
+  content: "";
   position: absolute;
-  top: -15px;
-  left: 24px;
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--or);
 }
 
-.offres .principale {
-  border-color: var(--or);
+.prix li:last-child::before {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--or);
+  background: var(--surface);
 }
 
-.deux-tarifs {
-  margin-top: 18px;
+.prix li:first-child::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 14px;
+  right: 0;
+  border-top: 2px solid var(--or);
 }
 
-.accueil .demande .parcours {
-  margin-top: 28px;
-}
-
-.offres .montant {
-  font-size: 52px;
+.prix strong {
+  display: block;
+  color: var(--texte);
+  font-size: clamp(34px, 3.6vw, 48px);
   font-weight: 650;
-  line-height: 1.05;
+  line-height: 1.1;
   letter-spacing: -0.04em;
 }
 
-.montant small {
-  display: block;
-  color: var(--muted);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 1.5;
-  letter-spacing: 0;
+@media (min-width: 961px) {
+  .offres {
+    grid-template-columns: 1.3fr 1fr;
+  }
+
+  .principale .coches {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
-.montant small:not(:last-child) {
-  display: inline;
+.accueil main .deux-tarifs {
+  max-width: 44em;
+  margin: 28px 0 0;
+  font-size: 17px;
+}
+
+/* Le prix à gauche, ce qu'il comprend à droite. */
+@media (min-width: 961px) {
+  .cote {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 72px;
+  }
+
+  .cote > .inclus {
+    grid-area: 1 / 2 / -1 / 3;
+  }
+}
+
+.accueil .demande .parcours {
+  margin: 20px 0 28px;
 }
 
 .coches {
-  align-self: stretch;
   display: grid;
-  gap: 8px;
+  gap: 8px 20px;
+  padding: 0;
   list-style: none;
 }
 
@@ -2979,6 +3335,7 @@ p.encadre {
 
 
 .modele blockquote {
+  background: var(--surface);
   margin: 0 0 12px;
   padding: 18px 22px;
   border: 1px solid var(--bord);
@@ -3053,22 +3410,12 @@ p.encadre {
   max-width: none;
 }
 
-.accueil h3 + ul,
-.accueil h3 + ol {
+.accueil :is(h2, h3) + :is(ul, ol) {
   margin-top: 0;
 }
 
 .vitrine h3 {
   margin-bottom: 12px;
-}
-
-.parcours + .bloc,
-.parcours + p {
-  margin-top: 18px;
-}
-
-.vitrine main section > h3 {
-  margin: 28px 0 28px;
 }
 
 .pile-form.bloc {
@@ -3097,8 +3444,6 @@ p.encadre {
   }
 }
 
-.cartes + .bloc,
-.table-conteneur + .bloc,
 .bloc + p {
   margin-top: 18px;
 }
@@ -3114,7 +3459,7 @@ p.encadre {
   grid-template-columns: 140px 1fr;
   gap: 28px 64px;
   margin: 64px calc(50% - 50vw) 0;
-  padding: 44px calc(50vw - 50%);
+  padding: 44px max(20px, calc(50vw - 540px));
   background: #071229;
   color: #d5dbe7;
   font-size: 14px;
@@ -3160,10 +3505,6 @@ p.encadre {
   line-height: 20px;
 }
 
-.etroit > .pied {
-  grid-template-columns: 1fr;
-}
-
 /* Page courte : le fond du pied de page continue jusqu'en bas de l'écran, sans allonger la page. */
 .app:not(.accueil) > .pied {
   box-shadow: 0 50vh 0 50vh #071229;
@@ -3183,9 +3524,36 @@ p.encadre {
   margin-top: 72px;
 }
 
-.espace {
+.espace:not(.connexion) {
   --bouton: var(--marine);
   --bouton-texte: #fff;
+}
+
+/* Réglages sur grand écran : les sections restent à gauche, comme le sommaire des pages. */
+@media (min-width: 1000px) {
+  .etroit:has(.ancres) {
+    max-width: 940px;
+  }
+
+  .etroit > div:has(> .ancres) {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    column-gap: 60px;
+  }
+
+  .etroit > div:has(> .ancres) > * {
+    grid-column: 2;
+  }
+
+  .etroit > div:has(> .ancres) > .ancres {
+    top: 24px;
+    grid-column: 1;
+    grid-row: 1 / span 20;
+    flex-direction: column;
+    align-self: start;
+    margin: 4px 0 0;
+    border: 0;
+  }
 }
 
 .espace .btn.discret,
@@ -3309,14 +3677,62 @@ p.encadre {
   }
 
   .bloc,
-  .garanties > div,
-  .limites,
   .faits {
     padding: 20px;
   }
 
+  .faits {
+    padding: 0;
+  }
+
+  /* Le texte reprend toute la largeur, seul le titre est à côté de l'icône. */
+  .rubrique > * {
+    grid-column: 1 / -1;
+  }
+
+  .rubrique > h2 {
+    grid-column: 2;
+  }
+
   .parcours > li {
-    padding-top: 30px;
+    padding-left: 50px;
+  }
+
+  .echelle .modele {
+    padding: 0 0 36px 26px;
+  }
+
+  .echelle .modele::before {
+    left: 0;
+  }
+
+  .echelle .modele:not(:last-child)::after {
+    left: 5px;
+  }
+
+  .echelle .jour {
+    position: static;
+    margin-bottom: 2px;
+  }
+
+  .echelle .modele blockquote {
+    padding: 14px 16px;
+  }
+
+  .offres > .bloc {
+    padding: 22px 20px;
+  }
+
+  /* L'icône à côté du titre : la carte perd un tiers de sa hauteur. */
+  .liens > .bloc:has(> .icone) {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    column-gap: 14px;
+  }
+
+  .liens .icone {
+    grid-row: 1 / 3;
+    margin: 0;
   }
 
   .accueil .entete {
@@ -3385,25 +3801,33 @@ p.encadre {
     display: none;
   }
 
-  /* Le trait relie les cartes empilées. */
-  .parcours,
   .schema {
     grid-template-columns: 1fr;
+    margin-bottom: 40px;
   }
 
-  .parcours > li:not(:last-child)::after,
-  .schema > li:not(:last-child)::after {
-    top: 100%;
-    left: 36px;
-    width: 0;
-    height: 28px;
+  .schema > li {
+    grid-template-columns: 58px 1fr;
+    column-gap: 16px;
+    padding: 0 0 24px;
+  }
+
+  .schema .icone {
+    grid-row: 1 / 3;
+    margin: 0;
+  }
+
+  .schema > li:not(:last-child)::before {
+    top: 58px;
+    bottom: 0;
+    left: 28px;
+    right: auto;
     border-top: 0;
     border-left: 2px solid var(--or);
   }
 
-  .schema > li:not(:last-child)::after {
-    left: 50%;
-    height: 19px;
+  .schema strong {
+    align-self: end;
   }
 }
 

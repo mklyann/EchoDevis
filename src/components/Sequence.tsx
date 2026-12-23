@@ -11,7 +11,7 @@ const EXEMPLE: Etape[] = [
 ];
 
 // Sans étapes : la frise de l'accueil, posée sur une échelle de jours.
-export default function Sequence({ etapes }: { etapes?: Etape[] }) {
+export default function Sequence({ etapes, legende = "Exemple fictif" }: { etapes?: Etape[]; legende?: string }) {
   return (
     <figure className={etapes ? "sequence" : "sequence semaine"}>
       <ol>
@@ -31,7 +31,7 @@ export default function Sequence({ etapes }: { etapes?: Etape[] }) {
           </li>
         ))}
       </ol>
-      <figcaption>Exemple fictif</figcaption>
+      {legende && <figcaption>{legende}</figcaption>}
     </figure>
   );
 }

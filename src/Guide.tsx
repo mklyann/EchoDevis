@@ -30,7 +30,6 @@ export default function Guide({ guide }: { guide: Donnees }) {
       chemin={`/guides/${guide.slug}`}
       fil={filGuides(guide)}
       clair
-      surtitre={guide.metier}
       icone={guide.slug as NomIcone}
       titre={guide.titre}
       phrase={guide.intro}
@@ -40,9 +39,11 @@ export default function Guide({ guide }: { guide: Donnees }) {
         </p>
       }
       visuel={
-        <div className="bloc">
+        <div className="moment">
           <h2>Quand relancer</h2>
-          <p className="encadre">{guide.resume}</p>
+          <p>
+            <strong>{guide.resume}</strong>
+          </p>
           <p>{guide.moment}</p>
         </div>
       }
@@ -54,17 +55,16 @@ export default function Guide({ guide }: { guide: Donnees }) {
         ["questions", "Questions fréquentes"],
       ]}
     >
-      <section className="pile">
+      <section className="echelle">
         <h2>Trois e-mails à copier</h2>
         <p>
           Comptez les jours à partir de l'envoi du devis, remplacez ce qui est entre crochets, et arrêtez dès que le client répond. Ajoutez une
           phrase pour qu'il puisse vous dire de ne plus lui écrire.
         </p>
         {guide.modeles.map(([objet, texte], i) => (
-          <article key={JOURS[i]} id={`modele-${i + 1}`} className="bloc modele">
-            <h3>
-              {`${JOURS[i]} : ${objet}`}
-            </h3>
+          <article key={JOURS[i]} id={`modele-${i + 1}`} className="modele">
+            <p className="jour">{JOURS[i]}</p>
+            <h3>{objet}</h3>
             <blockquote>{insecable(texte)}</blockquote>
             <button className="btn discret" aria-label={`Copier le message ${JOURS[i]}`} onClick={() => copier(JOURS[i], `${objet}\n\n${texte}`)}>
               Copier

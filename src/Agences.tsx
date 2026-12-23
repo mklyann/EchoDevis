@@ -44,7 +44,6 @@ export default function Agences() {
     <Page
       chemin="/agences"
       surtitre="Pour les agences"
-      icone="agence"
       titre="Revendez la relance de devis sous votre nom."
       phrase="Pour les agences qui travaillent avec des artisans. Vous gérez les relances de vos clients : le nom affiché, le logo et la couleur sont les leurs."
       actions={
@@ -58,7 +57,7 @@ export default function Agences() {
         <h2>Qui fait quoi</h2>
         <ol className="schema">
           {SCHEMA.map(([titre, texte, icone]) => (
-            <li key={titre} className="bloc">
+            <li key={titre}>
               <Icone nom={icone} />
               <strong>{titre}</strong>
               <span className="muted">{texte}</span>
@@ -80,11 +79,11 @@ export default function Agences() {
 
       <ApercuClient />
 
-      <section>
+      <section className="cote">
         <h2>À partir de 15 € par entreprise cliente et par mois</h2>
         <p>Tarif partenaire prévu après la phase de test. Le pilote est gratuit et sans engagement.</p>
-        <p className="encadre deux-tarifs">{DEUX_TARIFS}</p>
-        <div className="bloc">
+        <p className="deux-tarifs">{DEUX_TARIFS}</p>
+        <div className="inclus">
           <h3>Ce que le pilote comprend, et ce qu'il ne comprend pas encore</h3>
           <ul>
             <li>Votre agence a un seul compte et gère elle-même les devis et les relances de ses clients artisans.</li>
@@ -104,9 +103,9 @@ export default function Agences() {
           <h2>Demander un pilote</h2>
           <h3>Comment ça commence</h3>
           <ol className="parcours">
-            <li className="bloc">Vous envoyez votre demande. Nous répondons par e-mail sous 2 jours ouvrés, avec votre accès et une date pour en parler.</li>
-            <li className="bloc">Vous vous connectez à <a href="/app">votre espace</a>, puis « Ouvrir l'espace agence ». Il s'ouvre tout de suite.</li>
-            <li className="bloc">Vous créez chaque entreprise cliente avec son nom, son logo, sa couleur et son adresse de réponse, 5 au plus pendant le test.</li>
+            <li>Vous envoyez votre demande. Nous répondons par e-mail sous 2 jours ouvrés, avec votre accès et une date pour en parler.</li>
+            <li>Vous vous connectez à <a href="/app">votre espace</a>, puis « Ouvrir l'espace agence ». Il s'ouvre tout de suite.</li>
+            <li>Vous créez chaque entreprise cliente avec son nom, son logo, sa couleur et son adresse de réponse, 5 au plus pendant le test.</li>
           </ol>
           <p>Vous avez déjà un compte ? Le bouton est dans vos réglages, sans rien nous demander.</p>
         </div>

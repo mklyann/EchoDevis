@@ -2,7 +2,7 @@ import { PLAFOND_JOUR } from "./lib/relances";
 import { ReactNode } from "react";
 import Capture from "./components/Capture";
 import { ALire } from "./components/Cartes";
-import Icone, { NomIcone } from "./components/Icone";
+import Icone from "./components/Icone";
 import Page from "./components/Page";
 
 const INTEGRATIONS: [string, string, string][] = [
@@ -12,15 +12,14 @@ const INTEGRATIONS: [string, string, string][] = [
   ["Rédaction (API Claude)", "En place, côté serveur. Sans clé API, l'outil utilise ses propres modèles de message.", ""],
 ];
 
-const PARCOURS: [string, ReactNode, NomIcone][] = [
-  ["Dépôt", "Saisie à la main, import d'un devis en PDF ou d'un fichier CSV.", "depot"],
-  ["Lecture", "L'import PDF lit le texte du fichier, pas une photo ni un scan. L'artisan vérifie chaque information avant d'enregistrer.", "lecture"],
+const PARCOURS: [string, ReactNode][] = [
+  ["Dépôt", "Saisie à la main, import d'un devis en PDF ou d'un fichier CSV."],
+  ["Lecture", "L'import PDF lit le texte du fichier, pas une photo ni un scan. L'artisan vérifie chaque information avant d'enregistrer."],
   [
     "Relances",
     <>
       <a href="/guides">Trois relances</a> au maximum (J+1, J+3, J+7), puis le devis est classé.
     </>,
-    "courrier",
   ],
   [
     "Réponse",
@@ -28,7 +27,6 @@ const PARCOURS: [string, ReactNode, NomIcone][] = [
       La séquence s'arrête dès que l'artisan signale la réponse du client, quelle qu'elle soit, ou dès que{" "}
       <a href="/confiance#comment-le-client-arrete">le client se désinscrit</a>.
     </>,
-    "reponse",
   ],
   [
     "Signature",
@@ -36,7 +34,6 @@ const PARCOURS: [string, ReactNode, NomIcone][] = [
       <a href="/confiance#la-signature-en-ligne-encore-a-l-essai">La signature en ligne</a> est à l'essai : elle ne s'ouvre que pour un devis que
       l'entreprise s'adresse à elle-même.
     </>,
-    "signature",
   ],
 ];
 
@@ -45,8 +42,7 @@ export default function Fonctionnement() {
     <Page
       chemin="/fonctionnement"
       surtitre="Fonctionnement"
-      icone="courrier"
-      titre="Fonctionnement et données"
+      titre="Du devis envoyé à la réponse du client"
       phrase="Calendrier des relances, intégrations, données et limites actuelles d'ÉchoDevis, y compris ce que l'outil ne fait pas encore."
       visuel={<Capture nom="demo">La démo, avec des données fictives</Capture>}
       sommaire={[
@@ -60,9 +56,8 @@ export default function Fonctionnement() {
       <section>
         <h2 id="parcours">Le parcours d'un devis</h2>
         <ol className="parcours">
-          {PARCOURS.map(([titre, texte, icone]) => (
-            <li key={titre} className="bloc">
-              <Icone nom={icone} />
+          {PARCOURS.map(([titre, texte]) => (
+            <li key={titre}>
               <h3>{titre}</h3>
               <p>{texte}</p>
             </li>
@@ -71,7 +66,7 @@ export default function Fonctionnement() {
       </section>
 
       <section>
-        <article className="bloc" id="cadre-legal">
+        <article className="rubrique" id="cadre-legal">
           <Icone nom="bouclier" />
           <h2>Cadre légal</h2>
           <ul>
@@ -107,7 +102,7 @@ export default function Fonctionnement() {
             </tbody>
           </table>
         </div>
-        <article className="bloc" id="donnees">
+        <article className="rubrique" id="donnees">
           <Icone nom="donnees" />
           <h2>Données</h2>
           <p>
@@ -119,8 +114,8 @@ export default function Fonctionnement() {
         </article>
       </section>
 
-      <section>
-        <div className="limites" id="limites">
+      <section className="bande nuit">
+        <div className="rubrique" id="limites">
           <Icone nom="limite" />
           <h2>Limites actuelles</h2>
           <ul>

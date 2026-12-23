@@ -2,9 +2,8 @@ import { useEffect, useRef } from "react";
 import { todayIso } from "./lib/dates";
 import { genererDemo, ARTISAN_DEMO } from "./lib/demo";
 import { QUESTIONS } from "./lib/questions";
-import { statistiques } from "./lib/stats";
 import { desinscription, lienDesinscription, relanceModele } from "./lib/modeles";
-import { Rapport } from "./components/TableauDeBord";
+import Champ from "./components/Champ";
 import EnTete from "./components/EnTete";
 import CartesGuides from "./components/CartesGuides";
 import Faq from "./components/Faq";
@@ -16,7 +15,6 @@ import Sequence from "./components/Sequence";
 import affiche from "./captures/affiche.webp";
 
 const demo = genererDemo(todayIso());
-const s = statistiques(demo);
 const devis = demo.find((d) => d.statut === "en_attente") ?? demo[0];
 const exemple = relanceModele(devis, 1, ARTISAN_DEMO);
 
@@ -117,14 +115,7 @@ export default function Accueil() {
           </video>
         </section>
 
-        <section>
-          <h2>Ce que les relances rapportent</h2>
-          <Rapport s={s} />
-          <p className="muted petit">
-            {`Sur les ${s.total} devis fictifs de la démo : ${s.reponsesApresRelance} des ${s.reponses} réponses arrivent après au moins une relance. `}
-            Ce sont des données de démonstration, pas un résultat mesuré chez un client.
-          </p>
-        </section>
+        <Champ devis={demo} />
 
         <Preuves />
 
@@ -134,7 +125,7 @@ export default function Accueil() {
         </section>
 
         <section className="deux">
-          <div className="bloc">
+          <div>
             <h2>Vous gardez la main</h2>
             <p>
               Par défaut, vous validez chaque relance : le message complet s'affiche, vous le modifiez, et votre client ne reçoit rien sans votre clic. L'envoi
@@ -144,7 +135,7 @@ export default function Accueil() {
               <a href="/demo">Valider une relance dans la démo</a>
             </p>
           </div>
-          <div className="bloc">
+          <div>
             <h2>Vous êtes une agence ?</h2>
             <p>Proposez la relance de devis à vos clients artisans, avec leur nom, leur logo et leur couleur, à votre prix.</p>
             <p>

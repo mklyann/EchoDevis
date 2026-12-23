@@ -17,7 +17,9 @@ import Logo from "./components/Logo";
 import LogoClient from "./components/LogoClient";
 import { verifierAdresse } from "./lib/logo";
 import { SITE } from "./lib/site";
+import EnTete from "./components/EnTete";
 import PiedDePage from "./components/PiedDePage";
+import { connecte } from "./lib/session";
 
 // Lu avant que Supabase ne nettoie l'adresse. Après le # : notre jeton et l'adresse e-mail, ou l'erreur d'un lien envoyé par Supabase.
 const LIEN = new URLSearchParams(location.hash.slice(1));
@@ -54,6 +56,17 @@ export default function Espace() {
 }
 
 function Cadre({ children, entreprise }: { children: React.ReactNode; entreprise?: Entreprise }) {
+  // Sans session, c'est encore une page du site : même en-tête.
+  if (!connecte())
+    return (
+      <div className="app accueil vitrine">
+        <EnTete chemin="/app" />
+        <main id="contenu" tabIndex={-1} className="connexion espace">
+          <div className="bloc">{children}</div>
+        </main>
+        <PiedDePage />
+      </div>
+    );
   return (
     <div className="app etroit espace">
       <LogoClient url={entreprise?.logo_url} sinon={<Logo />} />

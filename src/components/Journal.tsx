@@ -5,7 +5,8 @@ import { COLONNES, journal, journalCsv, ligne } from "../lib/journal";
 import { correspond } from "../lib/recherche";
 import Recherche from "./Recherche";
 
-const PAGE = 30;
+// Lignes affichées à la fois, ici et dans la liste des devis.
+export const PAGE = 30;
 
 type Props = { devis: Devis[]; alertesTest?: AlerteEnvoyee[]; recherche: string; onRecherche: (recherche: string) => void };
 
@@ -60,8 +61,8 @@ export default function Journal({ devis, alertesTest, recherche, onRecherche }: 
         </table>
       )}
       {entrees.length > nombre && (
-        <button className="btn discret" onClick={() => setNombre(nombre + PAGE)}>
-          Afficher la suite ({entrees.length - nombre})
+        <button className="btn discret suite" onClick={() => setNombre(nombre + PAGE)}>
+          {`Afficher la suite (${entrees.length - nombre})`}
         </button>
       )}
     </section>

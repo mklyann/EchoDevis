@@ -3,7 +3,6 @@ import { ALire } from "./components/Cartes";
 import Faq from "./components/Faq";
 import Page from "./components/Page";
 import Limites from "./components/Limites";
-import Preuves from "./components/Preuves";
 import { CONTACT, DEMANDE_ACCES } from "./lib/contact";
 import { DEUX_TARIFS, QUESTIONS } from "./lib/questions";
 import { PLAFOND_JOUR } from "./lib/relances";
@@ -25,73 +24,56 @@ export default function Tarifs() {
     <Page
       chemin="/tarifs"
       surtitre="Tarifs"
-      icone="prix"
       titre={<>Gratuit pendant le test, puis 19&nbsp;€ par mois.</>}
       phrase="Un seul prix par entreprise, sans engagement. Rien ne sera facturé sans votre accord."
-      actions={
-        <a className="btn clair" href={DEMANDE_ACCES}>
-          Demander un accès
-        </a>
-      }
     >
       <section>
-        <div className="cartes offres">
-          <article className="bloc">
-            <h2>Phase de test</h2>
-            <p className="montant">
-              Gratuit <small>puis 19&nbsp;€ par mois</small>
-            </p>
-            <p>Rien n'est facturé sans votre accord, et vous pouvez arrêter et supprimer votre compte.</p>
-            <ul className="coches encadre">
+        <div className="offres">
+          <article className="bloc principale">
+            <h2>Pour un artisan</h2>
+            <ol className="prix">
+              <li>
+                Pendant le test <strong>Gratuit</strong>
+              </li>
+              <li>
+                Ensuite <strong>19&nbsp;€</strong> par mois, sans engagement
+              </li>
+            </ol>
+            <ul className="coches">
               <li>Tout l'outil est compris</li>
               <li>{`${PLAFOND_JOUR} e-mails de relance par jour`}</li>
-              <li>Vous êtes prévenu avant la fin</li>
-              <li>Sans engagement</li>
-            </ul>
-            <a className="btn discret" href="/demo">
-              Essayer la démo
-            </a>
-          </article>
-          <article className="bloc principale">
-            <p className="badge">Gratuit pendant le test</p>
-            <h2>ÉchoDevis</h2>
-            <p className="montant">
-              19&nbsp;€ <small>par mois, après le test</small>
-            </p>
-            <p>Un seul prix par entreprise, sans engagement.</p>
-            <ul className="coches encadre">
               <li>Envoi validé ou automatique</li>
               <li>Import PDF et CSV</li>
-              <li>Journal</li>
-              <li>Désinscription</li>
+              <li>Journal et désinscription</li>
+              <li>Vous êtes prévenu avant la fin</li>
             </ul>
+            <p>Rien n'est facturé sans votre accord, et vous pouvez arrêter et supprimer votre compte.</p>
             <a className="btn" href={DEMANDE_ACCES}>
               Demander un accès
             </a>
           </article>
           <article className="bloc">
-            <h2>Pour les agences</h2>
-            <p className="montant">
-              <small>À partir de</small> 15&nbsp;€ <small>par entreprise cliente et par mois</small>
-            </p>
-            <p>Tarif partenaire prévu après la phase de test. Le pilote est gratuit et sans engagement.</p>
-            <ul className="coches encadre">
+            <h2>Pour une agence</h2>
+            <ol className="prix">
+              <li>
+                Pendant le pilote <strong>Gratuit</strong>
+              </li>
+              <li>
+                Ensuite, à partir de <strong>15&nbsp;€</strong> par entreprise cliente et par mois
+              </li>
+            </ol>
+            <ul className="coches">
               <li>Un compte pour l'agence</li>
               <li>5 entreprises au plus en test</li>
               <li>Leur nom, logo et couleur</li>
-              <li>Pilote sans facturation</li>
             </ul>
+            <p>Le pilote est gratuit et sans engagement.</p>
             <a className="btn discret" href="/agences">
               Voir l'offre pour les agences
             </a>
           </article>
         </div>
-        <p className="encadre deux-tarifs">{DEUX_TARIFS}</p>
-      </section>
-
-      <section>
-        <h2>Ce qu'il faut savoir avant de commencer</h2>
-        <Limites />
+        <p className="deux-tarifs">{DEUX_TARIFS}</p>
       </section>
 
       <section>
@@ -132,7 +114,10 @@ export default function Tarifs() {
         </ul>
       </section>
 
-      <Preuves />
+      <section>
+        <h2>Ce qu'il faut savoir avant de commencer</h2>
+        <Limites />
+      </section>
 
       <Faq questions={QUESTIONS} />
 

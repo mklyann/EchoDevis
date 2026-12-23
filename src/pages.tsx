@@ -33,7 +33,7 @@ export const PAGES: Record<string, Page> = {
     faq: QUESTIONS,
   },
   "/agences": {
-    titre: "Relance de devis en marque blanche pour agences, ÉchoDevis",
+    titre: "Relance de devis à revendre, pour les agences, ÉchoDevis",
     description: "Proposez la relance de devis à vos clients artisans, avec leur nom et leur logo, à votre prix. À partir de 15 € par client et par mois, pilote gratuit.",
     page: <Agences />,
   },

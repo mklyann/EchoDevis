@@ -3,7 +3,7 @@ import { nomClient, nomPropre } from "./format.js";
 import { SIGNATURE_EN_TEST, formatHeure } from "./signature.js";
 import { CALENDRIER, cleClient, clientsDesinscrits } from "./relances.js";
 
-export type Entree = { cle: string; type: "envoi" | "echec" | "arret" | "signature" | "alerte" | "suppression"; date?: string; heure?: string; titre: string; detail: string; mode?: "automatique" | "manuelle"; devis?: Devis };
+export type Entree = { cle: string; type: "envoi" | "echec" | "arret" | "desinscription" | "signature" | "alerte" | "suppression"; date?: string; heure?: string; titre: string; detail: string; mode?: "automatique" | "manuelle"; devis?: Devis };
 
 // Pourquoi plus rien ne part pour ce devis, hors réponse du client.
 export function arret(d: Devis, desinscrits: Set<string>) {
@@ -23,6 +23,15 @@ const quand = (jour?: string, instant?: string | null) => (instant ? { date: jou
 // Pour un jour choisi ou rétabli par l'artisan : l'heure ne compte que si elle tombe ce jour-là.
 const ceJour = (jour?: string, instant?: string | null) => (instant && jourParis(instant) === jour ? quand(jour, instant) : { date: jour });
 
+// Sans date enregistrée, l'alerte envoyée dans la foulée fait foi.
+export const dateDesinscription = (d: Devis) => d.desinscritA ?? d.alertes?.filter((a) => a.type === "desinscription").map((a) => a.date).sort().at(-1);
+const quandDesinscrit = (d: Devis) => {
+  const instant = dateDesinscription(d);
+  if (instant) return quand(undefined, instant);
+  // Après une réponse, la date d'arrêt est celle de la réponse : mieux vaut une date non connue qu'une date fausse.
+  return aRepondu(d.statut) || d.statut === "perdu" ? {} : quand(d.arreteLe, d.arreteA);
+};
+
 const versAlerte = (a: AlerteEnvoyee, cle: string, devis?: Devis): Entree => ({
   cle,
   type: "alerte",
@@ -32,15 +41,15 @@ const versAlerte = (a: AlerteEnvoyee, cle: string, devis?: Devis): Entree => ({
   devis,
 });
 
-// Au même instant, la conséquence passe au-dessus de sa cause : l'alerte, la signature, puis l'arrêt.
-const RANG = ["envoi", "echec", "arret", "signature", "alerte", "suppression"];
+// Au même instant, la conséquence passe au-dessus de sa cause : l'alerte, la signature ou la désinscription, puis l'arrêt.
+const RANG = ["envoi", "echec", "arret", "desinscription", "signature", "alerte", "suppression"];
 const recentDAbord = (a: Entree, b: Entree) =>
   (b.date ?? "").localeCompare(a.date ?? "") || (Date.parse(b.heure ?? "") || 0) - (Date.parse(a.heure ?? "") || 0) || RANG.indexOf(b.type) - RANG.indexOf(a.type);
 
 // Tout ce qui est parti, n'a pas pu partir ou ne partira plus, du plus récent au plus ancien.
 export function journal(list: Devis[], alertesTest: AlerteEnvoyee[] = []): Entree[] {
   const desinscrits = clientsDesinscrits(list);
-  const refus = new Map(list.filter((d) => d.desinscritTout).map((d) => [cleClient(d), quand(d.arreteLe, d.arreteA)]));
+  const refus = new Map(list.filter((d) => d.desinscritTout).map((d) => [cleClient(d), quandDesinscrit(d)]));
   return list
     .flatMap((devis) => {
       const { id, statut, relances, dateReponse, arreteLe, arreteA, echecLe, echecA, echecRaison, supprimeLe, supprimeA, creeA, dateEnvoi, signature, alertes = [] } = devis;
@@ -60,6 +69,15 @@ export function journal(list: Devis[], alertesTest: AlerteEnvoyee[] = []): Entre
           ...quand(echecLe, echecA),
           titre: "Relance non envoyée",
           detail: `${echecRaison ?? "L'envoi a échoué."} Le client n'a rien reçu, la relance reste à faire.`,
+          devis,
+        });
+      if (devis.desinscrit)
+        entrees.push({
+          cle: `${id}-desinscription`,
+          type: "desinscription",
+          ...quandDesinscrit(devis),
+          titre: "Client désinscrit",
+          detail: devis.desinscritTout ? "Le client ne veut plus aucune relance de votre entreprise." : "Le client ne veut plus de relance pour ce devis.",
           devis,
         });
       if (signature) {
@@ -103,7 +121,7 @@ export function journal(list: Devis[], alertesTest: AlerteEnvoyee[] = []): Entre
     .sort(recentDAbord);
 }
 
-const STATUTS_JOURNAL = { envoi: "Envoyée", echec: "Non envoyée", arret: "Relances arrêtées", signature: "Devis signé", alerte: "Alerte", suppression: "Devis supprimé" };
+const STATUTS_JOURNAL = { envoi: "Envoyée", echec: "Non envoyée", arret: "Relances arrêtées", desinscription: "Client désinscrit", signature: "Devis signé", alerte: "Alerte", suppression: "Devis supprimé" };
 
 export const dateHeure = ({ date, heure }: Pick<Entree, "date" | "heure">) =>
   heure ? new Date(heure).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Paris" }) : (date?.split("-").reverse().join("/") ?? "");

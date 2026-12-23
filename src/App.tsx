@@ -169,6 +169,7 @@ export default function App({ store, artisan, entete, actions, depart, children 
             onEnvoi={envoyer}
           />
         )}
+        {vue === "tableau" && presents.some(estEssai) && <p className="muted">Les devis d'essai ne comptent pas dans ces chiffres, même signés.</p>}
         {vue === "tableau" && <TableauDeBord devis={presents.filter((d) => !estEssai(d))} />}
         {vue === "journal" && <Journal devis={store.devis} alertesTest={store.alertesTest} recherche={recherche} onRecherche={setRecherche} />}
         {vue === "devis" && (

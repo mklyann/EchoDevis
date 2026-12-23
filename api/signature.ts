@@ -66,12 +66,13 @@ const signer = (id: string, devis: Ligne, empreinte: string, erreur?: string): E
   etape: "signer", numero: devis.numero, travaux: travauxPropre(devis.travaux), montant: euros(Number(devis.montant)), lienPdf: lienPdf(id), empreinte, test: SIGNATURE_EN_TEST, erreur,
 });
 
-// Le PDF avec la mention de signature sous chaque page. Un PDF protégé ne se modifie pas : on donne alors l'original.
+// Le PDF avec la mention de signature en haut de chaque page, jamais l'original à sa place.
 const pdfSigne = (contenu: string, s: NonNullable<Ligne["signatures"]>) =>
   tamponner(contenu, [
-    `Bon pour accord. Signé par ${nomPropre(s.signataire)}, le ${formatHeure(s.signe_le)}${SIGNATURE_EN_TEST ? ". Essai, sans valeur." : ""}`,
-    `Signature électronique simple. Empreinte SHA-256 du PDF d'origine : ${s.empreinte}`,
-  ]).then(Buffer.from, (erreur) => (console.error(erreur), Buffer.from(contenu, "base64")));
+    `Bon pour accord. Signé par ${nomPropre(s.signataire)} le ${formatHeure(s.signe_le)}`,
+    `Devis ${s.numero}. Signature électronique simple.${SIGNATURE_EN_TEST ? " Essai, sans valeur." : ""}`,
+    `Empreinte SHA-256 du PDF d'origine : ${s.empreinte}`,
+  ]).then(Buffer.from);
 
 // Ouvrir la page ou le PDF ne signe rien : les antivirus de messagerie ouvrent les liens tout seuls.
 export async function GET(request: Request) {

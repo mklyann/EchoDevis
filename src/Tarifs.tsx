@@ -92,7 +92,7 @@ export default function Tarifs() {
       <section>
         <h2>Vous gérez plusieurs artisans ?</h2>
         <p>
-          <a href="/agences">Voir l'offre en marque blanche pour les agences</a>, ou lire les{" "}
+          <a href="/agences">Voir l'offre pour les agences</a>, ou lire les{" "}
           <a href="/guides">guides de relance par métier</a>.
         </p>
       </section>

@@ -1,5 +1,3 @@
-import { CONTACT } from "./contact.js";
-
 // Ce que voit le client de l'artisan, aux couleurs de l'entreprise : l'e-mail de relance et la page de désinscription.
 export type Marque = { nom: string; couleur: string; logoUrl?: string | null };
 
@@ -51,7 +49,7 @@ function contenuArret(marque: Marque, e: EtapeArret) {
   if (e.etape === "message") return `<p>${echapper(e.texte)}</p>`;
   if (e.etape === "invalide")
     return `<h1>Ce lien n'est pas valide</h1><p>Il est peut-être incomplet : certaines messageries coupent les adresses longues. Rien n'a été modifié.</p>
-<p>Rouvrez l'e-mail et utilisez le lien « Se désinscrire ». S'il ne fonctionne toujours pas, répondez à cet e-mail pour demander l'arrêt : votre réponse arrive directement à l'entreprise. Vous pouvez aussi nous écrire à <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>`;
+<p>Rouvrez l'e-mail et utilisez le lien « Se désinscrire ». S'il ne fonctionne toujours pas, répondez à cet e-mail pour demander l'arrêt : votre réponse arrive directement à l'entreprise.</p>`;
   const numero = echapper(e.numero);
   if (e.etape === "devis") return `<h1>Relances arrêtées pour ce devis</h1><p>Vous ne recevrez plus de relance au sujet du devis ${numero}. Vos autres devis chez ${nom} ne sont pas concernés.</p>`;
   if (e.etape === "tout") return `<h1>Toutes les relances sont arrêtées</h1><p>Vous ne recevrez plus aucune relance de ${nom}, pour le devis ${numero} comme pour tous vos autres devis.</p>`;

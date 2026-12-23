@@ -19,11 +19,13 @@ export const desinscription = (devisId: string) => `Ne plus recevoir de relance 
 const SIGNER = "Lire et signer votre devis en ligne : ";
 export const lienSignature = (devisId: string) => `${SITE}/api/signature?d=${devisId}`;
 
+export const sansLiens = (texte: string, id: string) =>
+  texte.split("\n").filter((l) => !l.includes(`desinscription?d=${id}`) && !l.includes(`signature?d=${id}`)).join("\n").trimEnd();
+
 // Les liens sont à nous : on retire ceux du message, modifiés ou non, puis on remet les bons à la fin.
 export function avecLiens(texte: string, devis: Pick<Devis, "id" | "signable">) {
-  const lignes = texte.split("\n").filter((l) => !l.includes(`desinscription?d=${devis.id}`) && !l.includes(`signature?d=${devis.id}`));
   const signer = devis.signable ? [`${SIGNER}${lienSignature(devis.id)}`, ""] : [];
-  return [lignes.join("\n").trimEnd(), "", ...signer, desinscription(devis.id)].join("\n");
+  return [sansLiens(texte, devis.id), "", ...signer, desinscription(devis.id)].join("\n");
 }
 
 export function relanceModele(devis: Devis, numero: number, artisan: Artisan): Brouillon {

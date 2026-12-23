@@ -22,6 +22,7 @@ export default function Journal({ devis, alertesTest, recherche, onRecherche }: 
           <option value="tous">Tout le journal</option>
           <option value="envoi">Relances envoyées</option>
           <option value="arret">Relances arrêtées</option>
+          <option value="desinscription">Désinscriptions</option>
           <option value="signature">Devis signés</option>
           <option value="echec">Envois en échec</option>
           <option value="alerte">Alertes reçues</option>

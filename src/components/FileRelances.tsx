@@ -2,9 +2,9 @@ import { useState } from "react";
 import { Artisan, Brouillon, Devis, Relance, Statut } from "../lib/types";
 import { Action, Echeance, PLAFOND_JOUR, departAutomatique } from "../lib/relances";
 import type { Message } from "../App";
-import { formatDate } from "../lib/dates";
+import { addDays, formatDate } from "../lib/dates";
 import { formatEuros, nomClient, pluriel, villePropre } from "../lib/format";
-import { estDemo, lienDesinscription, mailto } from "../lib/modeles";
+import { avecLiens, estDemo, lienDesinscription, mailto, sansLiens } from "../lib/modeles";
 import { redigerRelance } from "../lib/redaction";
 import { correspond } from "../lib/recherche";
 import { useConfirmation } from "./Confirmation";
@@ -42,7 +42,7 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
     for (const { devis, action } of items) {
       if (action.type !== "relance" || devis.id in brouillons) continue;
       setBrouillons((all) => ({ ...all, [devis.id]: null }));
-      redigerRelance(devis, action.numero, artisan).then((b) => setBrouillons((all) => ({ ...all, [devis.id]: b })));
+      redigerRelance(devis, action.numero, artisan).then((b) => setBrouillons((all) => ({ ...all, [devis.id]: { ...b, texte: sansLiens(b.texte, devis.id) } })));
     }
   }
 
@@ -58,8 +58,8 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
 
   const oublier = (id: string) => setBrouillons(({ [id]: _, ...reste }) => reste);
 
-  function envoyee(devis: Devis, b: Brouillon) {
-    onRelance(devis.id, { date: today, objet: b.objet, texte: b.texte });
+  function envoyee(devis: Devis, message: Message) {
+    onRelance(devis.id, { date: today, ...message });
     oublier(devis.id);
   }
 
@@ -112,6 +112,8 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
       <ul className="file">
         {file.map(({ devis, action }) => {
           const b = brouillons[devis.id];
+          // Le brouillon affiché n'a pas de lien : ils s'ajoutent à ce qui est vraiment envoyé ou copié.
+          const message = b && { objet: b.objet, texte: avecLiens(b.texte, devis) };
           return (
             <li key={devis.id} className="carte">
               <div className="carte-tete">
@@ -131,7 +133,7 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
                     <>
                       Relance {action.numero}/3
                       {complet && <span className="retard">Reportée à demain</span>}
-                      {action.retard > 0 && <span className="retard">{action.retard} j de retard</span>}
+                      {action.retard > 0 && <span className="retard">Prévue le {formatDate(addDays(today, -action.retard))}, {action.retard} j de retard</span>}
                     </>
                   ) : (
                     <>Sans réponse depuis {action.jours} j</>
@@ -139,7 +141,7 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
                 </div>
               </div>
 
-              {b && (
+              {b && message && (
                 <div className="brouillon">
                   <p>
                     À {devis.client.email}.{" "}
@@ -154,6 +156,9 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
                     Message
                     <textarea rows={15} value={b.texte} onChange={(e) => modifier(devis.id, "texte", e.target.value)} />
                   </label>
+                  <p className="petit">
+                    Lien de désinscription ajouté à la fin du message, à l'envoi. Il fonctionne dans l'e-mail que reçoit le client, pas dans cet aperçu.
+                  </p>
                   <p className="muted petit">
                     {b.source === "claude" ? "Rédigé par Claude. " : "Modèle de relance. "}
                     {estDemo(devis.id) && (
@@ -169,10 +174,10 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
                   )}
                   <p className="petit autrement">
                     Pour l'envoyer vous-même :{" "}
-                    <button className="lien" onClick={() => copier(devis.id, b.texte)} aria-live="polite">
+                    <button className="lien" onClick={() => copier(devis.id, message.texte)} aria-live="polite">
                       {copie?.id !== devis.id ? "Copier le message" : copie.ok ? "Copié" : "Copie impossible"}
                     </button>{" "}
-                    <a href={mailto(devis, b)}>Ouvrir dans la messagerie</a>
+                    <a href={mailto(devis, message)}>Ouvrir dans la messagerie</a>
                   </p>
                 </div>
               )}
@@ -194,12 +199,12 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
                   <button className="btn" onClick={() => onStatut(devis.id, "perdu")}>
                     Classer sans suite
                   </button>
-                ) : b ? (
+                ) : message ? (
                   <>
-                    <button className="btn discret" disabled={!!envoi} onClick={() => envoyee(devis, b)}>
+                    <button className="btn discret" disabled={!!envoi} onClick={() => envoyee(devis, message)}>
                       Marquer comme envoyée
                     </button>
-                    <button className="btn" disabled={!!envoi || complet} onClick={() => envoyer(devis.id, { objet: b.objet, texte: b.texte })}>
+                    <button className="btn" disabled={!!envoi || complet} onClick={() => envoyer(devis.id, message)}>
                       {envoi === devis.id ? "Envoi..." : "Valider et envoyer"}
                     </button>
                   </>

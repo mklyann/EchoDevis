@@ -19,6 +19,7 @@ export type LigneDevis = {
   consentement: boolean;
   desinscrit: boolean;
   desinscrit_tout?: boolean;
+  desinscrit_a?: string | null;
   ne_pas_relancer?: boolean;
   arrete_le?: string | null;
   arrete_a?: string | null;
@@ -55,6 +56,7 @@ export function versDevis(l: LigneDevis): Devis {
     consentement: l.consentement,
     desinscrit: l.desinscrit,
     desinscritTout: l.desinscrit_tout,
+    desinscritA: l.desinscrit_a ?? undefined,
     nePasRelancer: l.ne_pas_relancer,
     arreteLe: l.arrete_le ?? undefined,
     arreteA: l.arrete_a ?? undefined,

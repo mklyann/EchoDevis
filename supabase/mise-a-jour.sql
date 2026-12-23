@@ -3,6 +3,7 @@ alter table devis drop constraint if exists devis_statut_check;
 alter table devis add constraint devis_statut_check check (statut in ('en_attente', 'repondu', 'accepte', 'refuse', 'perdu'));
 alter table devis add column if not exists ne_pas_relancer boolean not null default false;
 alter table devis add column if not exists desinscrit_tout boolean not null default false;
+alter table devis add column if not exists desinscrit_a timestamptz;
 alter table devis add column if not exists arrete_le date;
 alter table devis alter column arrete_le set default current_date;
 alter table devis add column if not exists echec_le date;
@@ -23,6 +24,10 @@ create or replace function noter_arret() returns trigger language plpgsql set se
 begin
   new.arrete_le := current_date;
   new.arrete_a := now();
+  -- Gardée à part : une signature remplace arrete_a, pas la date de la désinscription.
+  if (new.desinscrit and not old.desinscrit) or (new.desinscrit_tout and not old.desinscrit_tout) then
+    new.desinscrit_a := now();
+  end if;
   return new;
 end $$;
 

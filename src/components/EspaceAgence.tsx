@@ -49,7 +49,7 @@ export default function EspaceAgence({ db, agence, entreprises, onOuvrir, onCree
         <div>
           <Logo lien={false} />
           <h1>{agence.nom}</h1>
-          <p className="muted">Vos entreprises clientes, chacune sous sa propre marque.</p>
+          <p className="muted">Vos entreprises clientes, chacune avec son nom, son logo et sa couleur.</p>
         </div>
         <div className="actions">
           <button className="btn" disabled={complet} onClick={onCreer}>
@@ -78,7 +78,7 @@ export default function EspaceAgence({ db, agence, entreprises, onOuvrir, onCree
               <th>À relancer aujourd'hui</th>
               <th>Envois du jour</th>
               <th>Relances envoyées en tout</th>
-              <th>Réponses</th>
+              <th>Réponses, hors essais</th>
               <th></th>
             </tr>
           </thead>
@@ -95,7 +95,7 @@ export default function EspaceAgence({ db, agence, entreprises, onOuvrir, onCree
                   <td data-label="À relancer aujourd'hui">{b?.aRelancer ?? "..."}</td>
                   <td data-label="Envois du jour">{b ? `${b.aujourdhui} sur ${PLAFOND_JOUR}` : "..."}</td>
                   <td data-label="Relances envoyées en tout">{b?.envoyees ?? "..."}</td>
-                  <td data-label="Réponses">{b ? `${b.reponses} sur ${b.devis} devis` : "..."}</td>
+                  <td data-label="Réponses, hors essais">{b ? `${b.reponses} sur ${b.devis} devis` : "..."}</td>
                   <td>
                     <button className="btn discret" aria-label={`Ouvrir ${e.nom}`} onClick={() => onOuvrir(e.id)}>
                       Ouvrir

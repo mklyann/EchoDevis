@@ -3,7 +3,7 @@ import { Devis, Reglages, STATUT_LABELS, STATUTS, Statut } from "../lib/types";
 import { formatDate } from "../lib/dates";
 import { formatEuros, nomClient, nomPropre, pluriel, villePropre } from "../lib/format";
 import { Echeance, cleClient, clientsDesinscrits } from "../lib/relances";
-import { arret } from "../lib/journal";
+import { arret, dateDesinscription } from "../lib/journal";
 import { lienSignature } from "../lib/modeles";
 import { verifierPdf } from "../lib/lirePdf";
 import { correspond } from "../lib/recherche";
@@ -139,6 +139,9 @@ export default function ListeDevis({ devis, echeances, today, recherche, onReche
                     {d.signature ? options.filter((o) => o.key !== "en_attente") : options}
                   </select>
                   {d.signature && <div className="petit muted">Signé en ligne par {nomPropre(d.signature.signataire)}</div>}
+                  {d.signature && d.desinscrit && dateDesinscription(d) && (
+                    <div className="petit muted">Désinscrit {Date.parse(dateDesinscription(d)!) < Date.parse(d.signature.signeLe) ? "avant" : "après"} la signature</div>
+                  )}
                 </td>
                 <td data-label="">
                   <div className="courantes">{courantes(d)}</div>

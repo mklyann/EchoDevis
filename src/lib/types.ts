@@ -36,6 +36,7 @@ export type Devis = {
   consentement?: boolean;
   desinscrit?: boolean;
   desinscritTout?: boolean;
+  desinscritA?: string;
   nePasRelancer?: boolean;
   // Dernier changement qui arrête ou reprend les relances, et dernier envoi automatique qui a échoué.
   arreteLe?: string;

@@ -58,7 +58,7 @@ it("demande un nom et l'accord, puis prévient l'artisan et envoie la copie une 
   etat.resultat = "deja";
   await signer({ signataire: "Léa Roux", accord: "oui", empreinte: "abc" });
   expect(alerter).toHaveBeenCalledTimes(1);
-  expect(envoyerCourriel.mock.calls).toMatchObject([[{ a: "moi@exemple.fr", pdf: { contenu: "JVBERi0=" } }]]);
+  expect(envoyerCourriel.mock.calls).toMatchObject([[{ a: "moi@exemple.fr", pdf: { contenu: expect.stringMatching(/^JVBERi0/) } }]]);
 });
 
 it("refuse un PDF remplacé et un devis fermé", async () => {

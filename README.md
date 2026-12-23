@@ -35,7 +35,7 @@ React et TypeScript pour l'interface, Supabase (PostgreSQL) pour les données et
 - La signature et le passage du devis en « accepté » se font dans une seule transaction. Ensuite, la base refuse de modifier le devis, son PDF ou la preuve.
 - Un devis sans l'accord du client n'est jamais relancé. L'adresse e-mail du client n'est jamais transmise à Claude.
 
-Les 91 tests Vitest portent surtout sur ce qui ferait du tort à un client : calendrier des relances, consentement, désinscription, signature, import, paiement.
+Les 110 tests Vitest portent surtout sur ce qui ferait du tort à un client : calendrier des relances, consentement, désinscription, signature, import, paiement.
 
 ## Où en est le projet
 

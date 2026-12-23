@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { relanceModele } from "./modeles.js";
+import { avecLiens, relanceModele, sansLiens } from "./modeles.js";
 import { ARTISAN_DEMO } from "./demo.js";
 import { Devis } from "./types.js";
 
@@ -32,4 +32,10 @@ it("change de message selon le numéro de relance", () => {
 
 it("envoie les devis de la démo vers la page de désinscription de la démo", () => {
   expect(relanceModele({ ...devis, id: "demo-3" }, 1, ARTISAN_DEMO).texte).toMatch(/\/demo\/desinscription\?d=demo-3$/);
+});
+
+it("montre un brouillon sans lien, et remet les liens dans le message envoyé", () => {
+  const { texte } = relanceModele({ ...devis, signable: true }, 1, ARTISAN_DEMO);
+  expect(sansLiens(texte, devis.id)).not.toContain("http");
+  expect(avecLiens(sansLiens(texte, devis.id), { ...devis, signable: true })).toBe(texte);
 });

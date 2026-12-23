@@ -34,6 +34,7 @@ create table devis (
   desinscrit boolean not null default false,
   -- Le client a arrêté toutes les relances de l'entreprise, devis futurs compris.
   desinscrit_tout boolean not null default false,
+  desinscrit_a timestamptz,
   ne_pas_relancer boolean not null default false,
   -- Pour le journal : dernier arrêt ou reprise des relances, dernier envoi automatique refusé, suppression par l'artisan.
   arrete_le date default current_date,
@@ -86,6 +87,10 @@ create or replace function noter_arret() returns trigger language plpgsql set se
 begin
   new.arrete_le := current_date;
   new.arrete_a := now();
+  -- Gardée à part : une signature remplace arrete_a, pas la date de la désinscription.
+  if (new.desinscrit and not old.desinscrit) or (new.desinscrit_tout and not old.desinscrit_tout) then
+    new.desinscrit_a := now();
+  end if;
   return new;
 end $$;
 

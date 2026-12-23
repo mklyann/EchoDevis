@@ -32,7 +32,7 @@ it("donne une raison à chaque devis qui ne sera plus relancé, et à eux seuls"
 it("garde la trace d'un devis supprimé, sans le relancer ni oublier un refus", () => {
   const supprime = devis({ id: "a", relances: [r("2026-03-02", true)], desinscrit: true, desinscritTout: true, arreteLe: "2026-03-04", supprimeLe: "2026-03-05" });
   const suivant = devis({ id: "b", client: supprime.client });
-  expect(journal([supprime]).map((e) => e.titre)).toEqual(["Devis supprimé", "Relances arrêtées", "Relance 1 sur 3 envoyée (automatique)"]);
+  expect(journal([supprime]).map((e) => e.titre)).toEqual(["Devis supprimé", "Client désinscrit", "Relances arrêtées", "Relance 1 sur 3 envoyée (automatique)"]);
   expect(journal([{ ...supprime, desinscrit: false, desinscritTout: false }])[0]).toMatchObject({ date: "2026-03-05", type: "suppression" });
   expect(journal([devis({ supprimeLe: "2026-03-05" })])).toMatchObject([{ type: "suppression", detail: "Aucune relance n'avait été envoyée." }]);
   expect(echeances([supprime, suivant], today)).toEqual([]);
@@ -91,7 +91,7 @@ it("suit l'heure exacte le même jour, sans exception, et date chaque ligne", ()
 it("date le refus de tout au jour du refus sur chaque devis du client", () => {
   const vise = devis({ id: "a", desinscrit: true, desinscritTout: true, arreteLe: "2026-03-08" });
   const lignes = journal([vise, devis({ id: "b", client: vise.client, arreteLe: "2026-03-01" }), devis({ id: "c", client: vise.client, arreteLe: "2026-03-09" })]);
-  expect(lignes.map((e) => [e.devis?.id, e.date])).toEqual([["c", "2026-03-09"], ["a", "2026-03-08"], ["b", "2026-03-08"]]);
+  expect(lignes.map((e) => [e.devis?.id, e.date])).toEqual([["c", "2026-03-09"], ["a", "2026-03-08"], ["a", "2026-03-08"], ["b", "2026-03-08"]]);
 });
 
 it("exporte chaque ligne du journal, dans le même ordre, avec ses sept colonnes", () => {
@@ -118,4 +118,17 @@ it("exporte chaque ligne du journal, dans le même ordre, avec ses sept colonnes
     ["18/12/2026", "Léa Roux", "c@exemple.fr", "D-3", "", "Non envoyée", "Adresse refusée. Le client n'a rien reçu, la relance reste à faire. (devis supprimé)"],
     ["17/12/2026 10:00", "", "", "", "", "Alerte", "Alerte envoyée : test. E-mail envoyé à votre adresse de connexion."],
   ]);
+});
+
+it("garde la désinscription et la signature, chacune à sa date, dans le journal et le CSV", () => {
+  const signe = devis({
+    numero: "D-1", desinscrit: true, statut: "accepte", dateReponse: "2026-12-23", arreteA: "2026-12-23T01:50:00Z",
+    signature: { signataire: "Léa Roux", signeLe: "2026-12-23T01:50:00Z", ip: "", empreinte: "a1" },
+  });
+  const lignes = (d: Devis) => journalCsv(journal([d])).split("\r\n").slice(1).map((l) => l.slice(1, -1).split('";"')).map((c) => [c[0], c[5]]);
+  const signature = [["23/12/2026 02:50", "Devis signé"], ["23/12/2026 02:50", "Relances arrêtées"]];
+  expect(lignes({ ...signe, desinscritA: "2026-12-23T01:45:00Z" })).toEqual([...signature, ["23/12/2026 02:45", "Client désinscrit"]]);
+  // Base pas encore à jour : l'heure de l'alerte sert de date.
+  expect(lignes({ ...signe, alertes: [{ type: "desinscription", date: "2026-12-23T01:46:00Z", echec: null }] })).toEqual([...signature, ["23/12/2026 02:46", "Alerte"], ["23/12/2026 02:46", "Client désinscrit"]]);
+  expect(lignes(signe)).toEqual([...signature, ["Date non connue", "Client désinscrit"]]);
 });

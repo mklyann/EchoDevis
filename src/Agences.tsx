@@ -7,7 +7,7 @@ import PiedDePage from "./components/PiedDePage";
 const POINTS = [
   [
     "Le nom de votre client, en avant",
-    "Le nom affiché de l'expéditeur, le logo et la couleur sont ceux de l'artisan, et les réponses arrivent sur sa propre adresse. En toute transparence : l'adresse d'envoi reste relances@echodevis.fr et les liens de signature et de désinscription pointent vers echodevis.fr. C'est ce qui garantit des envois signés et délivrés proprement pendant le pilote.",
+    "Le nom affiché de l'expéditeur, le logo et la couleur sont ceux de l'artisan, et les réponses arrivent sur sa propre adresse. En toute transparence : l'adresse d'envoi reste relances@echodevis.fr et les liens de signature et de désinscription pointent vers echodevis.fr. C'est ce qui permet d'envoyer des e-mails signés, depuis un domaine vérifié.",
   ],
   ["Un seul espace pour tous", "Vous créez chaque entreprise en quelques champs et vous voyez d'un coup d'œil ses relances et ses réponses."],
   ["Vous fixez votre prix", "Vous vendez la relance de devis sous votre nom, au tarif que vous choisissez."],

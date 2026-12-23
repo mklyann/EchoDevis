@@ -85,7 +85,7 @@ beforeEach(async () => {
   });
   base.tables = {
     entreprises: [{ id: "e1", proprietaire: "u1", nom: "Morel Plomberie", signataire: "Julien Morel", telephone: "", email_reponse: "julien@morel.example", couleur: "#14708a", logo_url: LOGO, envoi_auto: false }],
-    devis: [ligne(CLIENT, "lea@exemple.fr"), ligne(ESSAI, "julien@morel.example")],
+    devis: [ligne(CLIENT, "lea@exemple.fr"), { ...ligne(ESSAI, "julien@morel.example"), numero: "ESSAI-1" }],
     documents: [{ devis_id: ESSAI, nom: "devis.pdf", contenu: await pdf.saveAsBase64(), empreinte: "a1b2c3" }],
     relances: [], signatures: [], alertes: [],
   };
@@ -123,7 +123,7 @@ it("désinscription : un jeton faux ou coupé explique quoi faire, sans rien mod
     expect(r.status).toBe(statut);
     expect(html).toContain("Ce lien n'est pas valide");
     expect(html).toContain("répondez à cet e-mail");
-    expect(html).toContain("mailto:");
+    expect(html).not.toMatch(/mailto:|yahoo/);
   }
   expect(base.tables.devis.some((d) => d.desinscrit)).toBe(false);
 });
@@ -134,6 +134,7 @@ it("signature : liens et logo sur echodevis.fr, puis copie signée au client ave
   const page = await (await signature.GET(new Request(url))).text();
   for (const attendu of [LOGO, "Rénovation salle de bain", "aucun tracé à la main", "a1b2c3", "Bon pour accord"]) expect(page).toContain(attendu);
 
+  const avant = await lirePdf(new Uint8Array(await (await signature.GET(new Request(`${url}&pdf=1`))).arrayBuffer()));
   const signee = await (await signature.POST(confirmer(url, { signataire: "léa roux", accord: "oui", empreinte: "a1b2c3" }))).text();
   for (const attendu of ["Bon pour accord", "Léa Roux", "22 décembre 2026 à 20:00", "a1b2c3"]) expect(signee).toContain(attendu);
 
@@ -142,9 +143,14 @@ it("signature : liens et logo sur echodevis.fr, puis copie signée au client ave
   expect(copie).toMatchObject({ from: "Morel Plomberie <relances@echodevis.fr>", to: ["julien@morel.example"], text: expect.stringContaining("Rénovation salle de bain") });
   const texte = await lirePdf(Buffer.from(copie.attachments![0].content, "base64"));
   expect(texte).toContain("Devis complet");
-  expect(texte).toMatch(/Bon pour accord\. Signé par Léa Roux, le 22 décembre 2026 à 20:00/);
+  expect(texte).toContain("Bon pour accord. Signé par Léa Roux le 22 décembre 2026 à 20:00");
+  expect(texte).toContain("Devis ESSAI-1. Signature électronique simple. Essai, sans valeur.");
   expect(texte).toContain("Empreinte SHA-256 du PDF d'origine : a1b2c3");
-  // La page de signature sert le même document.
+  // Le PDF d'origine, avant signature ou demandé après, ne porte aucune mention.
+  const original = await lirePdf(new Uint8Array(await (await signature.GET(new Request(`${url}&pdf=1&original=1`))).arrayBuffer()));
+  expect([avant, original]).toEqual(["Devis complet", "Devis complet"]);
+  // La page de confirmation mène au même document que la copie du client.
+  expect(signee).toContain(`href="/api/signature?d=${ESSAI}&amp;pdf=1"`);
   expect(await lirePdf(new Uint8Array(await (await signature.GET(new Request(`${url}&pdf=1`))).arrayBuffer()))).toBe(texte);
 
   // Relance, alerte et copie : chaque lien et chaque image, sans exception.

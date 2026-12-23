@@ -60,9 +60,9 @@ export function useDevis() {
         const vise = list.find((d) => d.id === id);
         return list.map((d) =>
           tout && vise && cleClient(d) === cleClient(vise)
-            ? { ...d, desinscrit: true, desinscritTout: true, arreteLe: todayIso(), arreteA: maintenant() }
+            ? { ...d, desinscrit: true, desinscritTout: true, desinscritA: maintenant(), arreteLe: todayIso(), arreteA: maintenant() }
             : d.id === id
-              ? { ...d, desinscrit: true, arreteLe: todayIso(), arreteA: maintenant() }
+              ? { ...d, desinscrit: true, desinscritA: maintenant(), arreteLe: todayIso(), arreteA: maintenant() }
               : d,
         );
       }),

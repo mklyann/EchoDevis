@@ -118,9 +118,9 @@ textarea:focus {
 }
 
 .app {
-  max-width: 1100px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 28px 20px 60px;
+  padding: 28px clamp(20px, 3vw, 40px) 60px;
 }
 
 .entete {
@@ -716,8 +716,7 @@ label.case input {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sequence li,
-  .semaine ol::before {
+  .sequence li {
     animation: none;
   }
 }
@@ -1214,11 +1213,18 @@ label.case input {
 @media (min-width: 961px) {
   .atelier {
     grid-template-columns: 1fr 1.4fr;
-    grid-template-rows: auto 1fr;
   }
 
-  .atelier > figure {
-    grid-area: 1 / 2 / 3 / 3;
+  /* Les réglages suivent la lecture des pages longues. */
+  .atelier > div {
+    position: sticky;
+    top: 90px;
+    grid-row: 1 / 3;
+    align-self: start;
+  }
+
+  .atelier > :not(div) {
+    grid-column: 2;
   }
 }
 
@@ -1286,7 +1292,7 @@ label.case input {
 /* Accueil et pages légales */
 .accueil {
   max-width: 1120px;
-  padding-top: 0;
+  padding: 0 20px 60px;
 }
 
 .accueil .entete {
@@ -1418,35 +1424,41 @@ label.case input {
   text-align: left;
 }
 
-/* Chaque relance est plantée à son jour, sur une échelle où tous les jours ont la même largeur. */
+/* Chaque relance est plantée à son jour, sur une échelle où tous les jours ont la même largeur. Chaque texte en occupe trois. */
 @media (min-width: 900px) {
   .semaine ol {
     display: grid;
-    grid-template-columns: repeat(8, 1fr);
+    grid-template-columns: repeat(10, 1fr);
     grid-template-rows: auto 14px auto;
   }
 
   .semaine ol::before {
     content: "";
-    grid-area: 2 / 1 / 3 / -1;
+    grid-area: 2 / 1 / 3 / 9;
+    width: calc(100% * 7 / 8);
     background:
-      linear-gradient(var(--or), var(--or)) 0 50% / 50% 2px no-repeat,
-      repeating-linear-gradient(90deg, #64718c 0 6px, transparent 6px 12px) 100% 50% / 50% 2px no-repeat,
-      linear-gradient(90deg, #64718c 2px, transparent 2px) 0 50% / 12.5% 10px repeat-x;
-    animation: avance 2.8s linear backwards;
+      linear-gradient(var(--or), var(--or)) 0 50% / calc(100% * 4 / 7) 2px no-repeat,
+      repeating-linear-gradient(90deg, #64718c 0 6px, transparent 6px 12px) 100% 50% / calc(100% * 3 / 7) 2px no-repeat,
+      linear-gradient(90deg, #64718c 2px, transparent 2px) 0 50% / calc(100% / 7) 10px repeat-x;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .semaine ol::before {
+      animation: avance 2.8s linear backwards;
+    }
   }
 
   .semaine li {
     display: block;
     grid-area: 3 / 2 / 4 / 5;
-    padding: 34px 24px 0 18px;
+    padding: 34px 12px 0 18px;
     border-left: 2px solid var(--or);
   }
 
   .semaine li:nth-child(odd) {
     grid-row: 1;
     align-self: end;
-    padding: 0 24px 34px 18px;
+    padding: 0 12px 34px 18px;
   }
 
   .semaine li:nth-child(1) {
@@ -1458,12 +1470,11 @@ label.case input {
   }
 
   .semaine li:nth-child(4) {
-    grid-column: 5 / 9;
+    grid-column: 5 / 8;
   }
 
   .semaine li:nth-child(5) {
-    grid-column: 8;
-    padding-right: 0;
+    grid-column: 8 / 11;
   }
 
   .semaine li.reponse {
@@ -1507,13 +1518,19 @@ label.case input {
   }
 
   .semaine .reponse > div {
-    width: fit-content;
-    max-width: 350px;
     margin-top: 8px;
   }
 
   .semaine figcaption {
     margin: 32px 0 0;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1099px) {
+  .semaine li,
+  .semaine li:nth-child(odd) {
+    padding-right: 4px;
+    font-size: 15px;
   }
 }
 
@@ -2324,7 +2341,7 @@ p.encadre {
 /* Bandeau de titre */
 .tete {
   --touche: var(--or);
-  padding-block: 72px;
+  padding-block: 44px;
   text-align: left;
 }
 
@@ -2343,9 +2360,9 @@ p.encadre {
 }
 
 .tete h1 {
-  max-width: 15em;
+  max-width: 17em;
   margin: 0;
-  font-size: clamp(34px, 5.2vw, 60px);
+  font-size: clamp(34px, 4.2vw, 50px);
   line-height: 1.05;
   letter-spacing: -0.04em;
 }
@@ -2363,7 +2380,7 @@ p.encadre {
 
 .tete.claire {
   --touche: #b9862f;
-  padding-block: 56px;
+  padding-block: 40px;
   background: #f0dfbd;
   color: var(--texte);
 }
@@ -2392,6 +2409,7 @@ p.encadre {
 
 .tete:not(.double) :is(h1, .accroche) {
   margin-inline: auto;
+  text-wrap: balance;
 }
 
 .tete.double {
@@ -2406,8 +2424,22 @@ p.encadre {
   color: var(--texte);
 }
 
-.tete .capture img {
-  max-width: 260px;
+/* La capture sort par le bas du bandeau, qui garde ainsi la hauteur de son texte. */
+.tete.double {
+  overflow: hidden;
+}
+
+.tete > .capture {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-self: stretch;
+  contain: size;
+}
+
+.tete .capture figcaption {
+  order: -1;
+  margin: 0;
 }
 
 .fil {
@@ -2435,9 +2467,20 @@ p.encadre {
   counter-reset: etape;
 }
 
-.parcours {
+.parcours,
+.schema {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
-  gap: 26px 18px;
+}
+
+.parcours {
+  row-gap: 26px;
+}
+
+/* Sur deux colonnes, une dernière carte seule prend toute la largeur. */
+@media (min-width: 638px) and (max-width: 945px) {
+  .cartes > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 .parcours > li,
@@ -2593,24 +2636,33 @@ p.encadre {
 }
 
 /* Tarifs */
-.offres {
-  align-items: stretch;
-}
-
+/* Titre, prix, phrase, liste et bouton : cinq rangs communs aux trois cartes. */
 .offres > .bloc {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
+  position: relative;
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  gap: 14px;
 }
 
 .offres > .bloc > * {
   margin: 0;
 }
 
-.offres > .bloc > .btn {
-  align-self: stretch;
-  margin-top: auto;
+.offres .encadre {
+  background: var(--clair);
+  border-color: var(--bord-carte);
+}
+
+.offres .principale .encadre {
+  background: #faedcf;
+  border-color: #e8cf9b;
+}
+
+.offres .principale .badge {
+  position: absolute;
+  top: -15px;
+  left: 24px;
 }
 
 .offres .principale {
@@ -2633,6 +2685,10 @@ p.encadre {
   letter-spacing: 0;
 }
 
+.montant small:not(:last-child) {
+  display: inline;
+}
+
 .coches {
   align-self: stretch;
   display: grid;
@@ -2640,9 +2696,13 @@ p.encadre {
   list-style: none;
 }
 
+.coches li {
+  display: flex;
+  gap: 10px;
+}
+
 .coches li::before {
   content: "✓" / "";
-  margin-right: 10px;
   color: #7a4f00;
   font-weight: 700;
 }
@@ -3127,7 +3187,18 @@ p.encadre {
 
   .groupes {
     grid-template-columns: 1fr 1fr;
-    gap: 24px 16px;
+    gap: 36px 20px;
+  }
+
+  .groupes ul {
+    display: grid;
+    gap: 4px;
+  }
+
+  .pied li a {
+    width: auto;
+    padding: 14px 0;
+    font-size: 15px;
   }
 
   /* L'image du bandeau illustre, elle ne dit rien de plus : le contenu remonte. */
@@ -3140,6 +3211,11 @@ p.encadre {
   }
 
   /* Le trait relie les cartes empilées. */
+  .parcours,
+  .schema {
+    grid-template-columns: 1fr;
+  }
+
   .parcours > li:not(:last-child)::after,
   .schema > li:not(:last-child)::after {
     top: 100%;
@@ -3154,7 +3230,9 @@ p.encadre {
     left: 50%;
     height: 19px;
   }
+}
 
+@media (max-width: 960px) {
   .comparatif .empilable td {
     padding-left: 150px;
   }
@@ -3170,3 +3248,13 @@ p.encadre {
   }
 }
 
+/* Un point long à côté de deux courts. */
+@media (min-width: 761px) {
+  .schema + .garanties {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .schema + .garanties > :first-child {
+    grid-row: span 2;
+  }
+}

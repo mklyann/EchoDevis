@@ -134,7 +134,7 @@ const CONFIANCE: Section[] = [
         tous. Ouvrir le lien ne suffit pas : certains antivirus ouvrent les liens tout seuls et le désinscriraient sans lui.
       </p>
       <Capture nom="desinscription">
-        La page de désinscription. <a href="/demo/desinscription?d=demo-simulation">L'essayer dans la démo</a>
+        <a href="/demo/desinscription?d=demo-simulation">Essayer la page de désinscription</a>
       </Capture>
     </>,
     "arret",
@@ -160,7 +160,7 @@ const CONFIANCE: Section[] = [
         <a href="https://www.dev-ix.fr/guides/droit-de-retractation-travaux">14 jours pour changer d'avis</a>.
       </p>
       <Capture nom="signature">
-        Aperçu partiel. <a href="/demo?vue=apercu">Voir la page de signature entière</a>
+        <a href="/demo?vue=apercu">Ouvrir la page de signature</a>
       </Capture>
     </>,
     "signature",

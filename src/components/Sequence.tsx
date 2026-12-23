@@ -10,7 +10,7 @@ const EXEMPLE: Etape[] = [
   { jour: "J+7", titre: "Dernière relance", texte: "Annulée, Nadia a répondu.", etat: "annulee" },
 ];
 
-// Sans étapes : la frise de l'accueil, posée sur une échelle de huit jours.
+// Sans étapes : la frise de l'accueil, posée sur une échelle de jours.
 export default function Sequence({ etapes }: { etapes?: Etape[] }) {
   return (
     <figure className={etapes ? "sequence" : "sequence semaine"}>

@@ -47,6 +47,7 @@ Les 177 tests Vitest portent surtout sur ce qui ferait du tort à un client : ca
 npm install
 npm run dev
 npm test
+npm run controle   # vérifie le site publié : pages, liens, 404, redirections
 ```
 
 L'accueil et la démo fonctionnent sans configuration. Pour l'espace connecté, voir [le guide de déploiement](docs/deploiement.md).

@@ -6,12 +6,12 @@ import { formatEuros } from "../lib/format";
 import { DEVIS_EXEMPLE } from "./Simulation";
 
 const { id, numero, travaux, montant } = DEVIS_EXEMPLE;
-const signature = { etape: "signer", numero, travaux, montant: formatEuros(montant), lienPdf: "", empreinte: "", test: true } as const;
+const signature = { etape: "signer", numero, travaux, montant: formatEuros(montant), lienPdf: "", empreinte: "affichée ici sur la vraie page", test: true } as const;
 
 // Sans bouton Fermer sur la page des agences, où l'on peut aussi changer le nom. Les cadres affichent le même HTML que l'envoi automatique et la page réelle.
 // Un clic remplacerait l'aperçu par une page vide : les liens gardent leur aspect, sans adresse.
 const inerte = (html: string) =>
-  html.replace(/ href="[^"]*"/g, "") + "<style>a { text-decoration: underline } @media (max-width: 480px) { body { zoom: 0.88 } }</style>";
+  html.replace(/ href="[^"]*"/g, "") + "<style>html { overflow: hidden } a { text-decoration: underline } @media (max-width: 480px) { body { zoom: 0.88 } }</style>";
 
 const VUES = ["E-mail", "Signature", "Désinscription"] as const;
 
@@ -37,7 +37,8 @@ export default function ApercuClient({ onFermer }: { onFermer?: () => void }) {
     const c = cadre.current;
     if (!c?.contentDocument?.documentElement) return;
     c.style.height = "0";
-    c.style.height = `${c.contentDocument.documentElement.scrollHeight}px`;
+    // La hauteur posée comprend la bordure du cadre.
+    c.style.height = `${c.contentDocument.documentElement.scrollHeight + c.offsetHeight - c.clientHeight}px`;
   }
 
   useEffect(() => {

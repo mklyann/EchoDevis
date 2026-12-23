@@ -12,17 +12,17 @@ const IMAGES = {
   courriel: [courrielAvif, courriel, "L'e-mail de relance reçu par le client, au nom de l'entreprise de démonstration"],
   demo: [demoAvif, demo, "La liste des relances à envoyer dans la démo"],
   desinscription: [desinscriptionAvif, desinscription, "La page de désinscription, avec le choix d'arrêter pour ce devis ou pour tous"],
-  signature: [signatureAvif, signature, "Le haut de la page de signature : le devis, son montant et le lien vers le PDF"],
+  signature: [signatureAvif, signature, "La page de signature entière : le devis, le nom à écrire, l'accord à cocher et le bouton"],
 };
 
-// Captures de la démo, 390 × 720 affichés au double pour les écrans fins. Jamais chargées avant d'approcher de l'écran.
+// Captures de la démo, 390 × 720 affichés, sauf la page de signature, montrée en entier. Enregistrées au double pour les écrans fins. Jamais chargées avant d'approcher de l'écran.
 export default function Capture({ nom, children }: { nom: keyof typeof IMAGES; children: ReactNode }) {
   const [avif, webp, alt] = IMAGES[nom];
   return (
     <figure className="capture">
       <picture>
         <source srcSet={avif} type="image/avif" />
-        <img src={webp} width={390} height={720} loading="lazy" decoding="async" alt={alt} />
+        <img src={webp} width={390} height={nom === "signature" ? 982 : 720} loading="lazy" decoding="async" alt={alt} />
       </picture>
       <figcaption>{children}</figcaption>
     </figure>

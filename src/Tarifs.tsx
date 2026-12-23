@@ -6,6 +6,7 @@ import Limites from "./components/Limites";
 import Preuves from "./components/Preuves";
 import { CONTACT, DEMANDE_ACCES } from "./lib/contact";
 import { QUESTIONS } from "./lib/questions";
+import { PLAFOND_JOUR } from "./lib/relances";
 
 const COLONNES = ["Logiciel", "Prix par mois", "Relance par", "Accord du client exigé", "Signature en ligne", "Reprise de devis existants", "Démo sans compte"];
 const NI = "Non indiqué";
@@ -37,8 +38,16 @@ export default function Tarifs() {
         <div className="cartes offres">
           <article className="bloc">
             <h2>Phase de test</h2>
-            <p className="montant">Gratuit</p>
+            <p className="montant">
+              Gratuit <small>puis 19&nbsp;€ par mois</small>
+            </p>
             <p>Rien n'est facturé sans votre accord, et vous pouvez arrêter et supprimer votre compte.</p>
+            <ul className="coches encadre">
+              <li>Tout l'outil est compris</li>
+              <li>{PLAFOND_JOUR} e-mails de relance par jour</li>
+              <li>Vous êtes prévenu avant la fin</li>
+              <li>Sans engagement</li>
+            </ul>
             <a className="btn discret" href="/demo">
               Essayer la démo
             </a>
@@ -66,6 +75,12 @@ export default function Tarifs() {
               <small>À partir de</small> 15&nbsp;€ <small>par client et par mois</small>
             </p>
             <p>Tarif partenaire prévu après la phase de test. Le pilote est gratuit et sans engagement.</p>
+            <ul className="coches encadre">
+              <li>Un seul compte pour votre agence</li>
+              <li>5 entreprises clientes au plus</li>
+              <li>Leur nom, leur logo, leur couleur</li>
+              <li>Pas de facturation pendant le pilote</li>
+            </ul>
             <a className="btn discret" href="/agences">
               Voir l'offre pour les agences
             </a>

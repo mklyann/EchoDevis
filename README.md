@@ -2,7 +2,7 @@
 
 Beaucoup de devis restent sans réponse parce que personne ne relance le client. ÉchoDevis repère les devis en attente, prépare les relances au nom de l'artisan et arrête tout quand le client répond.
 
-**[Essayer la démo, sans compte](https://echodevis.fr/demo)** ou [voir la vidéo de 34 secondes](https://echodevis.fr/#video)
+**[Essayer la démo, sans compte](https://echodevis.fr/demo)** ou [voir la vidéo de 45 secondes](https://echodevis.fr/#video)
 
 <p align="center">
   <a href="https://echodevis.fr/demo"><img src="docs/sequence.gif" alt="Un clic sur Préparer la relance ouvre un message déjà rédigé" width="720"></a>
@@ -56,4 +56,4 @@ Le calendrier des relances est dans `src/lib/relances.ts`, l'envoi du matin dans
 
 ## Contact et droits
 
-[echodevis.fr](https://echodevis.fr), contact@echodevis.fr. Tous droits réservés. Musique de la vidéo : Ehrling, « Sommar ».
+[echodevis.fr](https://echodevis.fr), contact@echodevis.fr. Tous droits réservés. Musique originale de la vidéo jouée avec VSCO 2 Community Edition, bruitages SFX Kit de Wyzowl (CC0).

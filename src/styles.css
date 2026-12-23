@@ -274,6 +274,14 @@ video {
   display: block;
 }
 
+/* Sur téléphone la vidéo est carrée : même affiche, recadrée au centre. */
+@media (max-width: 760px) {
+  video {
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+}
+
 .barre {
   display: flex;
   justify-content: space-between;

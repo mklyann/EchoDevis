@@ -49,7 +49,7 @@ export default function Demo() {
                   },
                 })
               }>
-              Réinitialiser
+              Réinitialiser la démo
             </button>
           </p>
         </>

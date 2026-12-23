@@ -213,6 +213,7 @@ textarea:focus {
 a:focus-visible,
 button:focus-visible,
 summary:focus-visible,
+video:focus-visible,
 .fichier input:focus-visible + .btn {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
@@ -285,19 +286,34 @@ blockquote {
   font-size: 14px;
 }
 
-video {
-  width: 100%;
-  height: auto;
-  border-radius: 28px;
-  display: block;
+/* Le lecteur dépasse l'image de 72 px : les contrôles du navigateur se posent dessous, sans rien cacher. */
+.lecteur {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 88px;
 }
 
-/* Sur téléphone la vidéo est carrée : même affiche, recadrée au centre. */
-@media (max-width: 760px) {
-  video {
-    aspect-ratio: 1;
-    object-fit: cover;
-  }
+.lecteur.carre {
+  aspect-ratio: 1;
+}
+
+video {
+  position: absolute;
+  width: 100%;
+  height: calc(100% + 72px);
+  object-fit: contain;
+  object-position: top;
+  border-radius: 28px;
+  background: linear-gradient(#fef4e6 calc(100% - 73px), #12275a 0);
+}
+
+video:fullscreen {
+  object-position: center;
+  background: #000;
+}
+
+video::-webkit-media-controls-panel {
+  background-image: none;
 }
 
 .barre {
@@ -664,8 +680,8 @@ label.case {
 
 label.case input {
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   margin: 0;
 }
 
@@ -1055,13 +1071,20 @@ label.case input {
     gap: 8px;
   }
 
+  /* 270 px : le texte d'exemple y tient en entier, sinon la recherche prend sa propre ligne. */
   .filtres .recherche {
-    flex: 1 1 170px;
+    flex: 1 1 270px;
     min-width: 0;
   }
 
-  .filtres select {
+  .filtres select,
+  .filtres .btn {
+    flex: 1 1 auto;
     max-width: 100%;
+  }
+
+  .filtres .btn {
+    text-align: center;
   }
 }
 
@@ -1152,7 +1175,7 @@ label.case input {
   }
 
   .app > .entete {
-    gap: 6px;
+    gap: 12px;
   }
 
   .app > .entete h1 {
@@ -1337,7 +1360,7 @@ label.case input {
 
 .couleurs input {
   width: 52px;
-  height: 44px;
+  height: 48px;
   padding: 4px;
 }
 

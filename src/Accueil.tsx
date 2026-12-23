@@ -13,6 +13,7 @@ import Limites from "./components/Limites";
 import Preuves from "./components/Preuves";
 import Sequence from "./components/Sequence";
 import affiche from "./captures/affiche.webp";
+import afficheCarree from "./captures/affiche-carree.webp";
 
 const demo = genererDemo(todayIso());
 const devis = demo.find((d) => d.statut === "en_attente") ?? demo[0];
@@ -26,6 +27,8 @@ const ETAPES = [
 
 export default function Accueil() {
   const video = useRef<HTMLVideoElement>(null);
+  // La vidéo carrée est choisie à l'ouverture, avec son affiche. Le HTML écrit d'avance n'en connaît aucune, pour ne pas en charger deux.
+  const carree = typeof matchMedia === "undefined" ? undefined : matchMedia("(max-width: 760px)").matches;
 
   // Rien n'est téléchargé avant que la vidéo soit à moitié visible. Sans le son, sinon les navigateurs refusent la lecture.
   useEffect(() => {
@@ -109,10 +112,19 @@ export default function Accueil() {
 
         <section id="video">
           <h2>ÉchoDevis en 45 secondes</h2>
-          <video ref={video} poster={affiche} width={1280} height={720} aria-label="Présentation d'ÉchoDevis en 45 secondes, sans paroles : tout est écrit à l'écran" controls muted playsInline preload="none">
-            <source src="/demo-mobile.mp4" media="(max-width: 760px)" type="video/mp4" />
-            <source src="/demo.mp4" type="video/mp4" />
-          </video>
+          <div className={carree ? "lecteur carre" : "lecteur"}>
+            <video
+              ref={video}
+              src={carree ? "/demo-mobile.mp4" : "/demo.mp4"}
+              poster={carree === undefined ? undefined : carree ? afficheCarree : affiche}
+              aria-label="Présentation d'ÉchoDevis en 45 secondes, sans paroles : tout est écrit à l'écran"
+              controls
+              muted
+              playsInline
+              preload="none"
+            />
+          </div>
+          <p className="muted">Exemple fictif, sans paroles. Le son est coupé au départ.</p>
         </section>
 
         <Champ devis={demo} />

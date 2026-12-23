@@ -13,7 +13,7 @@ import signature from "../captures/signature.webp";
 // coupe : hauteur montrée quand la carte ne prend que le haut de l'image, entre deux éléments.
 const IMAGES: Record<"courriel" | "demo" | "desinscription" | "signature", { avif: string; webp: string; largeur: number; hauteur: number; alt: string; legende?: string; coupe?: number }> = {
   courriel: { avif: courrielAvif, webp: courriel, largeur: 440, hauteur: 665, alt: "L'e-mail de relance reçu par le client, au nom de l'entreprise de démonstration" },
-  demo: { avif: demoAvif, webp: demo, largeur: 390, hauteur: 720, coupe: 256, alt: "La liste des relances à envoyer dans la démo" },
+  demo: { avif: demoAvif, webp: demo, largeur: 390, hauteur: 720, coupe: 279, alt: "La liste des relances à envoyer dans la démo" },
   desinscription: {
     avif: desinscriptionAvif, webp: desinscription, largeur: 320, hauteur: 579, legende: "Image d'exemple",
     alt: "La page de désinscription, avec le choix d'arrêter pour ce devis ou pour tous",

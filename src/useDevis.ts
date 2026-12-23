@@ -6,12 +6,13 @@ import { estDemo } from "./lib/modeles";
 import { cleClient } from "./lib/relances";
 import type { Envoi, Message } from "./App";
 
-const KEY = "relance-devis:v2";
+// v3 : la démo n'est gardée que si elle a changé. La v2 l'était dès l'ouverture.
+const KEY = "relance-devis:v3";
 
 const maintenant = () => new Date().toISOString();
 const marquerDemo = (d: Devis): Devis => (estDemo(d.id) ? d : { ...d, id: `demo-${d.id}` });
 
-function charger(): Devis[] | null {
+export function charger(): Devis[] | null {
   try {
     // Une démo commencée un autre jour repart à zéro : ses relances en retard fausseraient les chiffres.
     const { jour, devis } = JSON.parse(localStorage.getItem(KEY) ?? "null");
@@ -22,16 +23,26 @@ function charger(): Devis[] | null {
   }
 }
 
-export function useDevis() {
-  const [devis, setDevis] = useState<Devis[]>(() => charger() ?? genererDemo(todayIso()));
-  // Des changements faits plus tôt sont encore là : la démo le signale.
-  const [reprise, setReprise] = useState(() => JSON.stringify(devis) !== JSON.stringify(genererDemo(todayIso())));
+// Une démo intacte n'est pas gardée : ce qui est gardé vient toujours d'un changement du visiteur.
+export function garder(devis: Devis[]) {
+  if (JSON.stringify(devis) === JSON.stringify(genererDemo(todayIso()))) localStorage.removeItem(KEY);
+  else localStorage.setItem(KEY, JSON.stringify({ jour: todayIso(), devis }));
+}
 
-  useEffect(() => localStorage.setItem(KEY, JSON.stringify({ jour: todayIso(), devis })), [devis]);
+export function useDevis() {
+  // Des changements faits plus tôt sont encore là : la démo le signale.
+  const [reprise, setReprise] = useState(() => charger() !== null);
+  const [devis, setDevis] = useState<Devis[]>(() => charger() ?? genererDemo(todayIso()));
+
+  useEffect(() => garder(devis), [devis]);
 
   // Une désinscription faite dans un autre onglet se voit tout de suite ici.
   useEffect(() => {
-    const relire = (e: StorageEvent) => e.key === KEY && setDevis((list) => charger() ?? list);
+    const relire = (e: StorageEvent) => {
+      if (e.key !== KEY) return;
+      setDevis(charger() ?? genererDemo(todayIso()));
+      if (!e.newValue) setReprise(false);
+    };
     addEventListener("storage", relire);
     return () => removeEventListener("storage", relire);
   }, []);

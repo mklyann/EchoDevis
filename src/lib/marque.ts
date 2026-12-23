@@ -78,7 +78,7 @@ function corpsClient(marque: Marque, contenu: string) {
 .arret .bas { margin: 0; text-align: center; font-size: 15px; color: #555555; }
 .arret .picto { display: block; margin-bottom: 14px; }
 .arret h1 { font: 700 26px/1.25 system-ui, sans-serif; margin: 0 0 10px; }
-.arret a { color: inherit; padding-block: 12px; }
+.arret a { color: inherit; padding-block: 14px; }
 .arret p { margin: 0 0 20px; }
 .arret form { display: grid; gap: 16px; justify-items: start; margin-bottom: 20px; }
 .arret button { font: inherit; min-height: 48px; padding: 10px 18px; border: 1px solid #767676; border-radius: 12px; background: #ffffff; color: #1c1c1c; text-align: left; cursor: pointer; }

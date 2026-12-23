@@ -1,4 +1,23 @@
 {
+  "redirects": [
+    {
+      "source": "/:path((?!api/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "relance-devis-inky.vercel.app"
+        }
+      ],
+      "missing": [
+        {
+          "type": "header",
+          "key": "x-controle"
+        }
+      ],
+      "destination": "https://echodevis.fr/:path*",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

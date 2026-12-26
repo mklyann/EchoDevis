@@ -45,7 +45,7 @@ await Promise.all(
   }),
 );
 
-verifier("le nom de l'éditeur n'est que dans les mentions légales", nommees.join() === "/mentions-legales", nommees.join(", "));
+verifier("le nom de l'éditeur n'est que dans les pages légales", nommees.sort().join() === "/cgu,/confidentialite,/mentions-legales", nommees.join(", "));
 verifier("aucune adresse yahoo", !yahoo.length, yahoo.join(", "));
 
 const morts = (await Promise.all([...liens].map(async (l) => ((await lire(base + l)).status === 200 ? "" : l)))).filter(Boolean);

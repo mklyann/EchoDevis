@@ -11,21 +11,32 @@ type Section = [titre: string, contenu: ReactNode, icone?: NomIcone];
 const ancre = (titre: string) => titre.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z]+/g, "-");
 const ancres = (sections: Section[]) => sections.map(([titre]): [string, string] => [ancre(titre), titre]);
 
+// Seules les mentions légales, les CGU et la confidentialité nomment l'éditeur.
+const EDITEUR = (
+  <ul>
+    <li>Éditeur : Yann Moukoulou, entrepreneur individuel (micro-entreprise)</li>
+    <li>SIREN : 985408376</li>
+    <li>SIRET : 98540837600012</li>
+    <li>Adresse : 92 Boulevard Edouard Vaillant, 93300 Aubervilliers, France</li>
+    <li>
+      E-mail : <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
+    </li>
+    <li>TVA non applicable, article 293 B du CGI</li>
+  </ul>
+);
+
 const MENTIONS: Section[] = [
   [
     "Éditeur",
     <>
-      <p>Éditeur et responsable de la publication : Yann Moukoulou, personne physique.</p>
-      <p>Le site est édité à titre non professionnel pendant la phase de test. Le numéro SIRET figurera ici dès l'immatriculation.</p>
-      <p>
-        Contact : <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
-      </p>
+      {EDITEUR}
+      <p>Directeur de la publication : Yann Moukoulou.</p>
     </>,
   ],
   [
     "Hébergement",
     <>
-      <p>Site hébergé par Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.</p>
+      <p>Site hébergé par Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis.</p>
       <p>Données de l'application connectée hébergées par Supabase Inc., dans une base située en Europe.</p>
     </>,
   ],
@@ -57,7 +68,8 @@ const CONFIDENTIALITE: Section[] = [
         <li>s'il les joint, les devis en PDF, et pour un devis signé en ligne : le nom du signataire, l'adresse e-mail du client, la date, l'adresse IP et l'empreinte du PDF.</li>
       </ul>
       <p>
-        ÉchoDevis est édité par la personne nommée dans les <a href="/mentions-legales">mentions légales</a>, responsable des données du compte.
+        Le responsable du traitement des données du compte est Yann Moukoulou, entrepreneur individuel, éditeur d'ÉchoDevis (voir les{" "}
+        <a href="/mentions-legales">mentions légales</a>). Pour exercer vos droits, écrivez à <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
         L'artisan est responsable des données de ses clients. ÉchoDevis les traite pour son compte, dans le seul but de relancer un devis
         que le client a lui-même demandé. Un devis enregistré sans l'accord du client pour être recontacté n'est jamais relancé, et
         chaque relance contient un lien qui arrête la séquence.
@@ -234,6 +246,7 @@ const CGU: Section[] = [
         Le service est gratuit pendant la phase de test. Le prix prévu ensuite est de 19 € par mois, sans engagement. Rien ne sera facturé
         sans votre accord : vous serez prévenu avant la fin du test et libre d'arrêter.
       </p>
+      <p>Les prix sont affichés hors taxes. TVA non applicable, article 293 B du CGI.</p>
     </>,
   ],
   [
@@ -285,8 +298,9 @@ const CGU: Section[] = [
   [
     "Droit applicable et contact",
     <>
+      {EDITEUR}
       <p>
-        L'éditeur du service est nommé dans les <a href="/mentions-legales">mentions légales</a>. Ces conditions suivent le droit français. Si elles changent, la date en haut de cette page est mise à jour. Une question :{" "}
+        Ces conditions suivent le droit français. Si elles changent, la date en haut de cette page est mise à jour. Une question :{" "}
         <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
       </p>
     </>,
@@ -311,7 +325,7 @@ const TEXTES = {
     h1: "Conditions d'utilisation d'ÉchoDevis",
     phrase: (
       <>
-        <strong className="badge">En vigueur le 23 décembre 2026</strong>, pour la phase de test d'ÉchoDevis.
+        <strong className="badge">En vigueur le 26 décembre 2026</strong>, pour la phase de test d'ÉchoDevis.
       </>
     ),
     sections: CGU,

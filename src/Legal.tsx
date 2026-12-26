@@ -36,7 +36,7 @@ const MENTIONS: Section[] = [
   [
     "Hébergement",
     <>
-      <p>Site hébergé par Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis.</p>
+      <p>Site hébergé par Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis. Téléphone : +1 559 288 7060.</p>
       <p>Données de l'application connectée hébergées par Supabase Inc., dans une base située en Europe.</p>
     </>,
   ],

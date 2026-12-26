@@ -30,6 +30,9 @@ const MENTIONS: Section[] = [
     "Éditeur",
     <>
       {EDITEUR}
+      <p>
+        Téléphone : <a href="tel:+33669935148">+33 6 69 93 51 48</a>
+      </p>
       <p>Directeur de la publication : Yann Moukoulou.</p>
     </>,
   ],

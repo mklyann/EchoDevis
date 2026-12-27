@@ -110,6 +110,7 @@ it("écrit HT après chaque prix d'ÉchoDevis, avec la mention de TVA", () => {
 it("donne le même menu à toutes les pages, dans l'ordre", () => {
   const menus = chemins.filter((c) => c !== "/demo").map((c) => html[c].match(/<nav aria-label="Menu du site">.*?<\/nav>/s)![0]);
   expect(new Set(menus.map((m) => m.replace(/ aria-current="[^"]*"/g, ""))).size).toBe(1);
+  expect([...menus[0].matchAll(/<p>(.*?)<\/p>/g)].map((m) => m[1])).toEqual(["Produit", "Ressources", "Compte"]);
   expect([...menus[0].matchAll(/<a [^>]*>(.*?)<\/a>/g)].map((m) => m[1])).toEqual([
     "Fonctionnement", "Tarifs", "Pour les agences", "Guides de relance", "Accord du client et données", "Démo sans compte",
     "Demander un accès par e-mail", "Mon espace, se connecter",

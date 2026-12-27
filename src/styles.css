@@ -1812,6 +1812,14 @@ label.case input {
   overscroll-behavior: contain;
 }
 
+.entete .menu nav p {
+  margin: 0;
+  padding: 6px 12px 0;
+  color: #8a5a00;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .entete .menu hr {
   margin: 6px 12px;
   border: 0;

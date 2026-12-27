@@ -1,7 +1,7 @@
-import { Fragment, ReactNode, useSyncExternalStore } from "react";
+import { Fragment, useSyncExternalStore } from "react";
 import { connecte } from "../lib/session";
 import Logo from "./Logo";
-import Menu from "./Menu";
+import MenuSite from "./MenuSite";
 
 const RUBRIQUES = [
   ["/fonctionnement", "Fonctionnement"],
@@ -32,7 +32,6 @@ export default function EnTete({ chemin }: { chemin: string }) {
       </a>{" "}
     </Fragment>
   ));
-  const compte: ReactNode = <a href="/app">{session ? "Mon espace" : "Se connecter"}</a>;
 
   return (
     <>
@@ -44,16 +43,13 @@ export default function EnTete({ chemin }: { chemin: string }) {
         <nav className="liens-site" aria-label="Pages du site">
           {liens}
         </nav>
-        <span className="compte">{compte}</span>
-        <Menu titre="Menu">
-          <nav aria-label="Menu du site">
-            {liens}
-            {compte}
-          </nav>
-        </Menu>
+        <span className="compte">
+          <a href="/app">{session ? "Mon espace" : "Se connecter"}</a>
+        </span>{" "}
         <a className="btn" href="/demo">
           Voir la démo
         </a>
+        <MenuSite chemin={chemin} session={session} />
       </header>
     </>
   );

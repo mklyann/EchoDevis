@@ -1,4 +1,4 @@
-import { CSSProperties, useEffect, useRef, useState } from "react";
+import { CSSProperties, PointerEvent, useEffect, useRef, useState } from "react";
 
 const TRACES = {
   lire: "M8 5v14l11-7z",
@@ -55,6 +55,18 @@ export default function Lecteur({ src, affiche, duree, carre, titre }: Props) {
     </button>
   );
 
+  function aller(secondes: number) {
+    video.current!.currentTime = secondes;
+    setTemps(secondes);
+  }
+
+  // Sur iPhone, seul le point répond au doigt : toute la barre doit répondre.
+  function pointer(e: PointerEvent<HTMLInputElement>) {
+    if (!e.buttons) return;
+    const { left, width } = e.currentTarget.getBoundingClientRect();
+    aller(Math.min(1, Math.max(0, (e.clientX - left) / width)) * duree);
+  }
+
   return (
     <div className={carre ? "lecteur carre" : "lecteur"} role="group" aria-label={titre}>
       <video
@@ -81,10 +93,9 @@ export default function Lecteur({ src, affiche, duree, carre, titre }: Props) {
           step="any"
           value={temps}
           style={{ "--lu": temps / duree } as CSSProperties}
-          onChange={(e) => {
-            video.current!.currentTime = Number(e.target.value);
-            setTemps(Number(e.target.value));
-          }}
+          onPointerDown={pointer}
+          onPointerMove={pointer}
+          onChange={(e) => aller(Number(e.target.value))}
         />
         <span>{`${minutes(temps)} / ${minutes(duree)}`}</span>
         {bouton(muet ? "Activer le son" : "Couper le son", muet ? "muet" : "son", () => (video.current!.muted = !muet))}

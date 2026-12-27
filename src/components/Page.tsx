@@ -1,5 +1,6 @@
 import { Fragment, ReactNode } from "react";
 import { DEMANDE_ACCES } from "../lib/contact";
+import { TVA } from "../lib/questions";
 import EnTete from "./EnTete";
 import Icone, { NomIcone } from "./Icone";
 import PiedDePage from "./PiedDePage";
@@ -7,8 +8,8 @@ import Sommaire, { Entrees } from "./Sommaire";
 
 export function Appel({ agences }: { agences?: boolean }) {
   const [titre, phrase, lien, action] = agences
-    ? ["Pilote gratuit et sans engagement", "Puis à partir de 15 € par entreprise cliente et par mois.", "#pilote", "Demander un pilote"]
-    : ["Gratuit pendant la phase de test", "Puis 19 € par mois, sans engagement.", DEMANDE_ACCES, "Demander un accès"];
+    ? ["Pilote gratuit et sans engagement", `Puis à partir de 15 € HT par entreprise cliente et par mois. ${TVA}`, "#pilote", "Demander un pilote"]
+    : ["Gratuit pendant la phase de test", `Puis 19 € HT par mois, sans engagement. ${TVA}`, DEMANDE_ACCES, "Demander un accès"];
   return (
     <section className="appel bande">
       <h2>{titre}</h2>

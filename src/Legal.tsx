@@ -246,7 +246,7 @@ const CGU: Section[] = [
     "Prix",
     <>
       <p>
-        Le service est gratuit pendant la phase de test. Le prix prévu ensuite est de 19 € par mois, sans engagement. Rien ne sera facturé
+        Le service est gratuit pendant la phase de test. Le prix prévu ensuite est de 19 € HT par mois, sans engagement. Rien ne sera facturé
         sans votre accord : vous serez prévenu avant la fin du test et libre d'arrêter.
       </p>
       <p>Les prix sont affichés hors taxes. TVA non applicable, article 293 B du CGI.</p>
@@ -287,7 +287,7 @@ const CGU: Section[] = [
     <>
       <p>Ces points ne s'appliquent pas encore. Vous devrez les accepter avant tout paiement, dans leur version définitive.</p>
       <ul>
-        <li>Prix : 19 € par mois et par entreprise, payés par carte au début de chaque mois. Une facture est émise à chaque paiement.</li>
+        <li>Prix : 19 € HT par mois et par entreprise, payés par carte au début de chaque mois. Une facture est émise à chaque paiement.</li>
         <li>Renouvellement : l'abonnement se renouvelle chaque mois. Un changement de prix est annoncé par e-mail au moins 30 jours avant.</li>
         <li>Résiliation : en un clic depuis les réglages, sans frais ni préavis. L'accès reste ouvert jusqu'à la fin du mois payé.</li>
         <li>

@@ -19,7 +19,7 @@ const mensuel = (name: string, price: string, unitText: string, seuil?: string) 
   name,
   price,
   priceCurrency: "EUR",
-  priceSpecification: { "@type": "UnitPriceSpecification", ...(seuil ? { minPrice: seuil } : { price }), priceCurrency: "EUR", billingDuration: "P1M", unitText },
+  priceSpecification: { "@type": "UnitPriceSpecification", ...(seuil ? { minPrice: seuil } : { price }), priceCurrency: "EUR", valueAddedTaxIncluded: false, billingDuration: "P1M", unitText },
 });
 
 // Les prix affichés sur la page des tarifs, sans note ni avis : il n'y en a pas.

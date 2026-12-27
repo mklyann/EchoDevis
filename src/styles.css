@@ -1806,60 +1806,29 @@ label.case input {
   top: calc(100% + 6px);
   left: auto;
   right: 0;
-  width: min(330px, calc(100vw - 40px));
+  width: max-content;
   max-height: calc(100dvh - 84px);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-.entete .menu .groupe {
-  margin: 0;
-  padding: 8px 12px 2px;
-  color: #8a5a00;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.entete .menu [role="group"]:last-of-type {
-  margin-top: 6px;
+.entete .menu hr {
+  margin: 6px 12px;
+  border: 0;
   border-top: 1px solid var(--bord);
 }
 
 .entete .menu > div a {
-  min-height: 48px;
-  padding-block: 5px;
+  display: flex;
+  align-items: center;
   color: inherit;
-  line-height: 1.3;
   text-decoration: none;
-}
-
-.entete .menu a strong,
-.entete .menu a small {
-  display: block;
-}
-
-.entete .menu a strong {
-  font-weight: 550;
-}
-
-.entete .menu a small {
-  color: var(--muted);
-  font-size: 13px;
+  white-space: nowrap;
 }
 
 .entete .menu a[aria-current] {
   background: #faedcf;
-}
-
-.entete .menu a[aria-current] strong {
   font-weight: 700;
-}
-
-.entete .menu > div .espace {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  font-weight: 550;
 }
 
 .accueil h2 {

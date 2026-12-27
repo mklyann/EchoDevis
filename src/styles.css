@@ -1857,7 +1857,8 @@ label.case input {
 
 .entete .menu > div .espace {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
   font-weight: 550;
 }
 

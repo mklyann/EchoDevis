@@ -20,7 +20,7 @@ const GROUPES: [string, [string, string, string][]][] = [
       ["/demo", "Démo sans compte", "2 minutes, données fictives"],
     ],
   ],
-  ["Compte", [[DEMANDE_ACCES, "Demander un accès", "Nouveau ? Testez gratuitement"]]],
+  ["Compte", [[DEMANDE_ACCES, "Demander un accès", "Nouveau ? Testez gratuitement, par e-mail"]]],
 ];
 
 // Le menu de toutes les pages publiques, démo comprise. chemin : la page ouverte, pour marquer son entrée.
@@ -40,9 +40,15 @@ export default function MenuSite({ chemin, session }: { chemin: string; session?
             ))}
           </div>
         ))}
-        {/* Un seul texte : le script de session (lib/session.ts) le remplace quand un compte est ouvert. */}
+        {/* Compte ouvert : « Mon espace » seul, comme l'écrit déjà le script de session (lib/session.ts). */}
         <a className="espace" href="/app">
-          {session ? "Mon espace" : "Mon espace, se connecter"}
+          {session ? (
+            "Mon espace"
+          ) : (
+            <>
+              <strong>Mon espace, se connecter</strong> <small>Déjà un accès ? Connectez-vous</small>
+            </>
+          )}
         </a>
       </nav>
     </Menu>

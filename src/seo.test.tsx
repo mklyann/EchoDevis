@@ -111,9 +111,9 @@ it("donne le même menu à toutes les pages, dans l'ordre", () => {
   const menus = chemins.filter((c) => c !== "/demo").map((c) => html[c].match(/<nav aria-label="Menu du site">.*?<\/nav>/s)![0]);
   expect(new Set(menus.map((m) => m.replace(/ aria-current="[^"]*"/g, ""))).size).toBe(1);
   expect([...menus[0].matchAll(/<strong>(.*?)<\/strong>/g)].map((m) => m[1])).toEqual([
-    "Fonctionnement", "Tarifs", "Pour les agences", "Guides de relance", "Confiance", "Démo sans compte", "Demander un accès",
+    "Fonctionnement", "Tarifs", "Pour les agences", "Guides de relance", "Confiance", "Démo sans compte", "Demander un accès", "Mon espace, se connecter",
   ]);
-  expect(menus[0]).toMatch(/href="\/app">Mon espace, se connecter<\/a><\/nav>$/);
+  expect(menus[0]).toMatch(/href="\/app"><strong>Mon espace, se connecter<\/strong> <small>Déjà un accès \? Connectez-vous<\/small><\/a><\/nav>$/);
 });
 
 it("n'utilise jamais deux fois le même titre ni la même description", () => {

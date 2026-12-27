@@ -96,8 +96,9 @@ export default function Accueil() {
 
         <section id="video">
           <h2>ÉchoDevis en 45 secondes</h2>
+          {/* ?v= : à changer avec la vidéo, que les navigateurs gardent un jour. */}
           <Lecteur
-            src={carree ? "/demo-mobile.mp4" : "/demo.mp4"}
+            src={carree ? "/demo-mobile.mp4?v=2" : "/demo.mp4?v=2"}
             affiche={carree === undefined ? undefined : carree ? afficheCarree : affiche}
             duree={45}
             carre={carree}

@@ -4,6 +4,7 @@ import { useDevis } from "./useDevis";
 import { ARTISAN_DEMO } from "./lib/demo";
 import { useConfirmation } from "./components/Confirmation";
 import Logo from "./components/Logo";
+import MenuSite from "./components/MenuSite";
 import Simulation from "./components/Simulation";
 import ApercuClient from "./components/ApercuClient";
 
@@ -29,9 +30,9 @@ export default function Demo() {
           <div className="retour-site">
             <Logo />
             <nav aria-label="Site ÉchoDevis">
-              <a href="/">Retour au site</a>{" "}
-              <a href="/tarifs">Tarifs</a>
+              <a href="/">Retour au site</a>
             </nav>
+            <MenuSite chemin="/demo" />
           </div>
           <h1>{`Démo : ${ARTISAN_DEMO.entreprise}`}</h1>
           <p className="muted">

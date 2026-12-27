@@ -24,7 +24,7 @@ export default function Menu({ titre, children }: { titre: string; children: Rea
 
   return (
     <details ref={ref} className="menu" onToggle={(e) => setOuvert(e.currentTarget.open)}>
-      <summary className="btn discret">{titre}</summary>
+      <summary className="btn discret" aria-expanded={ouvert}>{titre}</summary>
       <div onClick={fermer}>{children}</div>
     </details>
   );

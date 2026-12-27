@@ -17,7 +17,7 @@ export default function Guides() {
       chemin="/guides"
       fil={filGuides()}
       titre="Relancer un devis, métier par métier"
-      phrase="Des conseils pour relancer sans insister, et ce qu'il faut vérifier côté légal. Ce n'est pas un conseil juridique : ces textes doivent encore être relus par un juriste."
+      phrase="Pour chaque métier du bâtiment : quand écrire, trois e-mails à copier et quoi répondre au client qui hésite."
       visuel={
         <div>
           <h2>Trois messages, pas plus</h2>
@@ -29,6 +29,10 @@ export default function Guides() {
         <h2>Les guides par métier</h2>
         <p>Chacun contient trois e-mails à copier, les hésitations fréquentes et les erreurs à éviter.</p>
         <CartesGuides />
+        <p className="muted">
+          Ces conseils portent aussi sur ce qu'il faut vérifier côté légal, mais ce n'est pas un conseil juridique : ces textes doivent encore être
+          relus par un juriste.
+        </p>
       </section>
 
       <section className="pile">

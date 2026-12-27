@@ -301,8 +301,7 @@ blockquote {
   margin-bottom: 16px;
   overflow: hidden;
   border-radius: 28px;
-  background: #12275a;
-  --focus: var(--or);
+  background: var(--surface);
 }
 
 .lecteur video {
@@ -334,7 +333,7 @@ blockquote {
   align-items: center;
   gap: 4px;
   padding: 8px 14px;
-  color: #fff;
+  color: var(--marine);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
@@ -353,7 +352,7 @@ blockquote {
 }
 
 .commandes button:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--accent-clair);
 }
 
 .commandes :focus-visible {
@@ -361,18 +360,19 @@ blockquote {
   outline-offset: -3px;
 }
 
-/* Le curseur a 44 px de côté pour le doigt, seul son point central est dessiné. */
+/* 44 px de haut pour le doigt ; la barre et son point restent fins, en couleurs pleines. */
 .commandes input {
   flex: 1;
   min-width: 0;
   height: 44px;
-  margin: 0;
+  margin: 0 10px;
   padding: 0;
   border: 0;
   border-radius: 12px;
   appearance: none;
   cursor: pointer;
-  background: linear-gradient(to right, var(--or) calc(8px + var(--lu) * (100% - 16px)), rgba(255, 255, 255, 0.4) 0) center / calc(100% - 28px) 4px no-repeat;
+  touch-action: pan-y;
+  background: linear-gradient(to right, var(--or) calc(var(--lu) * 100%), #d9dde6 0) center / 100% 4px no-repeat;
 }
 
 /* Sur téléphone, la barre a sa propre ligne sous les boutons. */
@@ -383,7 +383,7 @@ blockquote {
 
 .carre .commandes input {
   order: 1;
-  flex-basis: 100%;
+  flex-basis: calc(100% - 20px);
 }
 
 .carre .commandes span {
@@ -392,16 +392,19 @@ blockquote {
 
 .commandes input::-webkit-slider-thumb {
   appearance: none;
-  width: 44px;
-  height: 44px;
-  background: radial-gradient(circle, #fff 8px, transparent 8.5px);
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--marine);
 }
 
 .commandes input::-moz-range-thumb {
-  width: 44px;
-  height: 44px;
+  width: 14px;
+  height: 14px;
   border: 0;
-  background: radial-gradient(circle, #fff 8px, transparent 8.5px);
+  border-radius: 50%;
+  background: var(--marine);
 }
 
 .barre {
@@ -800,12 +803,12 @@ label.case input {
   gap: 0 24px;
 }
 
-.retour-site nav {
+.retour-site > nav {
   display: flex;
   margin-inline: -10px;
 }
 
-.retour-site nav a {
+.retour-site > nav a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1199,6 +1202,50 @@ label.case input {
   .filtres .btn {
     text-align: center;
   }
+}
+
+/* Le nom du champ s'affiche dans la démo ; ailleurs, il reste lu à voix haute. */
+.chercher {
+  display: contents;
+}
+
+.app:not(:has(.retour-site)) .chercher span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.app:has(.retour-site) .chercher {
+  display: flex;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.app:has(.retour-site) .chercher span {
+  white-space: nowrap;
+}
+
+.app:has(.retour-site) .recherche {
+  width: 270px;
+}
+
+/* Démo : « Nouveau devis » est l'action principale, les autres n'ont qu'un contour. */
+.app:has(.retour-site) > .entete > .actions .discret,
+.app:has(.retour-site) .file .discret,
+.app:has(.retour-site) .barre .discret {
+  background: transparent;
+  border-color: #b9a98a;
+}
+
+.sans-envoi {
+  flex: 1 1 100% !important;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .recherche {
@@ -1724,27 +1771,94 @@ label.case input {
   box-shadow: inset 0 -3px var(--or);
 }
 
+/* Le menu du site : dernier bouton de l'en-tête, son panneau s'aligne sous son bord droit. */
 .entete .menu {
-  display: none;
   margin: 0;
 }
 
+.entete .menu summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.entete .menu summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.app .entete .menu[open] > summary {
+  background: var(--marine);
+  border-color: var(--marine);
+  color: #fff;
+}
+
+.entete .menu[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
 .entete .menu > div {
+  z-index: 3;
+  top: calc(100% + 6px);
   left: auto;
   right: 0;
-  min-width: 250px;
+  width: min(330px, calc(100vw - 40px));
+  max-height: calc(100dvh - 84px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.entete .menu .groupe {
+  margin: 0;
+  padding: 8px 12px 2px;
+  color: #8a5a00;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.entete .menu [role="group"]:last-of-type {
+  margin-top: 6px;
+  border-top: 1px solid var(--bord);
 }
 
 .entete .menu > div a {
-  display: flex;
-  align-items: center;
   min-height: 48px;
+  padding-block: 5px;
+  color: inherit;
+  line-height: 1.3;
   text-decoration: none;
+}
+
+.entete .menu a strong,
+.entete .menu a small {
+  display: block;
+}
+
+.entete .menu a strong {
+  font-weight: 550;
+}
+
+.entete .menu a small {
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .entete .menu a[aria-current] {
   background: #faedcf;
-  font-weight: 650;
+}
+
+.entete .menu a[aria-current] strong {
+  font-weight: 700;
+}
+
+.entete .menu > div .espace {
+  display: flex;
+  align-items: center;
+  font-weight: 550;
 }
 
 .accueil h2 {
@@ -2212,6 +2326,51 @@ label.case input {
     display: grid;
     grid-template-columns: 1fr 1fr;
     border-radius: 24px;
+  }
+}
+
+.app:has(.retour-site) .filtres {
+  flex-wrap: wrap;
+}
+
+/* Avec son nom affiché, la recherche de la démo ne tient plus à côté des onglets. */
+@media (min-width: 1100px) {
+  .app:has(.retour-site) > .onglets {
+    float: none;
+  }
+
+  .app:has(.retour-site) > main {
+    padding-top: 0;
+  }
+
+  .app:has(.retour-site) > main > section > .filtres {
+    justify-content: flex-start;
+  }
+}
+
+/* Démo sur téléphone : onglets deux par deux, et le nom de la recherche au-dessus du champ. */
+@media (max-width: 479px) {
+  .app:has(.retour-site) > .onglets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-radius: 24px;
+  }
+
+  .retour-site {
+    column-gap: 10px;
+  }
+
+  .retour-site .menu {
+    margin-left: auto;
+  }
+
+  .app:has(.retour-site) .chercher {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+
+  .app:has(.retour-site) .recherche {
+    flex: 1 1 100%;
   }
 }
 
@@ -3963,14 +4122,15 @@ p.encadre {
   color: #8a5a00;
 }
 
-@media (max-width: 960px) {
-  .liens-site,
-  .compte {
+@media (max-width: 1099px) {
+  .liens-site {
     display: none;
   }
+}
 
-  .entete .menu {
-    display: block;
+@media (max-width: 960px) {
+  .compte {
+    display: none;
   }
 
   .entreprises,

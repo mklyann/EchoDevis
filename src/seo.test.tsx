@@ -93,10 +93,27 @@ it("nomme chaque tarif sur la page des agences, et explique les deux au même en
   const agences = lire("/agences");
   expect(agences).toContain(A_PARTIR_DE);
   const [rapport] = agences.match(/<dl class="deux-prix">.*?<\/dl>/s)!;
-  expect(rapport.match(/\d+\s€/g)).toEqual(["15\u00a0€", "19\u00a0€"]);
-  const reste = agences.replace(rapport, "").replace(A_PARTIR_DE, "");
+  expect(rapport.match(/\d+\s€\sHT/g)).toEqual(["15\u00a0€\u00a0HT", "19\u00a0€\u00a0HT"]);
+  const reste = agences.replace(/<header.*?<\/header>/s, "").replace(rapport, "").replace(A_PARTIR_DE, "");
   expect(reste).not.toMatch(/19\s€/);
-  expect(reste.match(/15\s€[^<.]*/g)).toEqual(Array(2).fill("15 € par entreprise cliente et par mois"));
+  expect(reste.match(/15\s€[^<.]*/g)).toEqual(Array(2).fill("15 € HT par entreprise cliente et par mois"));
+});
+
+it("écrit HT après chaque prix d'ÉchoDevis, avec la mention de TVA", () => {
+  for (const chemin of chemins) {
+    const texte = `${html[chemin]} ${PAGES[chemin].description}`.replace(/<[^>]+>/g, " ");
+    expect(texte.match(/(?<![\d,])(15|19)\s€(?!\sHT)[^.]{0,30}/g), chemin).toBeNull();
+  }
+  for (const chemin of ["/", "/tarifs", "/agences", "/cgu"]) expect(html[chemin]).toContain("TVA non applicable, article 293 B du CGI.");
+});
+
+it("donne le même menu à toutes les pages, dans l'ordre", () => {
+  const menus = chemins.filter((c) => c !== "/demo").map((c) => html[c].match(/<nav aria-label="Menu du site">.*?<\/nav>/s)![0]);
+  expect(new Set(menus.map((m) => m.replace(/ aria-current="[^"]*"/g, ""))).size).toBe(1);
+  expect([...menus[0].matchAll(/<strong>(.*?)<\/strong>/g)].map((m) => m[1])).toEqual([
+    "Fonctionnement", "Tarifs", "Pour les agences", "Guides de relance", "Confiance", "Démo sans compte", "Demander un accès",
+  ]);
+  expect(menus[0]).toMatch(/href="\/app">Mon espace, se connecter<\/a><\/nav>$/);
 });
 
 it("n'utilise jamais deux fois le même titre ni la même description", () => {

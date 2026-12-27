@@ -46,7 +46,7 @@ export default function Accueil() {
               Voir la vidéo
             </a>
           </div>
-          <p className="preuve">Gratuit pendant la phase de test, puis 19 €/mois, sans engagement. <a href="/tarifs">Comparer les prix</a></p>
+          <p className="preuve">Gratuit pendant la phase de test, puis 19 € HT par mois, sans engagement. <a href="/tarifs">Comparer les prix</a></p>
           <Sequence />
         </section>
 

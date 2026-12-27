@@ -88,6 +88,8 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
   }
 
   const complet = envois >= PLAFOND_JOUR;
+  // Seule la démo peut simuler le plafond. Un seul bouton doré par niveau, sans rien changer dans l'espace connecté.
+  const demo = !!onSimulerPlafond;
 
   const relances = file.filter((x) => x.action.type === "relance");
 
@@ -120,7 +122,7 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
               )}
             </span>
           </p>
-          <button className="btn" onClick={() => preparer(file)} disabled={relances.every((x) => ouvert(brouillons[cle(x.devis)]))}>
+          <button className={demo ? "btn discret" : "btn"} onClick={() => preparer(file)} disabled={relances.every((x) => ouvert(brouillons[cle(x.devis)]))}>
             Préparer toutes les relances
           </button>
         </div>
@@ -216,6 +218,7 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
               )}
 
               <div className="boutons">
+                {demo && message && <p className="sans-envoi">Simulation : aucun e-mail réel n'est envoyé.</p>}
                 <Menu titre="Autres actions">
                   <button onClick={() => onStatut(devis.id, "accepte")}>Devis accepté</button>
                   <button onClick={() => onStatut(devis.id, "refuse")}>Devis refusé</button>
@@ -229,7 +232,7 @@ export default function FileRelances({ file: toutes, aVenir: suite, today, reche
                   Le client a répondu
                 </button>
                 {action.type === "cloture" ? (
-                  <button className="btn" onClick={() => onStatut(devis.id, "perdu")}>
+                  <button className={demo ? "btn discret" : "btn"} onClick={() => onStatut(devis.id, "perdu")}>
                     Classer sans suite
                   </button>
                 ) : message ? (

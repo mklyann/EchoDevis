@@ -4,7 +4,7 @@ import Faq from "./components/Faq";
 import Page from "./components/Page";
 import Limites from "./components/Limites";
 import { CONTACT, DEMANDE_ACCES } from "./lib/contact";
-import { A_PARTIR_DE, DEUX_TARIFS, QUESTIONS } from "./lib/questions";
+import { A_PARTIR_DE, DEUX_TARIFS, QUESTIONS, TVA } from "./lib/questions";
 import { PLAFOND_JOUR } from "./lib/relances";
 
 const COLONNES = ["Logiciel", "Prix par mois", "Relance par", "Accord du client exigé", "Signature en ligne", "Reprise de devis existants", "Démo sans compte"];
@@ -12,7 +12,7 @@ const NI = "Non\u00a0indiqué";
 
 // Relevé le 22 décembre 2026 sur les pages publiques de chaque éditeur. À refaire avant chaque changement de date.
 const LOGICIELS: [ReactNode, ...string[]][] = [
-  ["ÉchoDevis", "Gratuit pendant le test, puis 19\u00a0€", "E-mail", "Oui", "À l'essai, pas encore ouverte aux clients", "PDF et CSV", "Oui"],
+  ["ÉchoDevis", "Gratuit pendant le test, puis 19\u00a0€\u00a0HT", "E-mail", "Oui", "À l'essai, pas encore ouverte aux clients", "PDF et CSV", "Oui"],
   [<a href="https://artisan-relance.jercat.fr/tarifs">Artisan Relance</a>, "Gratuit au lancement, puis 9,99\u00a0€ annoncés (TVA non applicable)", "E-mail", NI, NI, NI, "Démonstration sur demande"],
   [<a href="https://www.relance-devis.fr/tarifs">Relance-Devis</a>, "Gratuit jusqu'à 5 devis actifs, puis 12,90\u00a0€ ou 19,90\u00a0€ (HT ou TTC non précisé)", "E-mail", NI, NI, "Détection dans la boîte mail", NI],
   [<a href="https://holey.fr/#tarifs">Holey</a>, "29,88\u00a0€\u00a0TTC (24,90\u00a0€\u00a0HT)", "E-mail et SMS, 30 SMS inclus puis 0,15\u00a0€ l'unité", NI, "Oui", NI, NI],
@@ -24,7 +24,7 @@ export default function Tarifs() {
     <Page
       chemin="/tarifs"
       surtitre="Tarifs"
-      titre={<>Le prix d'ÉchoDevis&nbsp;: gratuit pendant le test, puis 19&nbsp;€ par mois</>}
+      titre={<>Le prix d'ÉchoDevis&nbsp;: gratuit pendant le test, puis 19&nbsp;€ HT par mois</>}
       phrase="Un seul prix par entreprise, sans engagement. Rien ne sera facturé sans votre accord."
     >
       <section>
@@ -38,7 +38,7 @@ export default function Tarifs() {
               </li>
               <li>
                 <p>Ensuite</p>
-                <p className="montant">19&nbsp;€</p>
+                <p className="montant">19&nbsp;€&nbsp;HT</p>
                 <p>par mois, sans engagement</p>
               </li>
             </ol>
@@ -64,7 +64,7 @@ export default function Tarifs() {
               </li>
               <li>
                 <p>Ensuite, à partir de</p>
-                <p className="montant">15&nbsp;€</p>
+                <p className="montant">15&nbsp;€&nbsp;HT</p>
                 <p>par entreprise cliente et par mois</p>
               </li>
             </ol>
@@ -80,7 +80,7 @@ export default function Tarifs() {
           </article>
         </div>
         <p className="deux-tarifs">{DEUX_TARIFS}</p>
-        <p className="deux-tarifs">{A_PARTIR_DE}</p>
+        <p className="deux-tarifs">{`${A_PARTIR_DE} ${TVA}`}</p>
       </section>
 
       <section>

@@ -1751,9 +1751,11 @@ label.case input {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 10px;
+  padding: 0 8px;
+  font-size: 15px;
   font-weight: 500;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .compte a {
@@ -1816,7 +1818,8 @@ label.case input {
   margin: 0;
   padding: 6px 12px 0;
   color: #8a5a00;
-  font-size: 13px;
+  font-size: 15px;
+  font-variant-caps: small-caps;
   font-weight: 600;
 }
 
@@ -2352,7 +2355,16 @@ label.case input {
   }
 }
 
+/* La démo reste dans le menu. */
 @media (max-width: 359px) {
+  .accueil .entete > .btn[href="/demo"] {
+    display: none;
+  }
+
+  .offres .btn {
+    white-space: normal;
+  }
+
   .app > .entete .actions {
     display: flex;
   }
@@ -4100,7 +4112,27 @@ p.encadre {
   color: #8a5a00;
 }
 
-@media (max-width: 1099px) {
+/* Les noms complets ne tiennent que sur un en-tête plus large que la page ; en dessous, ils sont dans le menu. */
+@media (min-width: 1360px) {
+  .accueil .entete {
+    gap: 8px;
+    padding-inline: calc(50vw - 660px);
+  }
+
+  .liens-site {
+    gap: 0;
+  }
+
+  .compte a {
+    padding: 0 12px;
+  }
+
+  .accueil .entete .btn {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 1359px) {
   .liens-site {
     display: none;
   }
@@ -4330,5 +4362,17 @@ p.encadre {
 
   .schema + .garanties > :first-child {
     grid-row: span 2;
+  }
+}
+
+@media (max-width: 389px) {
+  .accueil .entete .btn {
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+
+  .accueil .entete .menu summary {
+    padding-inline: 10px;
+    font-size: 14px;
   }
 }

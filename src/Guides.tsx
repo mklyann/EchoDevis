@@ -68,7 +68,7 @@ export default function Guides() {
           <p>
             À la fin de chaque relance, dites comment arrêter. Une phrase suffit : « Répondez STOP et je ne vous écrirai plus au sujet de ce
             devis. » Puis tenez parole, même si le client ne vous a pas dit non pour les travaux. La page{" "}
-            <a href="/confiance">Confiance</a> explique comment ÉchoDevis applique ces deux règles.
+            <a href="/confiance">Accord du client et données</a> explique comment ÉchoDevis applique ces deux règles.
           </p>
         </article>
         <article className="rubrique">

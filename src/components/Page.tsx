@@ -9,7 +9,7 @@ import Sommaire, { Entrees } from "./Sommaire";
 export function Appel({ agences }: { agences?: boolean }) {
   const [titre, phrase, lien, action] = agences
     ? ["Pilote gratuit et sans engagement", `Puis à partir de 15 € HT par entreprise cliente et par mois. ${TVA}`, "#pilote", "Demander un pilote"]
-    : ["Gratuit pendant la phase de test", `Puis 19 € HT par mois, sans engagement. ${TVA}`, DEMANDE_ACCES, "Demander un accès"];
+    : ["Gratuit pendant la phase de test", `Puis 19 € HT par mois, sans engagement. ${TVA}`, DEMANDE_ACCES, "Demander un accès par e-mail"];
   return (
     <section className="appel bande">
       <h2>{titre}</h2>
@@ -19,7 +19,7 @@ export function Appel({ agences }: { agences?: boolean }) {
           {action}
         </a>{" "}
         <a className="btn contour" href="/demo">
-          Essayer la démo
+          Démo sans compte
         </a>
       </div>
     </section>

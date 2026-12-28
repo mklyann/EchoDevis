@@ -52,7 +52,7 @@ export default function Tarifs() {
             </ul>
             <p>Rien n'est facturé sans votre accord, et vous pouvez arrêter et supprimer votre compte.</p>
             <a className="btn" href={DEMANDE_ACCES}>
-              Demander un accès
+              Demander un accès par e-mail
             </a>
           </article>
           <article className="bloc">

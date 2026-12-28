@@ -359,7 +359,7 @@ export function Confiance() {
   return (
     <Page
       chemin="/confiance"
-      surtitre="Confiance"
+      surtitre="Accord du client et données"
       titre="Relancer sans déranger, et pouvoir le montrer"
       phrase="Cette page explique ce que fait ÉchoDevis. Ce n'est pas un conseil juridique, et aucun outil ne peut garantir votre conformité à votre place."
       visuel={

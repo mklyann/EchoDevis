@@ -3,12 +3,13 @@ import { connecte } from "../lib/session";
 import Logo from "./Logo";
 import MenuSite from "./MenuSite";
 
+// Les mêmes noms que dans le menu et le pied de page.
 const RUBRIQUES = [
   ["/fonctionnement", "Fonctionnement"],
   ["/tarifs", "Tarifs"],
-  ["/guides", "Guides"],
-  ["/agences", "Agences"],
-  ["/confiance", "Confiance"],
+  ["/agences", "Pour les agences"],
+  ["/guides", "Guides de relance"],
+  ["/confiance", "Accord du client et données"],
 ];
 
 // La session se relit quand un autre onglet se connecte, ou au retour en arrière.
@@ -44,10 +45,10 @@ export default function EnTete({ chemin }: { chemin: string }) {
           {liens}
         </nav>
         <span className="compte">
-          <a href="/app">{session ? "Mon espace" : "Se connecter"}</a>
+          <a href="/app">{session ? "Mon espace" : "Mon espace, se connecter"}</a>
         </span>{" "}
         <a className="btn" href="/demo">
-          Voir la démo
+          Démo sans compte
         </a>
         <MenuSite chemin={chemin} session={session} />
       </header>

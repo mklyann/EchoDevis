@@ -117,6 +117,13 @@ it("donne le même menu à toutes les pages, dans l'ordre", () => {
   ]);
 });
 
+it("n'emploie nulle part les anciens libellés courts", () => {
+  for (const chemin of chemins) {
+    const textes = [...html[chemin].matchAll(/<a [^>]*>(.*?)<\/a>/gs)].map((m) => m[1].trim());
+    expect(textes.filter((t) => /^(Guides|Agences|Confiance|Se connecter|Voir la démo|Demander un accès)$/.test(t)), chemin).toEqual([]);
+  }
+});
+
 it("n'utilise jamais deux fois le même titre ni la même description", () => {
   expect(doublons(PUBLIQUES.map(([, p]) => p.titre))).toEqual([]);
   expect(doublons(PUBLIQUES.map(([, p]) => p.description))).toEqual([]);

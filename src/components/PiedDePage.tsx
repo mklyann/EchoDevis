@@ -9,7 +9,7 @@ const GROUPES: [string, [string, string][]][] = [
       ["/fonctionnement", "Fonctionnement"],
       ["/tarifs", "Tarifs"],
       ["/agences", "Pour les agences"],
-      ["/confiance", "Confiance"],
+      ["/confiance", "Accord du client et données"],
       ["/demo", "Démo sans compte"],
     ],
   ],

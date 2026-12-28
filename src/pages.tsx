@@ -75,7 +75,7 @@ export const PAGES: Record<string, Page> = {
     titre: "Accord du client, désinscription et données, ÉchoDevis",
     description: "Relancer un devis dans les règles : accord du client, lien de désinscription, journal, hébergement en Europe et ce que l'IA reçoit ou non.",
     page: <Confiance />,
-    modifie: "2026-12-23",
+    modifie: "2026-12-28",
   },
   "/guides": {
     source: "Guides",
